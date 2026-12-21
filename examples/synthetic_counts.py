@@ -1,26 +1,31 @@
-"""A tiny genes-by-cells table for testing an import or a chart. No real gene symbols."""
+"""Generate a deterministic genes-by-cells practice matrix with invented labels."""
+
 import argparse
+from bisect import bisect_right
 import csv
-import random
+from itertools import accumulate
 import sys
 
-# These arbitrary weights make some toy labels more frequent than others.
+# Unequally common labels give examples of sampling noise and zeros.
 WEIGHTS = (12, 8, 5, 3, 2, 1, 1, 1)
+LIMITS = tuple(accumulate(WEIGHTS))
 
 
 def toy_counts(cells=3, draws=30, seed=7):
-    """Sample labels like colored beads from a bag, with replacement."""
-    if not (1 <= cells <= 1000 and 1 <= draws <= 10000):
-        raise ValueError("Use 1 to 1000 cells and 1 to 10000 draws per cell.")
-    rng = random.Random(seed)
-    genes = [f"TOY_{i + 1:02d}" for i in range(len(WEIGHTS))]
+    """Weighted draws with replacement. The browser uses this same small PRNG."""
+    if not (1 <= cells <= 1000 and 1 <= draws <= 10000 and 1 <= seed <= 2147483646):
+        raise ValueError("Choose 1–1000 cells, 1–10000 draws and a seed between 1 and 2147483646.")
+    state = seed
     columns = []
     for _ in range(cells):
-        labels = rng.choices(genes, weights=WEIGHTS, k=draws)
-        columns.append([labels.count(gene) for gene in genes])
+        counts = [0] * len(WEIGHTS)
+        for _ in range(draws):
+            state = (state * 48271) % 2147483647
+            counts[bisect_right(LIMITS, (state * LIMITS[-1]) // 2147483647)] += 1
+        columns.append(counts)
     yield ["fictional_gene"] + [f"synthetic_{i + 1}" for i in range(cells)]
-    for i, gene in enumerate(genes):
-        yield [gene] + [column[i] for column in columns]
+    for i in range(len(WEIGHTS)):
+        yield [f"TOY_{i + 1:02d}"] + [column[i] for column in columns]
 
 
 if __name__ == "__main__":
@@ -31,6 +36,7 @@ if __name__ == "__main__":
     options = parser.parse_args()
     try:
         csv.writer(sys.stdout, lineterminator="\n").writerows(
-            toy_counts(options.cells, options.draws, options.seed))
+            toy_counts(options.cells, options.draws, options.seed)
+        )
     except ValueError as error:
         parser.error(str(error))

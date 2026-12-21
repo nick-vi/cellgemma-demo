@@ -1,0 +1,38 @@
+{
+  "repository": "https://huggingface.co/datasets/tahoebio/Tahoe-100M",
+  "revision": "349e2a55f5538a3e73b32a06c6bdd8e9e87011e8",
+  "license": "CC0-1.0",
+  "files": {
+    "metadata/cell_line_metadata.parquet": {
+      "bytes": 19040,
+      "sha256": "67641f5bdd3fb077978ff1fec4d0d617490674bcd42850515ae3997194c29d4d"
+    },
+    "metadata/pseudobulk_differential_expression/train-00015-of-01026.parquet": {
+      "bytes": 89268136,
+      "sha256": "558fbb8e6d5c0ec47557add8d99b1580f0a1fb90365a6f52d66c9ad7d1f178f2"
+    },
+    "metadata/sample_metadata.parquet": {
+      "bytes": 65636,
+      "sha256": "33167f0ce28cff8357c503cda67d1c7fea200bff6918ee1de3c4f3549175b9d3"
+    }
+  },
+  "condition": {
+    "cell_id": "CVCL_0023",
+    "cell_line": "A549",
+    "plate": "11",
+    "drug": "Panobinostat",
+    "concentration": 0.5,
+    "unit": "uM",
+    "sample": "smp_2546",
+    "n_treated": 2481,
+    "n_control": 4846
+  },
+  "coverage": {
+    "published_symbols": 62710,
+    "model_symbols": 19720,
+    "case_adjustments": 229,
+    "estimated": 16716,
+    "unestimated": 3004
+  },
+  "derivative_sha256": "5969464dc7e93c3dfed7d5a123be696f3e502288bf1386449b032cd5b6f43c61"
+}

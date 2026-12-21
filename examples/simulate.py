@@ -1,10 +1,20 @@
 """Generate made-up arithmetic examples, with no biological assumptions or model calls."""
+
 import argparse
 import csv
 import random
 import sys
 
-COLUMNS = ["kind", "label", "start", "usual_shift", "correction", "reference", "result", "net_change"]
+COLUMNS = [
+    "kind",
+    "label",
+    "start",
+    "usual_shift",
+    "correction",
+    "reference",
+    "result",
+    "net_change",
+]
 PRESETS = [
     ("Positive but lower", 8, -3, 2),
     ("Negative but higher", 6, 4, -1),

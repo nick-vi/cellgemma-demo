@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.zip binary
+*.safetensors binary
+*.npz binary
+*.pdf binary

@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "started_utc": "2026-12-21T13:39:59+00:00",
+  "model": "google/cellgemma-e4b",
+  "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "decoder": "tahoe",
+  "profile": "A",
+  "profile_id": "95_006_105-lib_1873",
+  "n_genes": 19720,
+  "condition": {
+    "cell_id": "CVCL_0023",
+    "cell_line": "A549",
+    "drug": "Panobinostat",
+    "concentration": 0.5,
+    "unit": "uM"
+  },
+  "generation": {
+    "device": "cpu",
+    "precision": "bf16",
+    "threads": 8,
+    "seed": 42,
+    "sampling": true,
+    "temperature": 0.7,
+    "top_k": 64,
+    "top_p": 0.95,
+    "max_new_tokens": 16384,
+    "stop_ids": [
+      1,
+      106
+    ],
+    "stop_reason": "length",
+    "input_tokens": 4128,
+    "generated_tokens": 16384,
+    "model_parameters": 7730531328,
+    "architecture": "Gemma4ForCausalLM",
+    "process_peak_rss_bytes": 12522422272,
+    "seconds_to_load": 7.112,
+    "seconds_to_generate": 6912.828
+  },
+  "runtime": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.9",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "safetensors": "0.8.0",
+    "accelerate": "1.16.0",
+    "numpy": "2.5.5"
+  },
+  "source_sha256": {
+    "controls.csv": "f0f279a447131b40a04e6fc42600987ecd200b5f334c3610f02e5220f62bf149",
+    "model.json": "43d9c18f27ff5deacb443d360401fe8b01ee666430761c2ec01b54e344d49d19",
+    "tahoe/config.json": "d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce",
+    "tahoe/model.safetensors": "69715e94f9bb6b8f730ead78c64cd1236086784f7f8572ce6aa0fa6e0f6754a0",
+    "tahoe/mean_delta_global.json": "a1aede845f37e3273573fcbc54173c479289d1486172c8796ca3c7063fba8407"
+  },
+  "sha256": {
+    "prompt.txt": "ed05e8adeb04c68665bb7447ea598cb769ad26eb4088ec9a4155a445a0ac93c5",
+    "response.txt": "2ab77bba0427efba7dfdec7c8d2337d7f7cc2768349508e295edf695764a56f9",
+    "tokens.json": "e9f6ca592ef260b34943912eaa55d8c5a7ed763d03a2df4ef1cd7656deab52c6",
+    "generation.json": "f89ea08ec71de3b8d20baf523e129790e36b2106f62f81b39bd83e5376021dad",
+    "predictions.csv": "961e74b3203c20ccdd6da70b099cd3f3b23b04a0b00d7b9507e5ee29067ee98d"
+  },
+  "reconstruction": {
+    "started_utc": "2026-12-21T15:38:44+00:00",
+    "runtime": {
+      "system": "Darwin",
+      "architecture": "arm64",
+      "python": "3.12.9",
+      "torch": "2.15.0",
+      "transformers": "5.24.1",
+      "safetensors": "0.8.0",
+      "accelerate": "1.16.0",
+      "numpy": "2.5.5"
+    }
+  },
+  "tags": {
+    "positive": 4096,
+    "negative": 4096,
+    "distinct_genes": 5068,
+    "repeated_genes": 1989,
+    "both_signs": 1,
+    "ignored_words": 0,
+    "ignored_examples": [],
+    "roundoff_to_zero": {
+      "ACAN": -5.684341886080802e-14
+    },
+    "direction_disagreements": 2388
+  }
+}

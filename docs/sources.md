@@ -1,33 +1,51 @@
-# Data credits and provenance
+# Data sources and reuse
 
-[Short tour](../README.md) · [Technical guide](technical.md) · [Revisions and hashes](../data/sources.json)
+[Short tour](../README.md) · [Technical notes](technical.md) · [Check the sources](verification.md)
 
-The local names A, B and C are labels for this lesson. Each is a different public Tahoe control profile. A is the only one linked to the recording.
+The browser guide uses the local tables and separate model results for three measured starting profiles and one synthetic input. Following an external link takes you to its publisher. No private samples, patient records or user-provided measurements are included.
 
-| Local name | Index in the Tahoe sample | Upstream cell ID |
+## Control data and model
+
+Google DeepMind, [CellGemma E4B at revision 6212145e0131](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76), [Apache License 2.0](../licenses/Apache-2.0.txt).
+
+[model.json](../data/model.json) records the complete revision, source paths, file sizes and SHA-256 checksums. The large model and tokenizer are fetched separately. The [control table](../data/controls.csv) is a selection and transposition of the first three Tahoe profiles in [controls_sample.json](https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/controls_sample.json). The original contains 100 Tahoe A549 and 100 K562 profiles. We retained all 19,720 column-aligned Tahoe gene symbols in source order.
+
+| Local label | Index in the Tahoe sample | Source identifier |
 | --- | ---: | --- |
 | A | 0 | `95_006_105-lib_1873` |
 | B | 1 | `96_177_108-lib_1873` |
 | C | 2 | `96_165_083-lib_1882` |
 
-### Public inputs
+The [Tahoe decoder files](../data/tahoe/) are exact copies of Google’s [decoder configuration, mean shifts and small neural network](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76/decoders/tahoe). This includes a 12,100-byte safetensors file. These are distinct from the separately downloaded main model weights.
 
-Google DeepMind, [CellGemma E4B](https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76), [Apache License 2.0](../licenses/Apache-2.0.txt). The package includes derived data only. No weights, tokenizer or third-party implementation are included.
+The [prompt builder](../cellgemma_demo/inputs.py), [generation code](../cellgemma_demo/runner.py) and [decoder](../cellgemma_demo/decoder.py) adapt the public [inference example](https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/README.md). The adaptations fix the question to the published Tahoe example, load local assets, check file identities, track duplicates, preserve the raw output and record numerical results. The profile and model diagrams are original illustrations. [Google’s technical report](https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf#page=31) describes the preprocessing and grouping.
 
-- [controls_sample.json](https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/controls_sample.json) contains 100 Tahoe and 100 K562 control profiles at the pinned revision. [controls.csv](../data/controls.csv) selects the first three Tahoe vectors, transposes them and retains the 19,720 gene names in source order. The interactive guide shows the highest eight readings in each column. Tied values are sorted alphabetically for display.
-- The [Tahoe mean shifts](https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/decoders/tahoe/mean_delta_global.json) are used for the six displayed genes. The numeric reference is calculated using the control plus the mean shift, floored at zero.
-- The underlying dataset is [Tahoe-100M](https://huggingface.co/datasets/tahoebio/Tahoe-100M) by Zhang and colleagues, released as [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This example uses Google’s processed sample. The package omits raw sequencing reads.
+The guide’s Prediction page uses three separately generated responses, one per measured starting profile. [A](../data/runs/A/run.json), [B](../data/runs/B/run.json) and [C](../data/runs/C/run.json) each have a separate record and payloads. Each [prediction table](../data/runs/A/predictions.csv) joins the run’s output with its starting values, mean shifts, reference, tag positions and calculated changes. It is model output. The reference shifts are those supplied with the release. The separate study table is never passed to the model.
 
-### Recorded output
+## Group results
 
-Pratik Gandhi, [CellGemma E4B on a 64GB M5 Pro Mac mini](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/tree/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The upstream [benchmark script](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/blob/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/scripts/bench_quant.py) identifies control 0 for the Tahoe panobinostat example. The guide uses the Transformers BF16 greedy reference in the benchmark’s MLX comparison, timed run 1.
+Zhang, Ubas, de Borja, Svensson and colleagues, [Tahoe-100M](https://huggingface.co/datasets/tahoebio/Tahoe-100M/tree/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). See the [peer-reviewed study](https://pubmed.ncbi.nlm.nih.gov/42753697/) and the [dataset documentation](https://huggingface.co/datasets/tahoebio/Tahoe-100M).
 
-[recording.csv](../data/recording.csv) is an adaptation. We took signed tags from [raw_runs.json](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/blob/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/results/transformers-bf16-greedy/raw_runs.json) and numeric results from the corresponding [run 1 vectors](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/blob/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/results/transformers-bf16-greedy/tahoe_panobinostat_run1_vectors.npz). We selected six genes for explanatory value, joined the control, recorded positions, calculated a reference and corrections and rounded the results for display. The [extraction script](../tools/extract.py) checks the control against the saved expression minus the saved change across all 19,720 genes before selecting rows. The largest absolute difference in this check was under 0.00000008.
+[study.json](../data/study.json) records the data revision, files and selection. [The extraction script](../tools/study.py) checks the public [sample metadata](https://huggingface.co/datasets/tahoebio/Tahoe-100M/blob/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8/metadata/sample_metadata.parquet) and [cell line metadata](https://huggingface.co/datasets/tahoebio/Tahoe-100M/blob/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8/metadata/cell_line_metadata.parquet) against the [published group comparison](https://huggingface.co/datasets/tahoebio/Tahoe-100M/blob/349e2a55f5538a3e73b32a06c6bdd8e9e87011e8/metadata/pseudobulk_differential_expression/train-00015-of-01026.parquet).
 
-The benchmark is a third-party timing exercise. Google did not supply these predictions. This independent guide implies no endorsement by the original authors or their organizations.
+We selected A549 (CVCL_0023), panobinostat at 0.5 µM on plate 11, sample `smp_2546`, with 2,481 treated cells and 4,846 controls. The table reports the study’s group estimates. We did not fit a new statistical model or infer which of these cells were in the input.
 
-### Synthetic examples
+The published contrast has 62,710 unique gene names. Of the 19,720 symbols in the CellGemma sample, 19,491 match character for character. The remaining 229 match uniquely when uppercased according to the model’s convention. We preserve both spellings, reject collisions and perform no alias guessing. The [derived table](../data/study.csv) has 16,716 estimates and 3,004 rows with no estimate. The source field names are `log2FoldChange`, `lfcSE` and `padj`. Blank fields preserve unavailable values. Numeric zeros remain zeros.
 
-[synthetic.csv](../data/synthetic.csv) and [synthetic-counts.csv](../data/synthetic-counts.csv) are fictional teaching data generated by the scripts in [examples](../examples/). No external rows, patient records, real interventions or model predictions were used to create them.
+This is a comparison of different sample populations. The public control identifiers alone do not establish a match to plate 11. Tahoe data were used in model training, so the study cannot serve as an independent test without additional split and provenance evidence.
 
-For other datasets, read the relevant access and reuse conditions before sharing. Keep private samples out of public services. A new study may require a different preprocessing method and a matched decoder.
+## External software check
+
+Pratik Gandhi, [CellGemma E4B on a 64GB M5 Pro Mac mini](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/tree/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/results/transformers-bf16-greedy), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+[benchmark.json](../data/benchmark.json) identifies the two public files used by [crosscheck.py](../tools/crosscheck.py). We select the first timed Tahoe BF16 greedy response, recompute the numerical vectors, and compare them with the publisher’s arrays. The [benchmark script](https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/blob/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/scripts/bench_quant.py) specifies control index 0. This reference reaches the 8,192-token limit. Its role is to test the software, including repeated tags. The benchmark files are fetched only by this optional check and are excluded from the ZIP.
+
+## Synthetic examples and additional data
+
+The two [practice generators](../examples/) use invented labels and arbitrary parameters. They produce [counts](../data/synthetic-counts.csv) and [arithmetic exercises](../data/synthetic.csv) with no downloaded biological records.
+
+The [resampled input](../data/resampled-A.csv) is a synthetic derivative of Google’s profile A. It uses the gene list and relative weights from that profile and the same licensing terms. The [recipe](technical.md#5-simulate-data-safely-and-repeatably) describes how we generated the counts and processed values. The [result for S](../data/runs/S/run.json) records the recipe and the hash of this separate input. It is shown only in Simulation. The extra [CPU checks](../data/checks/) use measured profile A and are documented in [verification](verification.md#local-model-runs).
+
+For more datasets, see [CZ CELLxGENE Discover](https://cellxgene.cziscience.com/). For a statistical simulator, see [Splatter](https://bioconductor.org/packages/release/bioc/html/splatter.html). These resources are optional. Review access and reuse conditions before sharing a new dataset.
+
+Keep the applicable license and credit information with redistributed material. This project is independent and implies no endorsement by the original authors or their institutions.

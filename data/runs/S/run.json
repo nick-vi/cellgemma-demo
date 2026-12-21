@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "started_utc": "2026-12-21T16:57:34+00:00",
+  "model": "google/cellgemma-e4b",
+  "revision": "6212145e0131d3744171739ea5232afc6aaa7c76",
+  "decoder": "tahoe",
+  "profile": "S",
+  "profile_id": "SYNTHETIC-A-DRAWS-30000-SEED-7",
+  "n_genes": 19720,
+  "condition": {
+    "cell_id": "CVCL_0023",
+    "cell_line": "A549",
+    "drug": "Panobinostat",
+    "concentration": 0.5,
+    "unit": "uM"
+  },
+  "generation": {
+    "device": "mps",
+    "precision": "bf16",
+    "threads": 8,
+    "seed": 42,
+    "sampling": true,
+    "temperature": 0.7,
+    "top_k": 64,
+    "top_p": 0.95,
+    "max_new_tokens": 8192,
+    "stop_ids": [
+      1,
+      106
+    ],
+    "stop_reason": "length",
+    "input_tokens": 4128,
+    "generated_tokens": 8192,
+    "model_parameters": 7730531328,
+    "architecture": "Gemma4ForCausalLM",
+    "process_peak_rss_bytes": 15099445248,
+    "mps_driver_sampled_max_bytes": 23924604928,
+    "mps_tensors_sampled_max_bytes": 230239744,
+    "seconds_to_load": 3.963,
+    "seconds_to_generate": 1127.53
+  },
+  "runtime": {
+    "system": "Darwin",
+    "architecture": "arm64",
+    "python": "3.12.9",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "safetensors": "0.8.0",
+    "accelerate": "1.16.0",
+    "numpy": "2.5.5"
+  },
+  "source_sha256": {
+    "controls.csv": "f0f279a447131b40a04e6fc42600987ecd200b5f334c3610f02e5220f62bf149",
+    "model.json": "43d9c18f27ff5deacb443d360401fe8b01ee666430761c2ec01b54e344d49d19",
+    "tahoe/config.json": "d424d3f4e6637258a8dc82788c0d508d5cda845ce1c8eb2e77f368205a9714ce",
+    "tahoe/model.safetensors": "69715e94f9bb6b8f730ead78c64cd1236086784f7f8572ce6aa0fa6e0f6754a0",
+    "tahoe/mean_delta_global.json": "a1aede845f37e3273573fcbc54173c479289d1486172c8796ca3c7063fba8407",
+    "resampled-A.csv": "441f788a11dc03776c8d0af87c8cbb9a1a076307c7615478e5ef95034b87433f"
+  },
+  "sha256": {
+    "prompt.txt": "e49e6e6337464a57a4ca04e2a633d4e3575305f47853e540bec78f7f0a585c9f",
+    "response.txt": "e8a9b4d25de54ff7311edf6c0840adebbf354f2f416ffc404135019c12f8119a",
+    "tokens.json": "db79d895ad36d74bc46ca894037d6049efa69caa27efbd1a2f6d4eaa337eae48",
+    "predictions.csv": "ee7b5db925116514855d272702d112116c282e6d9d21f87cd299f62be31b24a8"
+  },
+  "synthetic_input": {
+    "kind": "synthetic",
+    "parent": "A",
+    "method": "multinomial resampling with replacement",
+    "generator": "Park-Miller 48271",
+    "seed": 7,
+    "draws": 30000,
+    "normalized_depth": 1543
+  },
+  "tags": {
+    "positive": 2048,
+    "negative": 2048,
+    "distinct_genes": 3589,
+    "repeated_genes": 473,
+    "both_signs": 1,
+    "ignored_words": 0,
+    "ignored_examples": [],
+    "direction_disagreements": 999
+  }
+}

@@ -4,3 +4,12 @@ __pycache__/
 .venv/
 .cache/
 *.zip
+
+# Inference results and browser test dependencies
+/runs/
+node_modules/
+.test-results/
+*.egg-info/
+
+.ruff_cache/
+.ipynb_checkpoints/

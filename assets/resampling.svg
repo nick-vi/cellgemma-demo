@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 296" width="800" height="296" role="img" aria-labelledby="draw-title draw-description">
+<title id="draw-title">What happened to the 7,723 genes with positive levels in control A?</title>
+<desc id="draw-description">Of 7,723 genes detected in the starting profile, 6,220 received at least one of 30,000 simulated draws and 1,503 received none. LAS1L had a small positive starting level and received zero draws. TNMD already had zero weight. Both have zero in the simulation for different reasons.</desc>
+<defs>
+ <pattern id="missed-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="8" height="8" fill="#ffe8cc"/><path d="M0 0V8" stroke="#a8542d" stroke-width="4"/></pattern>
+ <clipPath id="sampling-track"><rect x="32" y="69" width="736" height="26" rx="7"/></clipPath>
+</defs>
+<rect width="800" height="296" rx="18" fill="#f4f8fa"/>
+<g font-family="Arial, sans-serif" fill="#12354a">
+ <text x="32" y="41" font-size="21" font-weight="bold">7,723 genes had a positive level in profile A</text>
+ <text x="768" y="41" font-size="15" fill="#984620" text-anchor="end">30,000 simulated draws</text>
+ <g clip-path="url(#sampling-track)">
+  <rect x="32" y="69" width="736" height="26" fill="url(#missed-hatch)"/>
+  <rect x="32" y="69" width="592.77" height="26" fill="#08786c"/>
+  <path d="M624.77 69V95" stroke="white" stroke-width="3"/>
+ </g>
+ <text x="32" y="121" fill="#065f56" font-size="16" font-weight="bold">6,220 were drawn at least once</text>
+ <text x="768" y="121" fill="#90401b" font-size="16" font-weight="bold" text-anchor="end">1,503 were missed</text>
+ <path d="M32 146H768" stroke="#c7d9df"/>
+ <text x="32" y="176" font-size="17" font-weight="bold">Two ways to get a zero</text>
+ <g font-family="Consolas, monospace" font-size="16" font-weight="bold">
+  <text x="32" y="213">LAS1L</text><text x="32" y="260">TNMD</text>
+  <text x="113" y="213" fill="#08786c">0.037183</text><text x="113" y="260" fill="#496276">0.000000</text>
+ </g>
+ <g fill="none" stroke="#7994a3" stroke-width="1.5"><path d="M213 208H252m-6-5 6 5-6 5M213 255H252m-6-5 6 5-6 5"/></g>
+ <g fill="#90401b" font-size="16" font-weight="bold">
+  <text x="270" y="213">0 draws</text><text x="270" y="260">0 draws</text>
+ </g>
+ <g fill="#314e62" font-size="16">
+  <text x="375" y="213">Positive weight. Missed by chance.</text>
+  <text x="375" y="260">Zero weight. Could never be drawn.</text>
+ </g>
+</g>
+</svg>

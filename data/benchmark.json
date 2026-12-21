@@ -1,0 +1,22 @@
+{
+  "repository": "https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench",
+  "revision": "9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f",
+  "author": "Pratik Gandhi",
+  "license": "CC-BY-4.0",
+  "files": {
+    "mlx/results/transformers-bf16-greedy/raw_runs.json": {
+      "sha256": "711c0aa9e0c1673bd324c9aa24008932180644d2b19770d543dd7b6697b0d586",
+      "bytes": 347523
+    },
+    "mlx/results/transformers-bf16-greedy/tahoe_panobinostat_run1_vectors.npz": {
+      "sha256": "5d91d1b58d937e6666060f4292de5619a7949872d2c180e2b54249b7e1a65b95",
+      "bytes": 119566
+    }
+  },
+  "selection": {
+    "dataset": "tahoe",
+    "task": "tahoe_panobinostat",
+    "label": "transformers-bf16-greedy",
+    "run_index": 1
+  }
+}

@@ -1,0 +1,46 @@
+[project]
+name = "reading-cellgemma"
+version = "1.0.0"
+description = "An illustrated guide and local runner for the public CellGemma Tahoe example"
+requires-python = ">=3.11,<3.14"
+dependencies = []
+
+[project.optional-dependencies]
+model = [
+  "accelerate>=1.0",
+  "numpy>=2.0",
+  "psutil>=5.9",
+  "safetensors>=0.8",
+  "torch==2.15.0",
+  "transformers==5.24.1",
+]
+cuda = [
+  "accelerate>=1.0",
+  "numpy>=2.0",
+  "psutil>=5.9",
+  "safetensors>=0.8",
+  "torch==2.15.0; sys_platform == 'win32' or sys_platform == 'linux'",
+  "transformers==5.24.1",
+]
+study = ["pyarrow==26.0.1"]
+notebook = ["ipykernel>=6.29", "nbclient>=0.10", "nbformat>=5.10"]
+
+[tool.uv]
+package = false
+conflicts = [[{ extra = "model" }, { extra = "cuda" }]]
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cpu", extra = "model", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+  { index = "pytorch-cuda", extra = "cuda", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
