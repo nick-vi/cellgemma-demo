@@ -1,10 +1,12 @@
 # Reading CellGemma
 
+**[Open the interactive guide](https://nick-vi.github.io/cellgemma-demo/)** · [Download the offline ZIP](https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip)
+
 **What does a model prediction tell you about a cell?** Follow one gene through real starting measurements, a simulation, a local CellGemma prediction and a published experiment. The example uses A549, a human lung cancer cell line grown in a lab.
 
 The practical question is **“Given these starting RNA measurements, which genes might become more or less active after this change?”** A researcher can use the answer to frame a hypothesis and compare it with published observations. The input is a table of gene activity. A microscope image or a DNA sequence alone will not work.
 
-**[Open the illustrated guide](index.html)** in a browser. If you received a ZIP, extract it first. You can share the HTML file by itself. Everything in the guide, including gene lookup, practice tables, data exports and printing, works offline. It requires no installation or account.
+**To use the guide offline**, extract the ZIP and open [index.html](index.html) in a browser. You can share the HTML file by itself. Everything in the guide, including gene lookup, practice tables, data exports and printing, works offline. It requires no installation or account.
 
 **On Windows**, right-click the ZIP in File Explorer, choose **Extract All**, then double-click **index.html** in the extracted folder. If extensions are hidden, look for **index** with a browser icon. Choose Edge or Chrome if prompted. [Start here](START-HERE.txt) gives a short tour, and [Windows setup](docs/runtime.md#windows-setup) covers the optional Python workflow.
 
@@ -30,7 +32,7 @@ CellGemma reads a starting profile, a description of a change and a reference re
 
 A tag describes an intended direction relative to the **reference**. Check the actual decoder output to learn the size and direction of the numerical correction. To see the predicted change from the **start**, subtract the control from the prediction.
 
-**Try [MDM2 in profile B](index.html#model/MDM2/B).** The model wrote a minus tag for MDM2 in both A and B. In A the level went from 1.457636 to a predicted 0.894536. In B it went from 0.633892 to a predicted 0.651888. For B, even the small numerical correction went in the opposite direction from the retained sign. The table beneath the chart shows the intermediate steps.
+**Try [MDM2 in profile B](https://nick-vi.github.io/cellgemma-demo/#model/MDM2/B).** The model wrote a minus tag for MDM2 in both A and B. In A the level went from 1.457636 to a predicted 0.894536. In B it went from 0.633892 to a predicted 0.651888. For B, even the small numerical correction went in the opposite direction from the retained sign. The table beneath the chart shows the intermediate steps.
 
 The three measured starting profiles come from the same cell line. The guide shows one sampled response per profile. Differences among the predictions can reflect the starting values and the randomness of generation. They tell us little about the reliability of any individual result.
 
@@ -52,7 +54,7 @@ Google’s sample contains 100 Tahoe and 100 K562 profiles. For other tissues, b
 
 ## Can I make my own data?
 
-**Yes.** For a first look, make fictional counts in the [Simulation chapter](index.html#simulate/MDM2/A). To test the complete software path, we went further. We drew 30,000 gene names using profile A as a set of weights, converted the counts to the model’s scale and ran CellGemma on that artificial profile. Its name is **S**. The [generator](examples/resample.py) reproduces the exact input. For a concrete example, [follow LAS1L](index.html#simulate/LAS1L/A).
+**Yes.** For a first look, make fictional counts in the [Simulation chapter](https://nick-vi.github.io/cellgemma-demo/#simulate/MDM2/A). To test the complete software path, we went further. We drew 30,000 gene names using profile A as a set of weights, converted the counts to the model’s scale and ran CellGemma on that artificial profile. Its name is **S**. The [generator](examples/resample.py) reproduces the exact input. For a concrete example, [follow LAS1L](https://nick-vi.github.io/cellgemma-demo/#simulate/LAS1L/A).
 
 ![Of 7,723 genes with a positive reading, 6,220 were sampled and 1,503 were missed. LAS1L had a chance of being drawn. TNMD had none.](assets/resampling.svg)
 
