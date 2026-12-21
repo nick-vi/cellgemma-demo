@@ -164,6 +164,7 @@ async function check(browser, width) {
     assert.deepEqual(await $("#resampled-levels .bar>span:last-child").allTextContents(),
       ["1.457636",...[1,3,8].map(i=>Number(values[i]).toFixed(6))]);
     await $("#sim-files summary").click();
+    assert.equal(await $("#sim-check-command").textContent(),"uv run --locked python examples/resample.py");
     assert.match(await $("#sim-command").textContent(),/run --fetch --profile S/);
     const sample = await capture(page,$('[data-sim-file="resampled-A.csv"]'));
     assert.equal(sample.name,"resampled-A.csv");
@@ -320,7 +321,37 @@ async function check(browser, width) {
   assert.match(command,/cellgemma_demo run --fetch/);
   assert.equal(command.includes("--max-new-tokens 16384"),meta.generation.max_new_tokens===16384);
   if (meta.profile!=="A") assert(command.includes("--profile "+meta.profile));
-  await $(".runbook summary").click();
+  await $("#windows-setup summary").click();
+  assert.equal(await $("#winget-command").textContent(),"winget install --id=astral-sh.uv -e");
+  assert.match(await $("#windows-setup").textContent(),/WinError 126/);
+  const read = "uv run --locked python examples/read_data.py --gene GAPDH --profile ";
+  assert.equal(await $("#read-command").textContent(),read+meta.profile);
+  for (const device of ["cpu","cuda","mps","auto"]) {
+    await $("#device").selectOption(device);
+    const extra = device==="cuda" ? "cuda" : "model";
+    const prefix = "uv run --locked --extra "+extra+" python -m cellgemma_demo ";
+    assert.equal(await $("#doctor-command").textContent(),prefix+"doctor");
+    assert.equal(await $("#verify-command").textContent(),prefix+"verify --decode");
+    const selectors = ["#run-command",...(hasSimulation ? ["#sim-command"] : [])];
+    for (const selector of selectors) {
+      const text = await $(selector).textContent();
+      assert(text.startsWith(prefix+"run --fetch"));
+      assert(!text.includes("\n"));
+      assert.equal(text.match(/--device (\w+)/)?.[1],device==="auto" ? undefined : device);
+      const letter = selector==="#sim-command" ? "S" : meta.profile;
+      assert.equal(text.match(/--profile (\w)/)?.[1] || "A",letter);
+    }
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
+  assert.equal(await $("#run-command").textContent(),command);
+  if (engine==="chromium") {
+    for (const id of ["read-command","doctor-command","verify-command","run-command"]) {
+      await $("#"+id).click();
+      assert.equal(await page.evaluate(()=>String(window.getSelection())),await $("#"+id).textContent());
+    }
+  }
+  await accessibility();
+  await $("#about-run summary").click();
   assert.equal(await $("#recovery-note").isVisible(),Boolean(meta.reconstruction));
   if (meta.reconstruction) {
     const raw = await capture(page,$('[data-file="generation.json"]'));
@@ -336,8 +367,10 @@ async function check(browser, width) {
     checkRunFile(saved,name,meta);
   }
   if (keys.length===3) {
+    await $("#device").selectOption("cpu");
     await $('#page-sources [data-run="B"]').click();
-    assert.match(await $("#run-command").textContent(),/--profile B/);
+    assert.match(await $("#run-command").textContent(),/--profile B --device cpu/);
+    assert.equal(await $("#read-command").textContent(),read+"B");
     const justB = await capture(page,$('[data-file="predictions.csv"]'));
     assert.equal(justB.name,"B-predictions.csv");
     assert(justB.body===file("runs/B/predictions.csv"));
@@ -345,6 +378,7 @@ async function check(browser, width) {
     assert.equal(configB.name,"B-run.json");
     assert.equal(JSON.parse(configB.body).profile,"B");
     await $('#page-sources [data-run="A"]').click();
+    await $("#device").selectOption("auto");
   }
   await $("#attribution>summary").click();
   await $("#attribution details summary").click();

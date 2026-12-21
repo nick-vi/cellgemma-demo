@@ -1,0 +1,27 @@
+READING CELLGEMMA
+=================
+
+You can explore this example offline. No account, installation or GPU needed.
+
+1. If this is a ZIP on Windows, right-click the ZIP in File Explorer and
+   choose Extract All. Open the extracted cellgemma-demo folder.
+2. Double-click index.html. Windows may show it as "index" with a browser
+   icon. If asked which app to use, choose Microsoft Edge or Chrome.
+3. Leave MDM2 in the search box. Open Prediction and compare A and B.
+   Both have a minus sign. Which prediction is higher than its starting
+   measurement? Compare the numbers in the "Net change" row.
+4. Open Simulate to see what happens when a gene is missed in a sample.
+   Open Study to compare the example with a published group result.
+
+For a paper copy, choose Study > Print gene summary. A one-page example
+is already in output > pdf > cellgemma-mdm2.pdf. If your computer blocks
+local interactive files, the PDF also works on its own.
+
+The example uses public data from a lab-grown cell line. Predictions
+can suggest a question to investigate. They cannot establish a treatment.
+
+OPTIONAL - RUN THE SOFTWARE
+
+The Run & data chapter has a Windows setup guide, computer checks and
+commands for a new prediction. Only a new model run needs the 15.5 GB
+model download. To read the code or run the notebook, start with README.md.

@@ -367,12 +367,10 @@ function showResampling() {
     for (const button of all("[data-trace-gene]")) {
       button.addEventListener("click", () => showGene(button.dataset.traceGene));
     }
-    fill("sim-command", "python3 examples/resample.py\n" + runCommand(record));
     const end = settings.stop_reason === "length" ? "the output limit" : "an end token";
     fill("sim-run-note", "CellGemma read the ranked lists from S and generated " +
       settings.generated_tokens.toLocaleString("en-US") + " tokens before reaching " + end +
-      ". Generation used seed " + settings.seed + ". The sampling recipe uses its own seed. " +
-      "Running the first command checks the counts. The second starts a new model run and downloads about 15.5 GB on first use." +
+      ". Generation used seed " + settings.seed + ". The sampling recipe uses its own seed." +
       (settings.max_new_tokens > 8192 ? " This run used an extended budget." : "") +
       (settings.generated_tokens + settings.input_tokens > 16384 ? " It exceeded the training window." : "") +
       (record.reconstruction ? " The numerical table was recovered from saved tokens." : ""));
@@ -584,6 +582,7 @@ function showStudy(row, r) {
 }
 function showGene(symbol) {
   gene = symbol;
+  fill("read-command", "uv run --locked python examples/read_data.py --gene " + gene + " --profile " + info.profile);
   fill("search-status", "");
   byId("symbol").removeAttribute("aria-invalid");
   byId("symbol").value = symbol;
@@ -643,17 +642,34 @@ byId("save-gene").addEventListener("click", () => {
                r.correction, r.tag, r.occurrences, cfg.seed, cfg.generated_tokens, cfg.max_new_tokens, cfg.stop_reason];
   saveFile(gene + "-" + info.profile + "-summary.csv", encodeCsv([columns, one]));
 });
-function runCommand(record) {
+function runCommand(record, prefix, device) {
   const cfg = record.generation;
-  const runPrefix = "uv run --locked --extra model python -m cellgemma_demo ";
-  return runPrefix + "run --fetch" +
+  return prefix + "run --fetch" +
     (record.profile === "A" ? "" : " --profile " + record.profile) +
+    (device === "auto" ? "" : " --device " + device) +
     (cfg.seed === 42 ? "" : " --seed " + cfg.seed) +
     (cfg.precision === "bf16" ? "" : " --precision " + cfg.precision) +
     (cfg.max_new_tokens === 8192 ? "" : " --max-new-tokens " + cfg.max_new_tokens);
 }
+function showCommands() {
+  const device = byId("device").value;
+  const notes = {
+    auto: "Automatic uses the CPU on Windows and Linux and prefers Apple’s GPU on supported Macs. Select NVIDIA GPU for CUDA.",
+    cpu: "Use the CPU on Windows, macOS or Linux. A dedicated graphics card is optional.",
+    cuda: "For Windows or Linux with a compatible NVIDIA GPU and driver. This setup installs the larger CUDA packages. Allow extra disk space.",
+    mps: "Use Apple’s Metal backend on an Apple silicon Mac. CPU and GPU share memory."
+  };
+  const extra = device === "cuda" ? "cuda" : "model";
+  const prefix = "uv run --locked --extra " + extra + " python -m cellgemma_demo ";
+  fill("device-note", notes[device]);
+  fill("doctor-command", prefix + "doctor");
+  fill("verify-command", prefix + "verify --decode");
+  fill("run-command", runCommand(info, prefix, device));
+  if (data.simulation) fill("sim-command", runCommand(data.simulation.info, prefix, device));
+}
+byId("device").addEventListener("change", showCommands);
 function showRunDetails() {
-  fill("run-command", "uv run --locked --extra model python -m cellgemma_demo doctor\n" + runCommand(info));
+  showCommands();
   const tags = info.tags;
   const clipped = Object.keys(tags.roundoff_to_zero || {});
   byId("roundoff").hidden = clipped.length === 0;

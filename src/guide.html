@@ -166,7 +166,10 @@
     <p>For each gene we reverse the log transform to recover a relative weight. We sample names in proportion to those weights with seed 7. For a count of n, the synthetic level is ln(1 + 1,543 × n / 30,000). The original raw counts are unknown.</p>
     <p id="sampling-probability"></p>
     <p id="sim-run-note"></p>
-    <pre id="sim-command"></pre>
+    <p>Check the simulated input with <a href="#sources">uv from Run &amp; data</a>. This step needs only Python.</p>
+    <pre id="sim-check-command" class="command">uv run --locked python examples/resample.py</pre>
+    <p>Optional new prediction for S. This downloads about 15.5 GB of model files on first use. The device choice on Run &amp; data applies here too.</p>
+    <pre id="sim-command" class="command"></pre>
     <div class="tools">
      <button data-sim-file="resampled-A.csv">Simulated input ↓</button>
      <button data-sim-file="predictions.csv">S predictions ↓</button>
@@ -287,16 +290,44 @@
  <div class="intro">
   <p class="kicker"><i></i>Local tools &amp; data</p>
   <h1 id="source-heading">Try it on your computer</h1>
-  <p>This guide reads saved results offline. The repository also includes a Python program that runs CellGemma and creates a new copy of this guide with your results. A model run requires a separate download and enough memory.</p>
+  <p>You can explore, print and save every example in this guide offline. The steps below are for running the software yourself. They need the extracted repository.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
  <div class="runbook">
-  <h2>Generate a new prediction</h2>
-  <p>CPU generation works. One run with profile A took 42 minutes on eight CPU threads and 19 minutes on the GPU of the same 64 GiB M4 Max. Both reached the 8,192-token limit. These are timings on one computer. The saved guide needs only a browser.</p>
-  <p>Open a terminal in the extracted repository. With <a href="https://docs.astral.sh/uv/getting-started/installation/" target="_blank" rel="noreferrer">uv installed ↗</a>, run the first command to check your setup. The second downloads about 15.5 GB of model files on the first run.</p>
-  <pre id="run-command"></pre>
-  <p>Open the new <code>index.html</code> in the results folder printed by the command. It includes the control profile and the new predictions. To run on the CPU, add <code>--device cpu</code>. For NVIDIA on Linux or Windows, use <code>--extra cuda</code> in both commands and add <code>--device cuda</code> to the second. For a fully local check of the supplied files, use <code>python -m cellgemma_demo verify</code>.</p>
-  <details class="notes">
+  <div class="device-choice">
+   <h2>Run CellGemma locally</h2>
+   <label for="device">Device</label>
+   <select id="device" aria-describedby="device-note">
+    <option value="auto">Automatic</option>
+    <option value="cpu">CPU</option>
+    <option value="cuda">NVIDIA GPU</option>
+    <option value="mps">Apple GPU</option>
+   </select>
+  </div>
+  <p id="device-note" aria-live="polite"></p>
+  <details class="notes" id="windows-setup">
+   <summary>Windows setup <span>Using PowerShell</span></summary>
+   <div>
+    <p>Right-click the ZIP and choose <b>Extract All</b>. In File Explorer, open the folder containing <code>pyproject.toml</code>. Type <code>powershell</code> in the address bar and press Enter.</p>
+    <p>Try <code>uv --version</code>. If the command is missing and you can install software, use the command below. Reopen PowerShell in the same folder afterwards.</p>
+    <pre id="winget-command" class="command">winget install --id=astral-sh.uv -e</pre>
+    <p>Choose <b>CPU</b> above for a 64-bit Intel or AMD PC without an NVIDIA card. Check <b>Settings → System → About</b> for your processor and RAM. You can read a saved result with this small example. It needs Python and no model weights.</p>
+    <pre id="read-command" class="command"></pre>
+    <p>If PyTorch reports <code>WinError 126</code> while loading a DLL, ask IT to check the <a href="https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noreferrer">Microsoft Visual C++ v14 x64 runtime ↗</a>. The browser guide works without it.</p>
+   </div>
+  </details>
+  <p>With <a href="https://docs.astral.sh/uv/getting-started/installation/" target="_blank" rel="noreferrer">uv installed ↗</a>, run one command at a time in the project folder. Click a command to select it, then copy it into your terminal.</p>
+  <h3>1. Check your computer</h3>
+  <p>This installs the selected Python packages on first use and reports memory, disk space and available devices.</p>
+  <pre id="doctor-command" class="command"></pre>
+  <h3>2. Recalculate the saved results</h3>
+  <p>Use the small decoder on the included files. You can stop here without downloading the large model.</p>
+  <pre id="verify-command" class="command"></pre>
+  <h3>3. Generate a new prediction <span>Optional · 15.5 GB model download</span></h3>
+  <p>Allow about 25 GB of free disk for a CPU setup. We suggest 32 GB of RAM as a planning estimate. A standard run took 42 minutes on eight CPU threads of a 64 GiB Apple M4 Max. Your computer may take longer.</p>
+  <pre id="run-command" class="command"></pre>
+  <p>Open <code>index.html</code> in the new results folder printed at the end. Your original examples stay unchanged.</p>
+  <details class="notes" id="about-run">
    <summary>About this run <span>Settings and verification</span></summary>
    <div><pre id="run-config"></pre>
     <p id="recovery-note" hidden>This table was decoded from a saved generation after the original attempt stopped. The generation record preserves the original timing and checksums.</p>
@@ -306,7 +337,7 @@
   </details>
  </div>
  <h2 class="section-title">Save a spreadsheet</h2>
- <p class="small">Save one file at a time, even offline. If your browser pauses a series of downloads, wait a moment before trying again. Import gene symbols as text to keep their original names.</p>
+ <p class="small">Save one file at a time, even offline. If your browser pauses downloads, wait a moment and try again. In Excel, choose <b>Data → From Text/CSV</b>, set the delimiter to a comma and import gene symbols as text. Keep missing estimates blank.</p>
  <div class="downloads" role="group" aria-label="Offline CSV downloads">
   <button data-file="controls.csv"><b>Controls ↓</b><span>3 profiles · 19,720 genes</span></button>
   <button data-file="synthetic-counts.csv"><b>Practice counts ↓</b><span>3 cells · 8 fictional labels</span></button>

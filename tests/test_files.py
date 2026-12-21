@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from cellgemma_demo.__main__ import cgroup_memory
+from cellgemma_demo.__main__ import cgroup_memory, runtime_error
 from cellgemma_demo.files import retrieve, verify_model
 
 CONTENT = b"a small public file\n"
@@ -120,6 +120,23 @@ class FileTests(unittest.TestCase):
         (self.folder / "added_tokens.json").write_text("{}", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "Unexpected file"):
             verify_model(self.folder, tokenizer_only=True)
+
+
+class RuntimeMessageTests(unittest.TestCase):
+    def test_windows_loader_errors_keep_original_diagnostic(self):
+        missing = OSError("Error loading shm.dll or one of its dependencies.")
+        missing.winerror = 126
+        with patch("sys.platform", "win32"):
+            for error in (missing, ImportError("DLL load failed while importing an extension")):
+                text = runtime_error(error)
+                self.assertTrue(text.startswith(str(error)))
+                self.assertIn("Visual C++ v14 x64", text)
+                self.assertIn("https://learn.microsoft.com/", text)
+                self.assertIn("index.html", text)
+            for error in (FileNotFoundError("missing data.csv"), ValueError("bad input")):
+                self.assertEqual(runtime_error(error), str(error))
+        with patch("sys.platform", "linux"):
+            self.assertEqual(runtime_error(missing), str(missing))
 
 
 class MemoryTests(unittest.TestCase):

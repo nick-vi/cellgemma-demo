@@ -6,6 +6,8 @@ The practical question is **“Given these starting RNA measurements, which gene
 
 **[Open the illustrated guide](index.html)** in a browser. If you received a ZIP, extract it first. You can share the HTML file by itself. Everything in the guide, including gene lookup, practice tables, data exports and printing, works offline. It requires no installation or account.
 
+**On Windows**, right-click the ZIP in File Explorer, choose **Extract All**, then double-click **index.html** in the extracted folder. If extensions are hidden, look for **index** with a browser icon. Choose Edge or Chrome if prompted. [Start here](START-HERE.txt) gives a short tour, and [Windows setup](docs/runtime.md#windows-setup) covers the optional Python workflow.
+
 [Printable example](output/pdf/cellgemma-mdm2.pdf) · [Python notebook](walkthrough.ipynb) · [Run the model](docs/runtime.md) · [How it works](docs/technical.md) · [Data and credits](docs/sources.md)
 
 ## Take a three-minute tour

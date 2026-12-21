@@ -19,6 +19,29 @@ The first full model download is **15,501,829,301 bytes** (15.50 GB or 14.44 GiB
 
 If you have limited hardware, open the saved guide or run the small decoder on CPU. The [official inference guide](https://gemma.ai/models/cellgemma/inference/) also describes a separate four-bit GPU option for demos and cautions that its accuracy has not been formally tested. The runner here keeps the released weights at bfloat16 or expands them to float32.
 
+## Windows setup
+
+**To explore the saved examples, stop after opening the guide.** In File Explorer, [extract the ZIP](https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/zip-and-unzip-files), open the extracted folder and double-click [index.html](../index.html). Choose Edge or Chrome if prompted. If your organization blocks local HTML, use the [printable example](../output/pdf/cellgemma-mdm2.pdf) or ask your IT team about approved options.
+
+For a new calculation, use a writable local folder with a short path. The model packages here target 64-bit Intel or AMD Windows. Check [System type](https://support.microsoft.com/en-gb/windows/experience/compatibility/32-bit-and-64-bit-windows-frequently-asked-questions) in **Settings → System → About**. The browser guide works independently of your processor.
+
+1. In File Explorer, open the extracted folder containing `pyproject.toml`. Click the address bar, type `powershell` and press Enter. The commands below run in that folder.
+2. Run `uv --version`. If it is missing and you can install software, use [Astral’s Windows installation instructions](https://docs.astral.sh/uv/getting-started/installation/) or run `winget install --id=astral-sh.uv -e`. Reopen PowerShell in the same folder after installation. You do not need to activate a virtual environment or change the PowerShell execution policy.
+3. Run these commands one at a time. The first can download Python. Neither needs PyTorch or the large model files.
+
+```powershell
+uv run --locked python examples/read_data.py --gene MDM2 --profile B
+uv run --locked python -m cellgemma_demo verify
+```
+
+The first prints a measured level and a prediction. The second should print six verified results. The output-limit messages describe the saved runs. They are expected. You can also run any `python3` command in this guide by replacing `python3` with `uv run --locked python`.
+
+If PyTorch reports `[WinError 126]` while loading `shm.dll` or `torch_cpu.dll`, one possible cause is a missing Microsoft C++ runtime. Ask IT to check the [Microsoft Visual C++ v14 x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) or install the current x64 package from Microsoft if permitted. Then run `doctor` again. Other dependencies can cause the same error, so keep the original message if it persists. The browser guide does not need this runtime.
+
+If you want the tables in Excel, use [Data → From Text/CSV](https://support.microsoft.com/en-us/excel/get-started/import-or-export-text-txt-or-csv-files), choose the comma delimiter, and import gene symbols as text. The number format in the CSV uses a period for the decimal point. Keep blank study results empty.
+
+For the small decoder, continue with the setup checks below. The same commands work in PowerShell. For a new result on a PC without an NVIDIA GPU, use the [CPU command](#cpu-on-windows-linux-or-macos). Its first run downloads the model. If you have a compatible NVIDIA card, use the [NVIDIA instructions](#nvidia-on-linux-or-windows) instead. The notebook has its own dependencies and can run without the model. See [Run the notebook](../README.md#run-the-notebook).
+
 ## Set up once
 
 1. Extract the repository ZIP, or use a checkout. Open a terminal in the folder containing `pyproject.toml`.

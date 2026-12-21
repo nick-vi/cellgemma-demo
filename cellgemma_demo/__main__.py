@@ -37,6 +37,22 @@ def cgroup_memory(root=Path("/sys/fs/cgroup"), membership=Path("/proc/self/cgrou
     return min(limits) if limits else None
 
 
+def runtime_error(error):
+    """Preserve the loader error. A missing runtime is one possible cause on Windows."""
+    message = str(error)
+    if sys.platform == "win32" and (
+        getattr(error, "winerror", None) == 126
+        or (isinstance(error, ImportError) and "dll load failed" in message.lower())
+    ):
+        message += (
+            "\nA missing Windows runtime is one possible cause. On an x64 PC, "
+            "check the Microsoft Visual C++ v14 x64 Redistributable.\n"
+            "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist\n"
+            "Retry after setup. The offline index.html works without this package."
+        )
+    return message
+
+
 def doctor(directory):
     size = sum(f["bytes"] for f in MODEL["files"].values())
     present = sum(
@@ -181,8 +197,8 @@ def main():
             run(args)
     except ModuleNotFoundError as exc:
         cli.exit(2, f"{exc}. Use uv sync --locked --extra model.\n")
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        cli.exit(2, f"{exc}\n")
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+        cli.exit(2, runtime_error(exc) + "\n")
 
 
 if __name__ == "__main__":

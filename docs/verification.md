@@ -74,8 +74,17 @@ To check another run, put its folder immediately after `verify`. To generate a n
 | --- | --- |
 | Apple silicon, macOS | All six model generations in the timing table, CPU decoding and exact token-to-text checks. The largest absolute difference between a recomputed level and the saved decimals was below 0.000000005. |
 | Ubuntu 24.04, Linux ARM64 | A read-only, offline container with four CPU cores and a 4 GiB memory limit reproduced the guide, synthetic table and all six decoded results. The largest absolute difference from the CSVs was below 0.00000036. The container had the tokenizer and small decoder only. Generating new text requires much more memory. |
-| Clean Python environments | The 71-test suite passed with the model dependencies on macOS and Linux. Python 3.9.6 with only the standard library passed 66 tests and skipped five optional checks. The notebook ran in a separate environment without PyTorch or Transformers, including a missing estimate for TMEM176A and a sign disagreement for MDM2 in B. |
-| Browser engines | Chromium 147, Firefox 148 and WebKit 26.4 passed the offline checks below. They ran on macOS with simulated viewport widths. We did not test physical phones, Windows or NVIDIA hardware. |
+| Windows x64 compatibility | We used the Windows builds of Python 3.12.9 and uv 0.14.0 under Wine in an isolated Linux container. Python extracted the ZIP into a Windows path with spaces, parentheses and Hebrew characters. The gene example, simulation, guide rebuild and verification of all six saved tables passed. The Windows CPU decoder reproduced 118,320 values with an absolute difference below 0.00000042. See [Windows setup](runtime.md#windows-setup). |
+| Clean Python environments | All 72 tests passed on macOS. The standard-library runs on macOS and Linux passed 67 tests and skipped five tests requiring model packages. The notebook ran in a separate environment without PyTorch or Transformers, including a missing estimate for TMEM176A and a sign disagreement for MDM2 in B. |
+| Browser engines | We tested the offline guide in Chromium 147, Firefox 148 and WebKit 26.4 on macOS. We also tested the Windows setup panel, command selection and device choices in Chromium. We did not test Microsoft Edge, a physical Windows PC, a phone or an NVIDIA GPU. |
+
+### Windows test conditions
+
+We ran the 67 standard-library checks and five model checks in separate passes with the Windows interpreter. We used the Windows uv executable for the gene and simulation examples. For the model checks we installed the 41 locked Windows CPU packages on the build machine and mounted them read-only in the offline container. We did not run WinGet or test installation permissions on a Windows PC.
+
+The numerical tests used Wine 11, PyTorch 2.15.0+cpu and the Microsoft Visual C++ runtime component needed by the Windows wheel. The emulator lacks some CPU topology functions, so we disabled OpenMP affinity, selected flat topology and used one thread for OpenMP and MKL. These were test settings specific to emulation. The ZIP includes no emulation software or Windows runtime files.
+
+We reproduced a missing DLL failure and checked that the command reports the original error and points to Microsoft's runtime instructions. We also checked that the device report works with the runtime available. These checks cannot establish how much RAM a particular PC needs or how fast it will generate a new prediction. All full model generation times above come from the Mac.
 
 ### What the package checks cover
 
