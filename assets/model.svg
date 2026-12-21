@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 248" role="img" aria-labelledby="modelTitle modelDesc">
+<title id="modelTitle">From cell measurements to a prediction</title>
+<desc id="modelDesc">The control profile helps form an average reference. The model reads their ranked gene lists and an intervention description. Its signed gene list and the numeric reference feed a matched decoder, which estimates expression.</desc>
+<defs>
+ <marker id="arrow-model" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#405972"/></marker>
+</defs>
+<rect x="0" y="0" width="840" height="248" fill="#f3f7fa" rx="18"/>
+<g font-family="Arial, sans-serif" fill="#12354a" text-anchor="middle" font-size="16">
+ <rect x="20" y="18" width="200" height="50" rx="10" fill="#cbefe7"/>
+ <text x="120" y="49" font-weight="bold">Control profile</text>
+ <rect x="20" y="101" width="200" height="46" rx="10" fill="#dfe9f1"/>
+ <text x="120" y="130" font-weight="bold">Average reference</text>
+ <text x="122" y="90" text-anchor="start" font-size="13">+ typical shift</text>
+ <rect x="20" y="181" width="200" height="48" rx="10" fill="#fff" stroke="#9db8c8"/>
+ <text x="120" y="211">Intervention</text>
+ <g stroke="#405972" stroke-width="1.8" fill="none" marker-end="url(#arrow-model)">
+  <path d="M113 69V98"/><path d="M220 43H325Q340 43 340 58V76"/>
+  <path d="M221 124H288"/><path d="M220 205H325Q340 205 340 190V170"/>
+  <path d="M424 124H451"/><path d="M556 124H587"/>
+  <path d="M244 124V211Q244 230 262 230H631Q649 230 649 212V171"/>
+  <path d="M708 124H734"/>
+ </g>
+ <g font-size="14" fill="#405972">
+  <text x="269" y="33">Rank</text><text x="255" y="114">Rank</text>
+  <text x="488" y="221">Numeric reference</text>
+ </g>
+ <rect x="291" y="79" width="133" height="89" rx="12" fill="#16394e"/>
+ <text x="357" y="120" fill="#fff" font-weight="bold">CellGemma</text>
+ <text x="357" y="141" fill="#c8e9eb" font-size="14">Stage 1</text>
+ <text x="506" y="92" font-size="14">Ranked tags</text>
+ <rect x="454" y="103" width="102" height="42" rx="9" fill="#e5e2ff"/>
+ <text x="505" y="129" font-family="monospace" fill="#4c428d" font-size="17">+ / −</text>
+ <rect x="590" y="79" width="118" height="89" rx="12" fill="#5545ad"/>
+ <text x="649" y="109" fill="#fff" font-weight="bold">Matched</text>
+ <text x="649" y="128" fill="#fff" font-weight="bold">decoder</text>
+ <text x="649" y="150" fill="#efeaff" font-size="14">Stage 2</text>
+ <g fill="#6454bd"><rect x="750" y="96" width="13" height="42" rx="3"/><rect x="771" y="111" width="13" height="27" rx="3"/><rect x="792" y="81" width="13" height="57" rx="3"/></g>
+ <text x="778" y="161" font-weight="bold">Estimate</text>
+</g>
+</svg>

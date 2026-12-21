@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Reading CellGemma · An illustrated guide</title>
+<style>@@STYLES@@</style>
+</head>
+<body>
+<a class="skip" href="#lesson">Skip to the current lesson</a>
+<header class="shell">
+ <div class="mast">
+  <a href="#cell" class="identity" aria-label="Reading CellGemma, first lesson">
+   <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+    <path d="M3 23C2 14 11 3 20 3C27 2 38 10 37 22S24 38 16 36S4 30 3 23Z" fill="#a6eedf" stroke="#143c4c" stroke-width="2.3"/>
+    <ellipse cx="18" cy="21" rx="9" ry="8" transform="rotate(-29 18 21)" fill="#6052bc" stroke="#10394a" stroke-width="1.5"/>
+    <circle cx="28" cy="12" r="2.5" fill="#08786c"/><circle cx="30" cy="25" r="2" fill="#08786c"/>
+   </svg>
+   <span>Reading CellGemma</span>
+  </a>
+  <span class="offline"><span aria-hidden="true">◌</span> Offline guide</span>
+ </div>
+ <nav class="sections" aria-label="Guide pages">
+   <a href="#cell"><span>01</span>Read a cell</a>
+   <a href="#simulate"><span>02</span>Simulate</a>
+   <a href="#replay"><span>03</span>Replay</a>
+   <a href="#sources"><span>04</span>Find data</a>
+ </nav>
+</header>
+<noscript>Open this local file in a browser with JavaScript enabled. You can also read the illustrated README included with the project.</noscript>
+<main class="shell" id="lesson" tabindex="-1">
+<section id="page-cell" aria-labelledby="cell-heading">
+ <div class="intro">
+   <p class="kicker observed"><i></i>Measured control</p>
+   <h1 id="cell-heading">How do you read a cell?</h1>
+   <p>Cells make RNA as they use their genes. Measuring that RNA gives a snapshot of gene activity. CellGemma uses it to predict how activity might change after a drug treatment.</p>
+ </div>
+ <div class="spread">
+  <figure class="plate">
+   @@CELL@@
+   <figcaption>Illustration of a cell and one RNA strand, enlarged.</figcaption>
+  </figure>
+  <div class="measure">
+   <div class="chart-head"><h2>Highest RNA levels</h2>
+    <div class="choices" role="group" aria-label="Choose a control cell">
+     <button data-cell="0" aria-pressed="true">Cell A</button>
+     <button data-cell="1" aria-pressed="false">B</button>
+     <button data-cell="2" aria-pressed="false">C</button>
+    </div>
+   </div>
+   <p class="chart-caption">RNA expression · processed units</p>
+   <div id="bars" class="bars" role="list" aria-label="Eight highest expression values"></div>
+   <div class="cell-note" aria-live="polite" id="cell-note"></div>
+  </div>
+ </div>
+ <p class="prompt"><b>Try this</b> Switch between cells A and B. The top gene changes even though both are controls. A control gives us a starting measurement without the test drug.</p>
+ <details class="notes lookup">
+  <summary>Look up a gene <span>Compare all three controls</span></summary>
+  <div>
+    <p>Enter a gene symbol to see the three recorded starting values. All comparisons stay on this device.</p>
+    <form id="lookup">
+     <label for="symbol">Gene symbol</label>
+     <input id="symbol" name="symbol" value="GAPDH" type="text" maxlength="64" inputmode="text" autocomplete="off" spellcheck="false" required>
+     <button type="submit">Look up</button>
+    </form>
+    <p id="gene-status" role="status"></p>
+    <div id="gene-values" class="bars" role="list" aria-label="Comparison across three control cells"></div>
+  </div>
+ </details>
+ <details class="notes">
+  <summary>Under the hood <span>From a table to a ranked list</span></summary>
+  <div>
+    <p>Each column in the included control table represents one of three cells from the Tahoe sample in Google's CellGemma release. Each row is one gene. The chart keeps the same scale across all three cells.</p>
+    <p id="cell-stats"></p>
+    <p>The published example sorts positive values and sends up to 1,000 names in the <code>Source</code> field. These are the first eight names for the selected cell, with alphabetical tie breaks in this guide.</p>
+    <pre id="gene-list"></pre>
+    <p>These values are already processed. A value of zero means no signal was recorded here. It cannot prove that the cell never uses that gene. RNA alone also cannot tell us exactly how much protein a cell has.</p>
+  </div>
+ </details>
+ <div class="steps"><span>Google DeepMind · Tahoe sample</span><a class="next" href="#simulate">Try a simulation <span>→</span></a></div>
+</section>
+
+<section id="page-simulate" aria-labelledby="sim-heading" hidden>
+ <div class="intro">
+   <p class="kicker synthetic"><i></i>Synthetic exercise</p>
+   <h1 id="sim-heading">What does a plus sign mean?</h1>
+   <p>CellGemma first needs a reference, an estimate of the typical response. A plus means the model expects a value above that reference. Can the result still be below the starting level?</p>
+ </div>
+ <div class="spread split">
+  <div class="knobs">
+   <h2>Make up a response</h2>
+   <label class="picker" for="preset">Example</label>
+   <select id="preset"></select>
+   <div class="slider"><label for="start">Starting level</label><output id="start-out" for="start"></output><input id="start" type="range" min="0" max="12" step="1" value="8"></div>
+   <div class="slider"><label for="shift">Typical change</label><output id="shift-out" for="shift"></output><input id="shift" type="range" min="-5" max="5" step="1" value="-3"></div>
+   <div class="slider"><label for="adjust">Extra correction</label><output id="adjust-out" for="adjust"></output><input id="adjust" type="range" min="-5" max="5" step="1" value="2"></div>
+   <div class="tools"><button id="reset">Reset</button><button id="save">Save synthetic CSV ↓</button></div>
+  </div>
+  <div class="comparison">
+    <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span></div>
+    <div class="levels" id="sim-levels"></div>
+    <p class="statement" id="sim-sentence" aria-live="polite"></p>
+    <p class="small">You choose every value. This uses arithmetic only.</p>
+  </div>
+ </div>
+ <p class="prompt"><b>Try this</b> Leave the starting level at 8 and the typical change at −3. Move the correction from +2 to +3. What happens to the total change?</p>
+ <details class="notes">
+   <summary>Under the hood <span>The three calculations</span></summary>
+   <div><pre id="sim-math"></pre>
+    <p>The reference stops at zero. The correction slider also stops before the result would fall below zero. A real decoder learns how to estimate the correction. This exercise lets you set it directly.</p>
+    <p>This is useful for testing charts, signs and file formats. It says nothing about the effect of an actual drug. The CSV labels every row as synthetic.</p>
+   </div>
+ </details>
+ <div class="steps"><a href="#cell">← Read a cell</a><a class="next" href="#replay">See the saved run <span>→</span></a></div>
+</section>
+
+<section id="page-replay" aria-labelledby="replay-heading" hidden>
+ <div class="intro">
+   <p class="kicker recorded"><i></i>Recorded model prediction</p>
+   <h1 id="replay-heading">What did CellGemma predict?</h1>
+   <p>Cell A is the starting point. A published CellGemma run asked how its RNA levels might change with the drug panobinostat. Explore six genes from that saved run. We have measurements for the starting cell only.</p>
+ </div>
+ <div class="spread split">
+   <div class="knobs replay">
+    <h2>Pick a gene</h2>
+    <div id="genes" role="group" aria-label="Choose one gene from the recording"></div>
+    <p class="small">The sign refers to the model’s correction relative to the average reference. When the gene has no tag, its prediction equals the reference in this example.</p>
+   </div>
+   <div class="comparison">
+    <div class="chart-head"><h2 id="gene-name"></h2><span class="small">Processed RNA units</span></div>
+    <div class="levels" id="run-levels"></div>
+    <p class="statement" id="run-sentence" aria-live="polite"></p>
+    <p class="small">The scale changes for each gene. We round the numbers after calculating the differences.</p>
+   </div>
+ </div>
+ <p class="prompt"><b>Look closely</b> ZMIZ2 has a plus sign. Its prediction is still lower than the control. PCBP2 has a minus sign but ends above the control. These small differences illustrate the math. They do not establish a drug effect.</p>
+ <details class="notes">
+  <summary>Under the hood <span>Input, signed tags and decoder</span></summary>
+  <div>
+   <p>CellGemma sees a description of the intervention and two ranked lists. One list comes from the starting cell, the other from a reference built by adding the dataset’s average change to that cell.</p>
+   <div class="model-graphic" tabindex="0" role="group" aria-label="Model diagram, scroll horizontally on small screens">@@MODEL@@</div>
+   <p>First, CellGemma emits signed gene names in order. Then a small model called the decoder uses the reference, sign, rank and list lengths to estimate numeric changes. This recording uses the Tahoe decoder.</p>
+   <pre id="run-math"></pre>
+   <p>The recording used greedy decoding and reached the 8,192-token limit. This may have cut the response short. Some genes appear more than once in the full response. Five genes in this lesson have one tag each. GAPDH has none. The six genes were chosen for teaching. They cannot tell us how accurate the model is.</p>
+  </div>
+ </details>
+ <div class="steps"><a href="#simulate">← Simulation</a><a class="next" href="#sources">Find the data <span>→</span></a></div>
+</section>
+
+<section id="page-sources" aria-labelledby="source-heading" hidden>
+ <div class="intro">
+  <p class="kicker"><i></i>Data guide</p>
+  <h1 id="source-heading">Where can you get the data?</h1>
+  <p>Save these tables from the guide and open them in a spreadsheet. Import the gene column as text to preserve the names. Links marked ↗ open external sites.</p>
+ </div>
+ <div class="downloads" role="group" aria-label="Offline CSV downloads">
+  <button data-file="controls.csv"><b>Measured controls ↓</b><span>3 cells · 19,720 genes</span></button>
+  <button data-file="synthetic-counts.csv"><b>Synthetic counts ↓</b><span>3 fictional cells · 8 labels</span></button>
+  <button data-file="recording.csv"><b>Saved prediction ↓</b><span>1 model run · 6 genes</span></button>
+ </div>
+ <p class="small source-note">The saved prediction adapts <a href="https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench" target="_blank" rel="noreferrer">Pratik Gandhi’s benchmark ↗</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 ↗</a>. Keep the credits with any shared excerpts.</p>
+ <div class="sourcebook">
+   <article><h2>Learn with a sample</h2>
+   <div><p>Google’s file contains 100 Tahoe and 100 K562 control profiles in the version checked here. This guide uses the first three Tahoe profiles. The full file is about 65 MB.</p>
+    <a href="https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/controls_sample.json" target="_blank" rel="noreferrer">Google’s control file ↗</a>
+    <a href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noreferrer">Model card ↗</a></div>
+   </article>
+   <article><h2>Explore measured RNA</h2><div><p>Browse gene activity in different tissues and cell types with CELLxGENE. For measured drug responses in cell lines, look at Tahoe-100M. Check how the samples were prepared and which controls belong with them.</p>
+    <a href="https://cellxgene.cziscience.com/" target="_blank" rel="noreferrer">CELLxGENE Discover ↗</a>
+    <a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Tahoe-100M ↗</a></div>
+   </article>
+   <article><h2>Generate practice data</h2><div><p>The practice table uses made-up gene names and counts. You can use it to test a spreadsheet, but CellGemma needs real gene names and a compatible data format. Splatter can simulate more realistic RNA counts in R. Simulated counts alone cannot establish a drug effect.</p>
+    <a href="#simulate">Open the exercise</a>
+    <a href="https://bioconductor.org/packages/release/bioc/html/splatter.html" target="_blank" rel="noreferrer">Splatter ↗</a></div>
+   </article>
+   <article><h2>Try a new prediction</h2><div><p>Google hosts a separate model demo and notebook. Start with their example. A different measurement method can require a different decoder. Keep private or patient data out of public demos.</p>
+    <a href="https://huggingface.co/spaces/google/cellgemma" target="_blank" rel="noreferrer">Google’s demo ↗</a>
+    <a href="https://gemma.ai/models/cellgemma/inference/" target="_blank" rel="noreferrer">Technical walkthrough ↗</a></div>
+   </article>
+ </div>
+ <p class="prompt"><b>Before trusting a prediction</b> Ask for measured results from comparable treated cells, suitable controls and independent repeats. Check how well a simple average would do on the same data.</p>
+ <div class="steps"><a href="#replay">← Saved run</a><a class="next" href="#cell">Start again <span>↺</span></a></div>
+</section>
+</main>
+<footer class="shell">
+ <details class="credits" id="attribution">
+  <summary>Data credits and licenses</summary>
+  <p>Control samples and the average changes come from <a href="https://huggingface.co/google/cellgemma-e4b/tree/6212145e0131d3744171739ea5232afc6aaa7c76" target="_blank" rel="noreferrer">Google DeepMind’s CellGemma E4B release</a> under Apache 2.0. This guide selects, ranks and rounds values from three Tahoe profiles. The original <a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Tahoe-100M</a> data are credited to Zhang and colleagues.</p>
+  <p>Recorded output adapted from Pratik Gandhi’s <a href="https://huggingface.co/datasets/pratikgx/cellgemma-e4b-m5-pro-mac-mini-bench/tree/9ee4e7c0e51808d0a86b19782c01d8ce0afe1b4f/mlx/results/transformers-bf16-greedy" target="_blank" rel="noreferrer">CellGemma E4B benchmark</a> under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. This guide selects six genes from the first Tahoe BF16 greedy run, adds comparisons and rounds values for display. No endorsement is implied.</p>
+  <details><summary>Apache License 2.0</summary><pre>@@APACHE@@</pre></details>
+ </details>
+ <p>For learning only. No live inference or clinical advice.</p>
+</footer>
+<script id="lesson-data" type="application/json">@@DATA@@</script>
+<script>@@SCRIPT@@</script>
+</body></html>

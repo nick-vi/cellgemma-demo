@@ -1,0 +1,5 @@
+kind,label,start,usual_shift,correction,reference,result,net_change
+synthetic,Positive but lower,8,-3,2,5,7,-1
+synthetic,Negative but higher,6,4,-1,10,9,3
+synthetic,No correction,7,-2,0,5,5,-2
+synthetic,Floor at zero,2,-4,1,0,1,-1
