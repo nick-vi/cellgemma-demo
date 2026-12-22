@@ -484,7 +484,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 #resampled-levels{gap:10px;margin:18px 0 14px}
 #resampled-levels .bar{grid-template-columns:11.6ch minmax(0,1fr) 8.8ch;gap:10px}
 #resampled-levels .bar:nth-child(2) i{--hatch:var(--mark-simulated)}
-#resampled-levels .bar:nth-child(2) i,#sim-levels .track b{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
+#resampled-levels .bar:nth-child(2) i{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
 #resampled-levels .bar:nth-child(3) i{background:var(--mark-reference)}
 #resampled-levels .bar:nth-child(4) i{background:var(--mark-predicted)}
 #resampled-levels .bar:nth-child(3){padding-top:13px;border-top:1px solid var(--line)}
@@ -502,7 +502,6 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .level-row:nth-child(3){--level:var(--mark)}
 .level-row:nth-child(3) .level-label i{transform:rotate(45deg)}
 .level-row .track b{background:var(--level)}
-#sim-levels .level-row{--hatch:var(--level)}
 
 /* Change from the start. The center line runs through all three rows. */
 .chart-title{margin:28px 0 2px;font-size:19px}
@@ -522,8 +521,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .change-row.correction{--step:var(--mark)}
 .change-row.net{--step:var(--ink)}
 /* A moving slider names the row that it changes. */
-.change-row>span:first-child,.level-label{border-radius:3px;transition:background-color 200ms,box-shadow 200ms}
-[data-adjusting=start] #sim-levels .level-row:first-child .level-label,
+.change-row>span:first-child{border-radius:3px;transition:background-color 200ms,box-shadow 200ms}
 [data-adjusting=shift] #sim-change .reference>span:first-child,
 [data-adjusting=adjust] #sim-change .correction>span:first-child{background:var(--tint);box-shadow:0 0 0 5px var(--tint)}
 .change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font:500 14px/1.5 var(--text);color:var(--muted)}
@@ -598,6 +596,89 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .sections a[aria-current] .mark::before{border-color:HighlightText}
  #compare .selected{forced-color-adjust:none;background:Highlight;color:HighlightText}
  .pin span,.notice::before{border:2px solid CanvasText}
+}
+
+/* The calculation as a path, and the controls that step through it. */
+.path{container-type:inline-size;margin-top:14px}
+.path-plot{position:relative;height:216px;margin:0 0 30px;border-block:34px solid transparent;background:var(--shade)}
+.path-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.path-plot line{stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke:var(--mark-reference)}
+.path-plot line.correction{stroke:var(--mark)}
+.path-plot>i{position:absolute;font-style:normal}
+.path-start{left:17%;right:4%;border-top:2px dashed var(--ink)}
+.path-floor{inset-inline:0;border-top:2px solid var(--rule)}
+.path-end{left:8px;transform:translateY(-50%);font:500 14px/1 var(--text);color:var(--muted);font-variant-numeric:tabular-nums}
+.path-end.high{top:0}
+.path-end.low{top:100%}
+.path-end:is(.zero,[data-floor]){transform:translateY(-135%)}
+.path-point{position:absolute;inset-block:0;width:0;display:grid;justify-items:center;--color:var(--mark-measured)}
+.path-point>*{position:absolute;white-space:nowrap}
+.path-point>span{top:calc(100% + 40px);font:600 15px/1.3 var(--text)}
+.path-point>i{top:var(--y);width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--color);box-shadow:0 0 0 3px var(--shade)}
+.path-point:nth-of-type(2)>i{border-radius:3px}
+.path-point:nth-of-type(2){--color:var(--mark-reference)}
+.path-point:nth-of-type(3){--color:var(--mark)}
+.path-point:nth-of-type(3)>i{border-radius:2px;transform:rotate(45deg)}
+.path-point>strong{top:calc(var(--y) - 36px);padding:0 4px;border-radius:3px;background:var(--shade);font:700 21px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.path-point>strong.below{top:calc(var(--y) + 12px)}
+[data-kind=simulated] .path-point>i{border:2.5px dashed var(--color);background:var(--panel)}
+.path-delta{transform:translate(-50%,-50%);padding:3px 7px;border-radius:4px;background:var(--panel);color:var(--reference-text);font:700 16px/1.1 var(--display);white-space:nowrap;transition:opacity 160ms}
+.path-delta.correction{color:var(--accent)}
+.path-net{left:93%;width:11px;margin-left:-6px;border:solid var(--ink);border-width:2px 0;background:linear-gradient(var(--ink),var(--ink)) center/3px 100% no-repeat}
+.path-bead{width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--ink)}
+.path-hint{left:58%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:4px 9px;border:2px dashed var(--accent);border-radius:5px;background:var(--panel);color:var(--accent);font:600 14.5px/1.2 var(--text)}
+.path-hint.up::before{content:"↗"}
+.path-hint.down::before{content:"↘"}
+.path-hint.up{margin-top:-24px}
+.path-hint.down{margin-top:24px}
+.later>:is(i,strong,.change-plot>i,span:last-child),.path-delta.later,.change-row.later .change-plot>i{visibility:hidden}
+.path-delta.later{opacity:0}
+.path-point>:is(i,strong){transition:none}
+
+.walk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.walk .choices button{min-height:36px}
+.chart-head+.walk{margin-top:18px}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:11.5em;padding:8px 15px;background:var(--accent);border-color:var(--accent);color:var(--panel);font-size:15.5px}
+.play:hover{background:var(--ink);border-color:var(--ink)}
+.play svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 18px;margin-top:12px;padding:12px 16px;border-radius:5px;background:var(--tint)}
+.sum strong{font:700 22px/1.25 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.insight{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.insight .path{margin-top:0}
+.insight .path-plot{--shade:var(--panel)}
+.insight .path-delta{background:var(--tint)}
+.unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* A moving slider names the part that it changes. */
+.path-delta,.path-point>strong{transition:box-shadow 200ms}
+[data-adjusting=start] #sim-levels .path-point:nth-of-type(1)>strong,
+[data-adjusting=shift] #sim-levels .path-delta.reference,
+[data-adjusting=adjust] #sim-levels .path-delta.correction{box-shadow:0 0 0 3px var(--mark)}
+
+@media(max-width:700px){
+ .path-plot{height:196px}
+ .insight{display:block}
+ .insight-chart{margin-bottom:16px}
+ .walk .choices{flex:1 1 100%}
+ .walk .choices button{flex:1 1 auto;padding-inline:6px;font-size:14px;min-height:40px}
+ .play{flex:1 1 100%}
+}
+@container (max-width:26em){
+ .path-point>strong{font-size:18px}
+ .path-point>span{font-size:14px}
+ .path-delta{font-size:14px;padding-inline:4px}
+ .path-hint{left:auto;right:2%;padding-inline:6px}
+}
+@media(max-width:360px){
+ .walk .choices button{padding-inline:2px;min-width:0}
+}
+@media(forced-colors:active){
+ .path-plot{outline:1px solid CanvasText}
+ .path-plot line{stroke:CanvasText}
+ .path-plot line.correction{stroke:Highlight}
+ .path-point>i,.path-bead,.path-net{forced-color-adjust:none;background:CanvasText;box-shadow:none}
+ [data-kind=simulated] .path-point>i{background:Canvas;border-color:CanvasText}
+ .path-start,.path-floor{border-color:CanvasText}
 }
 
 /* Definitions, dialogs, tour and sharing. All text is part of the offline page. */
@@ -982,7 +1063,14 @@ body:has(.sheet[open]){overflow:hidden}
   </div>
   <div class="comparison">
     <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span></div>
-    <div class="levels" id="sim-levels"></div>
+    <div class="walk">
+     <div class="choices" role="group" aria-label="Steps in this calculation">
+      <button data-sim-step="0">Start</button><button data-sim-step="1">Reference</button><button data-sim-step="2">Result</button><button data-sim-step="3">Net change</button>
+     </div>
+     <button class="play" id="play-sim"><svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span></button>
+    </div>
+    <div class="path" id="sim-levels"></div>
+    <p class="sum" id="sim-step"><strong></strong> <span></span></p>
     <h3 class="chart-title">How it moved from the start</h3>
     <div class="change" id="sim-change"></div>
     <p class="statement" id="sim-sentence" aria-live="polite"></p>
@@ -1105,7 +1193,10 @@ body:has(.sheet[open]){overflow:hidden}
  </div>
  <article class="trace" aria-labelledby="trace-title">
   <h2 id="trace-title" tabindex="-1">How did we get this number?</h2>
-  <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
+  <div class="walk">
+   <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
+   <button class="play" id="play-trace"><svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span></button>
+  </div>
   <div id="prediction-path" role="group" aria-label="Steps from input to prediction">
    <button data-stage="control">Control<strong></strong></button>
    <button data-stage="reference">Reference<strong></strong></button>
@@ -1113,11 +1204,19 @@ body:has(.sheet[open]){overflow:hidden}
    <button data-stage="correction">Correction<strong></strong></button>
    <button data-stage="result">Prediction<strong></strong></button>
   </div>
-  <div class="insight" aria-live="polite" aria-atomic="true">
-   <h3 id="stage-title"></h3>
-   <p id="stage-reading"></p>
-   <p id="stage-math"></p>
-   <button class="share-part" data-share="step" aria-haspopup="dialog" hidden>Share this step</button>
+  <div class="insight">
+   <div class="insight-chart">
+    <div class="path" id="trace-path" aria-hidden="true"></div>
+    <p class="small">The dashed line is the control level. The scale fits this gene.</p>
+   </div>
+   <div>
+    <div id="stage-text" aria-live="polite" aria-atomic="true">
+     <h3 id="stage-title"></h3>
+     <p id="stage-reading"></p>
+     <p id="stage-math"></p>
+    </div>
+    <button class="share-part" data-share="step" aria-haspopup="dialog" hidden>Share this step</button>
+   </div>
   </div>
  </article>
  <p class="prompt" id="model-tip"></p>
@@ -1392,6 +1491,7 @@ body:has(.sheet[open]){overflow:hidden}
  <div class="steps"><a href="#study">← Study</a><a class="next" href="#profile">Start again</a></div>
 </section>
 </main>
+<p id="say" class="unseen" role="status"></p>
 <footer class="shell">
  <details class="credits" id="attribution">
   <summary>Data credits and licenses</summary>
@@ -1734,6 +1834,7 @@ function showPage(moveFocus) {
   // to keep, so a bookmarked or reloaded jump opens the first one.
   if (moveFocus && (key === "lesson" || key === "attribution")) return;
   const startSimulation = !key && data.ownSimulation;
+  simPlayer.finish();
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
   restoreView(new URLSearchParams(query));
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
@@ -1913,7 +2014,26 @@ const custom = new Option("Custom values", "custom");
 custom.disabled = true;
 preset.add(custom);
 
-function showSimulation() {
+const plus = n => (n < 0 ? " − " : " + ") + Math.abs(n);
+function showSimStep(stage, [start, shift, extra, ref, result], how) {
+  const stopped = start + shift < 0;
+  const compared = result === start ? "equal to the start" : relative(result - start, 0) + " the start";
+  const [sum, meaning] = [
+    ["Start at " + start, "An imagined starting level."],
+    [start + plus(shift) + " = " + fmt(start + shift, 0), stopped ? "A level cannot fall below zero, so the reference is 0." : "This is the reference."],
+    [ref + plus(extra) + " = " + result, "The correction starts from the reference."],
+    [(stopped ? "0" : start + plus(shift)) + plus(extra) + " = " + result, result + " is " + compared + "."]
+  ][stage];
+  const line = byId("sim-step");
+  line.querySelector("strong").textContent = sum;
+  line.querySelector("span").textContent = meaning;
+  for (const button of all("[data-sim-step]")) {
+    button.setAttribute("aria-pressed", String(+button.dataset.simStep === stage));
+  }
+  // Announce a chosen step, or the end of a playback, but not each frame of it.
+  if (how && how !== "play") fill("say", sum + ". " + meaning);
+}
+function showSimulation(how) {
   const start = Number(byId("start").value);
   const shift = Number(byId("shift").value);
   const ref = Math.max(0, start + shift);
@@ -1928,9 +2048,13 @@ function showSimulation() {
   fill("start-out", String(start));
   fill("shift-out", signed(shift));
   fill("adjust-out", signed(extra));
-  drawLevels("sim-levels", [["Start", start], ["Reference", ref], ["Result", result]], 0,
-             niceLimit(Math.max(10, start, ref, result)), example);
-  drawChange("sim-change", start, ref, extra, result - start, 0, {subject:example, smallest:5});
+  const {stage} = simPlayer, play = how && how !== "end";
+  const high = niceLimit(Math.max(10, start, ref, result));
+  drawPath("sim-levels", {names:["Start", "Reference", "Result"], values:[start, ref, result],
+    moves:[ref - start, extra], places:0, low:0, high, ends:["0", String(high)],
+    kind:"simulated", subject:example, stage, play});
+  drawChange("sim-change", start, ref, extra, result - start, 0, {subject:example, smallest:5, stage, play});
+  showSimStep(stage, [start, shift, extra, ref, result], how);
   fill("sim-sentence", "The result is " + relative(extra, 0) + " the reference and " +
     relative(result - start, 0) + " the starting level." +
     (start + shift < 0 ? " The reference stops at zero." : ""));
@@ -1952,6 +2076,7 @@ function showSimulation() {
 let example = 0;
 function choosePreset(index) {
   example = index;
+  showWholeSum();
   const row = data.synthetic[index];
   preset.value = String(index);
   byId("start").value = row.start;
@@ -1987,6 +2112,7 @@ let adjusting;
 for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("input", () => {
     preset.value = "custom";
+    showWholeSum();
     showSimulation();
     // Point to the part of the chart that this slider controls.
     clearTimeout(adjusting);
@@ -2221,6 +2347,7 @@ function showModel(r) {
   fill("tag-detail", explanation);
   fill("run-sentence", "The prediction is " + preciseDifference(+r.correction) + " the reference and " +
        preciseDifference(+r.net_change) + " the control.");
+  tracePlayer.stop();
   showTrace(r);
   let note = "The tag describes a direction relative to the reference. The net change compares the final prediction with the control.";
   if (!r.tag) note = "The decoder leaves this gene at its reference. The typical change can still move it away from the starting level.";
@@ -2541,8 +2668,8 @@ function moveMarks(id, to, paint, {subject, origin = to, begin, ms = 280} = {}) 
   if (last) cancelAnimationFrame(last.frame);
   const track = {subject, to, paint, shown:to, frame:0};
   tracks.set(id, track);
-  const still = subject === undefined || !last && !begin || arriving || !motionOn() || byId(id).closest("[hidden]");
-  const from = begin || (last?.subject === subject && last.to.length === to.length ? last.shown : origin);
+  const still = !begin && (subject === undefined || !last) || arriving || !motionOn() || byId(id).closest("[hidden]");
+  const from = begin || (last && last.subject === subject && last.to.length === to.length ? last.shown : origin);
   if (still || from.every((value, i) => value === to[i])) return paint(to);
   let started;
   const step = now => {
@@ -2626,7 +2753,7 @@ function tickText(value) {
 // disagree with the correction without looking like a mistake.
 //
 // smallest keeps a slider's axis steady instead of rescaling at every step.
-function drawChange(id, start, reference, correction, net, places, {subject, smallest = 0} = {}) {
+function drawChange(id, start, reference, correction, net, places, {subject, smallest = 0, stage = 3, play} = {}) {
   const first = reference - start;
   const limit = niceLimit(Math.max(smallest, Math.abs(first), Math.abs(net)));
   const at = value => 50 + Math.max(-1, Math.min(1, value / limit)) * 50;
@@ -2637,7 +2764,7 @@ function drawChange(id, start, reference, correction, net, places, {subject, sma
   ];
   const marks = [], joins = [];
   const rows = steps.map(([label, from, to, kind, exact = to - from], i) => {
-    const row = el("div", undefined, "change-row " + kind);
+    const row = el("div", undefined, "change-row " + kind + (i < stage ? "" : " later"));
     const plot = el("span", undefined, "change-plot");
     plot.setAttribute("aria-hidden", "true");
     if (i < 2) plot.append(joins[i] = el("i", undefined, "join"));
@@ -2667,7 +2794,9 @@ function drawChange(id, start, reference, correction, net, places, {subject, sma
     if (joins[i]) joins[i].style.left = to + "%";
   });
   // Every arrow draws outward from the point where that step begins.
-  moveMarks(id, [0, first, first, net, 0, net], paint, {subject, origin:[0, 0, first, first, 0, 0]});
+  const drawn = [0, first, first, net, 0, net], origin = [0, 0, first, first, 0, 0];
+  const begin = play && stage ? drawn.map((value, i) => i >> 1 === stage - 1 ? origin[i] : value) : undefined;
+  moveMarks(id, drawn, paint, {subject, origin, begin, ms:begin ? 520 : 280});
   if (subject !== undefined && host.subject === subject && host.limit !== limit) flagScale(ends);
   Object.assign(host, {subject, limit});
 }
@@ -2698,6 +2827,167 @@ function drawEffect(effect, error, subject) {
   }
   byId("study-ticks").replaceChildren(...ticks);
   return small;
+}
+
+// The calculation as a path: the start, the reference and the result, joined
+// by the two steps between them. Height is the value. The dashed line carries
+// the starting level across, so "below the start" can be seen as well as read.
+//
+// state holds three heights and how much of each step is drawn, from 0 to 1:
+// to the reference, to the result, and the net change beside the result.
+const STEP_X = [17, 50, 83];
+function drawPath(id, {names, values, moves, places, low, high, ends, stage, play, subject, hint, kind}) {
+  const host = byId(id);
+  const at = value => 100 - Math.max(0, Math.min(100, (value - low) * 100 / (high - low)));
+  const plot = el("div", undefined, "path-plot");
+  const part = (className, text) => {
+    const node = el("i", text, className);
+    node.setAttribute("aria-hidden", "true");
+    plot.append(node);
+    return node;
+  };
+  part("path-end high", ends[1]);
+  const base = part("path-end low", ends[0]);
+  const floor = low <= 0 ? part("path-floor") : null;
+  if (floor) floor.style.top = at(0) + "%";
+  if (low === 0) base.dataset.floor = "";
+  if (floor && at(0) > 62 && at(0) < 86) part("path-end zero", "0").style.top = at(0) + "%";
+  const start = part("path-start");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const lines = ["reference", "correction"].map(name => {
+    const line = document.createElementNS(svg.namespaceURI, "line");
+    line.setAttribute("class", name);
+    svg.append(line);
+    return line;
+  });
+  plot.append(svg);
+  const net = part("path-net");
+  const deltas = [1, 2].map(i => part("path-delta " + ["", "reference", "correction"][i],
+    signed(moves[i-1], places)));
+  const stations = names.map((name, i) => {
+    const node = el("div", undefined, "path-point");
+    node.style.left = STEP_X[i] + "%";
+    // Put each number on the side of its point that the line leaves free.
+    const [start, reference, result] = values;
+    const below = [reference > start, reference < start || reference === start && result > start, result < reference][i];
+    node.append(el("span", name), el("i"), el("strong", fmt(values[i], places), below ? "below" : ""));
+    plot.append(node);
+    return node;
+  });
+  const bead = part("path-bead");
+  const tag = hint ? part("path-hint " + hint.sign, hint.text) : null;
+  host.dataset.kind = kind;
+  host.replaceChildren(plot);
+
+  const paint = shown => {
+    const y = shown.slice(0, 3).map(at), done = shown.slice(3);
+    start.style.top = y[0] + "%";
+    stations.forEach((node, i) => {
+      node.style.setProperty("--y", y[i] + "%");
+      node.classList.toggle("later", i > 0 && done[i-1] < 1);
+    });
+    bead.hidden = true;
+    lines.forEach((line, i) => {
+      const x = STEP_X[i] + (STEP_X[i+1] - STEP_X[i]) * done[i], end = y[i] + (y[i+1] - y[i]) * done[i];
+      line.setAttribute("x1", STEP_X[i]);
+      line.setAttribute("y1", y[i]);
+      line.setAttribute("x2", x);
+      line.setAttribute("y2", end);
+      line.style.visibility = done[i] ? "" : "hidden";
+      deltas[i].style.left = (STEP_X[i] + STEP_X[i+1]) / 2 + "%";
+      deltas[i].style.top = (y[i] + y[i+1]) / 2 + "%";
+      deltas[i].classList.toggle("later", done[i] < 0.5);
+      if (done[i] > 0 && done[i] < 1) {
+        bead.hidden = false;
+        bead.style.left = x + "%";
+        bead.style.top = end + "%";
+      }
+    });
+    const tip = y[0] + (y[2] - y[0]) * done[2];
+    net.hidden = !done[2];
+    net.style.top = Math.min(y[0], tip) + "%";
+    net.style.height = Math.abs(tip - y[0]) + "%";
+    if (tag) tag.style.top = y[1] + "%";
+  };
+  const drawn = [1, 2, 3].map(step => stage >= step ? 1 : 0);
+  const state = [...values, ...drawn];
+  // Playing a step draws only that step. The earlier ones stay in place. New
+  // values glide to their heights, and going back removes later steps at once.
+  const last = tracks.get(id), playing = play && stage > 0;
+  const begin = playing ? [...values, ...drawn.map((v, i) => i === stage - 1 ? 0 : v)] :
+    last && subject !== undefined && last.subject === subject ? [...last.shown.slice(0, 3), ...drawn] : undefined;
+  moveMarks(id, state, paint, {subject, begin, ms:playing ? 520 : 280});
+}
+
+// One button plays a sequence of steps, and a click on any step goes straight
+// to it. The button always offers the way out: while playing it shows the end
+// result. Without motion the same button moves one step per press.
+function makePlayer(button, last, show, hold = 700) {
+  const player = {stage:last, playing:false};
+  let timer;
+  const icon = {play:"M8 5v14l11-7Z", skip:"M5 5v14l9-7ZM17 5v14", again:"M19 12a7 7 0 1 1-2-5l2 2V4m0 5h-5", next:"M9 5l7 7-7 7"};
+  function relabel() {
+    const [text, shape] = player.playing ? ["Show result", "skip"] :
+      !motionOn() ? player.stage === last ? ["Step through", "next"] : ["Next step", "next"] :
+      player.played ? ["Play again", "again"] : ["Play the steps", "play"];
+    button.querySelector("span").textContent = text;
+    button.querySelector("path").setAttribute("d", icon[shape]);
+  }
+  function go(stage, how) {
+    player.stage = stage;
+    show(stage, how);
+    relabel();
+  }
+  // Leave the steps as they are, for example because the reader took over.
+  player.stop = () => {
+    clearTimeout(timer);
+    player.playing = false;
+    relabel();
+  };
+  player.finish = () => {
+    if (!player.playing) return;
+    player.stop();
+    go(last, "end");
+  };
+  player.choose = stage => {
+    player.stop();
+    go(stage, "choose");
+  };
+  function advance() {
+    if (player.stage === last - 1) {
+      player.playing = false;
+      player.played = true;
+      go(last, "end-play");
+    } else {
+      go(player.stage + 1, "play");
+      timer = setTimeout(advance, 520 + hold);
+    }
+  }
+  button.addEventListener("click", () => {
+    if (player.playing) player.finish();
+    else if (!motionOn()) player.choose(player.stage === last ? 0 : player.stage + 1);
+    else {
+      player.playing = true;
+      go(0, "play");
+      timer = setTimeout(advance, hold);
+    }
+  });
+  motionListeners.push(on => { if (!on) player.finish(); relabel(); });
+  relabel();
+  return player;
+}
+
+const simPlayer = makePlayer(byId("play-sim"), 3, (stage, how) => showSimulation(how));
+for (const button of all("[data-sim-step]")) {
+  button.addEventListener("click", () => simPlayer.choose(+button.dataset.simStep));
+}
+// New values always show the finished sum, even in the middle of a playback.
+function showWholeSum() {
+  simPlayer.stage = 3;
+  simPlayer.stop();
 }
 
 // Shared by the glossary, inline definitions and the illustrated cell.
@@ -3104,10 +3394,15 @@ function promptPositions(label) {
 
 const stages=all("#prediction-path button");
 let activeStage="control";
+const tracePlayer = makePlayer(byId("play-trace"), stages.length-1, (i, how) => {
+  activeStage=stages[i].dataset.stage;
+  // Read out a playback once, at its end. The address also waits for the end.
+  byId("stage-text").setAttribute("aria-live", how==="play" ? "off" : "polite");
+  showTrace(predictions.get(gene),how);
+  if (how!=="play") rememberPart("step");
+}, 1900);
 function chooseStage(name) {
-  activeStage=name;
-  showTrace(predictions.get(gene));
-  rememberPart("step");
+  tracePlayer.choose(stages.findIndex(button => button.dataset.stage===name));
 }
 stages.forEach((button,i) => {
   button.addEventListener("click", () => chooseStage(button.dataset.stage));
@@ -3120,7 +3415,11 @@ stages.forEach((button,i) => {
     chooseStage(target.dataset.stage);
   });
 });
-function showTrace(r) {
+function showTrace(r, how) {
+  if (!tracePlayer.playing) {
+    tracePlayer.stage=stages.findIndex(button => button.dataset.stage===activeStage);
+    tracePlayer.stop();
+  }
   const [source, reference] = promptPositions(info.profile);
   const place = list => list.has(gene) ? "position " + list.get(gene) + " of " + list.size : "outside the list";
   const start = fmt(+r.control,6), base = fmt(+r.reference,6), result = fmt(+r.prediction,6);
@@ -3171,6 +3470,15 @@ function showTrace(r) {
     button.querySelector("strong").textContent=value;
     button.setAttribute("aria-label",button.firstChild.textContent + " " + value);
   }
+  const reach = niceLimit(Math.max(Math.abs(+r.reference - +r.control), Math.abs(+r.net_change)));
+  drawPath("trace-path", {names:["Control","Reference","Prediction"], values:[+r.control,+r.reference,+r.prediction],
+    moves:[+r.reference - +r.control, +r.correction], places:4, low:+r.control-reach, high:+r.control+reach,
+    ends:[tickText(-reach),tickText(reach)], kind:"predicted", subject:undefined,
+    stage:{control:0,reference:1,tag:1,correction:2,result:3}[activeStage],
+    play:how && how!=="end" && activeStage!=="tag",
+    // The tag gives a direction. Its size is unknown until the decoder runs.
+    hint:activeStage==="tag" && (r.tag ? {sign:r.tag==="+" ? "up" : "down", text:r.tag==="+" ? "Suggests higher" : "Suggests lower"} :
+      {sign:"none", text:"No tag"})});
   const [, title, reading, math] = trace[activeStage];
   fill("stage-title",title);
   fill("stage-reading",reading);

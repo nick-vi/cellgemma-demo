@@ -26,8 +26,9 @@ module.exports = async function checkMotion(browser, engine, html, width) {
     await checkCharts(context);
     await checkControl(context);
     await checkSliders(context);
+    await checkSteps(context);
     assert.deepEqual(problems, []);
-    console.log(width + "px: chart transitions, interruptions, motion control, sliders");
+    console.log(width + "px: chart transitions, interruptions, motion control, sliders, calculation steps");
   } finally {
     await page.close();
   }
@@ -188,4 +189,132 @@ async function checkSliders({page, $, load, pass, activate}) {
   assert(size.width >= 40 && size.height >= 40);
   await activate("#reset");
   assert(await $("#adjust-note").isHidden());
+}
+
+// The drawn path at this moment: heights in percent, and which steps show.
+const path = ($, id) => $("#" + id).evaluate(host => ({
+  y:Array.from(host.querySelectorAll(".path-point"), p => parseFloat(p.style.getPropertyValue("--y"))),
+  shown:Array.from(host.querySelectorAll(".path-point"), p => !p.classList.contains("later")),
+  reach:Array.from(host.querySelectorAll("line"), l => l.style.visibility === "hidden" ? 0 :
+    (l.getAttribute("x2") - l.getAttribute("x1")) / 33),
+  net:!host.querySelector(".path-net").hidden, bead:!host.querySelector(".path-bead").hidden,
+  text:Array.from(host.querySelectorAll("strong"), s => s.textContent),
+}));
+
+async function checkSteps({page, $, load, pass, activate, width}) {
+  await load("#simulate/MDM2/A");
+  const play = $("#play-sim");
+  const sum = () => $("#sim-step strong").textContent();
+  assert.match(await play.textContent(), /Play the steps/);
+  assert.equal(await sum(), "8 − 3 + 2 = 7");
+  const whole = await path($, "sim-levels");
+  assert.deepEqual([whole.text, whole.shown, whole.reach, whole.net], [["8","5","7"], [true,true,true], [1,1], true]);
+  [20, 50, 30].forEach((y, i) => near(whole.y[i], y, "Height on a scale from 0 to 10"));
+
+  // 8 drops to 5, and adding 2 gives 7.
+  await activate("#play-sim");
+  assert.match(await play.textContent(), /Show result/);
+  assert.equal(await sum(), "Start at 8");
+  assert.deepEqual((await path($, "sim-levels")).shown, [true,false,false]);
+  assert.equal(await $("#say").textContent(), "", "Playback should not read out every step");
+  await pass(720);
+  assert.equal(await sum(), "8 − 3 = 5");
+  await pass(200);
+  const halfway = await path($, "sim-levels");
+  assert(halfway.bead && halfway.reach[0] > 0 && halfway.reach[0] < 1);
+  assert.deepEqual(halfway.text, ["8","5","7"]);
+  assert.deepEqual(halfway.y, whole.y, "Points stay at their real heights while a step is drawn");
+  assert(await $("#sim-levels strong").nth(1).evaluate(e => getComputedStyle(e).visibility === "hidden"));
+  await pass(1100);
+  assert.equal(await sum(), "5 + 2 = 7");
+  await pass(3000);
+  assert.deepEqual(await path($, "sim-levels"), whole);
+  assert.match(await play.textContent(), /Play again/);
+  assert.match(await $("#say").textContent(), /8 − 3 \+ 2 = 7\. 7 is 1 below the start/);
+
+  // Interrupt with the button, a step, a slider and another example.
+  await activate("#play-sim");
+  await pass(900);
+  await activate("#play-sim");
+  assert.deepEqual(await path($, "sim-levels"), whole, "Show result ends the playback at once");
+  await activate("#play-sim");
+  await pass(300);
+  await activate('[data-sim-step="2"]');
+  await pass(5000);
+  assert.equal(await sum(), "5 + 2 = 7", "A chosen step stays until the reader moves on");
+  assert.equal((await path($, "sim-levels")).net, false);
+  await activate("#play-sim");
+  await pass(300);
+  await $("#adjust").focus();
+  await page.keyboard.press("ArrowRight");
+  await pass(5000);
+  assert.equal(await sum(), "8 − 3 + 3 = 8");
+  assert.match(await $("#sim-step").textContent(), /equal to the start/);
+  await activate("#play-sim");
+  await $("#preset").selectOption("3");
+  assert.equal(await sum(), "0 + 1 = 1");
+  await activate('[data-sim-step="1"]');
+  await pass(600);
+  assert.match(await $("#sim-step").textContent(), /2 − \d = −\d .*below zero, so the reference is 0/);
+  near((await path($, "sim-levels")).y[1], 100, "The path stops at the zero line");
+  await activate("#play-sim");
+  await activate("#motion");
+  assert.equal((await path($, "sim-levels")).net, true, "Turning motion off finishes a playback");
+
+  // Without motion one press moves one step, with no timers.
+  assert.match(await play.textContent(), /Step through/);
+  await activate("#reset");
+  const seen = [];
+  await play.focus();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Enter");
+    await pass(1500);
+    seen.push(await sum());
+    assert.equal((await path($, "sim-levels")).bead, false);
+    assert((await $("#say").textContent()).startsWith(seen.at(-1)));
+  }
+  assert.deepEqual(seen, ["Start at 8", "8 − 3 = 5", "5 + 2 = 7", "8 − 3 + 2 = 7"]);
+  assert(await play.evaluate(b => b === document.activeElement));
+
+  // The saved prediction uses its own numbers, scale and wording.
+  const profile = await page.evaluate(() => runLetters.at(-1) === "C" ? "B" : runLetters[0]);
+  await load("#model/MDM2/" + profile);
+  const url = page.url();
+  const row = await page.evaluate(() => predictions.get("MDM2"));
+  assert.deepEqual((await path($, "trace-path")).shown, [true,false,false]);
+  const stage = () => $('#prediction-path [aria-pressed="true"]').getAttribute("data-stage");
+  await activate("#play-trace");
+  assert.equal(await $("#stage-text").getAttribute("aria-live"), "off");
+  await pass(2000);
+  assert.equal(await stage(), "reference");
+  assert.equal(page.url(), url, "The address waits for the reader's choice");
+  await pass(2500);
+  assert.equal(await stage(), "tag");
+  const hint = $("#trace-path .path-hint");
+  assert.equal(await hint.textContent(), row.tag === "-" ? "Suggests lower" : row.tag === "+" ? "Suggests higher" : "No tag");
+  assert.equal((await path($, "trace-path")).reach[1], 0, "A tag has no size");
+  await pass(8000);
+  assert.equal(await stage(), "result");
+  assert.match(page.url(), /step=result/);
+  assert.equal(await $("#stage-text").getAttribute("aria-live"), "polite");
+  const end = await path($, "trace-path");
+  const height = await page.evaluate(() => {
+    const r = predictions.get("MDM2"), first = +r.reference - +r.control;
+    const limit = niceLimit(Math.max(Math.abs(first), Math.abs(+r.net_change)));
+    return [0, first, +r.net_change].map(v => 50 - v * 50 / limit);
+  });
+  end.y.forEach((y, i) => near(y, height[i]));
+  // A new gene or a step key takes over from the playback.
+  await activate("#play-trace");
+  await page.evaluate(() => showGene("TNMD"));
+  await pass(9000);
+  assert.equal(await stage(), "control");
+  assert.deepEqual((await path($, "trace-path")).text, await page.evaluate(() =>
+    ["control","reference","prediction"].map(k => fmt(+predictions.get("TNMD")[k], 4))));
+  await activate("#play-trace");
+  await $('[data-stage="control"]').focus();
+  await page.keyboard.press("End");
+  await pass(9000);
+  assert.equal(await stage(), "result");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 }

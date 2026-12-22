@@ -53,10 +53,15 @@ function promptPositions(label) {
 
 const stages=all("#prediction-path button");
 let activeStage="control";
+const tracePlayer = makePlayer(byId("play-trace"), stages.length-1, (i, how) => {
+  activeStage=stages[i].dataset.stage;
+  // Read out a playback once, at its end. The address also waits for the end.
+  byId("stage-text").setAttribute("aria-live", how==="play" ? "off" : "polite");
+  showTrace(predictions.get(gene),how);
+  if (how!=="play") rememberPart("step");
+}, 1900);
 function chooseStage(name) {
-  activeStage=name;
-  showTrace(predictions.get(gene));
-  rememberPart("step");
+  tracePlayer.choose(stages.findIndex(button => button.dataset.stage===name));
 }
 stages.forEach((button,i) => {
   button.addEventListener("click", () => chooseStage(button.dataset.stage));
@@ -69,7 +74,11 @@ stages.forEach((button,i) => {
     chooseStage(target.dataset.stage);
   });
 });
-function showTrace(r) {
+function showTrace(r, how) {
+  if (!tracePlayer.playing) {
+    tracePlayer.stage=stages.findIndex(button => button.dataset.stage===activeStage);
+    tracePlayer.stop();
+  }
   const [source, reference] = promptPositions(info.profile);
   const place = list => list.has(gene) ? "position " + list.get(gene) + " of " + list.size : "outside the list";
   const start = fmt(+r.control,6), base = fmt(+r.reference,6), result = fmt(+r.prediction,6);
@@ -120,6 +129,15 @@ function showTrace(r) {
     button.querySelector("strong").textContent=value;
     button.setAttribute("aria-label",button.firstChild.textContent + " " + value);
   }
+  const reach = niceLimit(Math.max(Math.abs(+r.reference - +r.control), Math.abs(+r.net_change)));
+  drawPath("trace-path", {names:["Control","Reference","Prediction"], values:[+r.control,+r.reference,+r.prediction],
+    moves:[+r.reference - +r.control, +r.correction], places:4, low:+r.control-reach, high:+r.control+reach,
+    ends:[tickText(-reach),tickText(reach)], kind:"predicted", subject:undefined,
+    stage:{control:0,reference:1,tag:1,correction:2,result:3}[activeStage],
+    play:how && how!=="end" && activeStage!=="tag",
+    // The tag gives a direction. Its size is unknown until the decoder runs.
+    hint:activeStage==="tag" && (r.tag ? {sign:r.tag==="+" ? "up" : "down", text:r.tag==="+" ? "Suggests higher" : "Suggests lower"} :
+      {sign:"none", text:"No tag"})});
   const [, title, reading, math] = trace[activeStage];
   fill("stage-title",title);
   fill("stage-reading",reading);

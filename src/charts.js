@@ -44,7 +44,7 @@ function tickText(value) {
 // disagree with the correction without looking like a mistake.
 //
 // smallest keeps a slider's axis steady instead of rescaling at every step.
-function drawChange(id, start, reference, correction, net, places, {subject, smallest = 0} = {}) {
+function drawChange(id, start, reference, correction, net, places, {subject, smallest = 0, stage = 3, play} = {}) {
   const first = reference - start;
   const limit = niceLimit(Math.max(smallest, Math.abs(first), Math.abs(net)));
   const at = value => 50 + Math.max(-1, Math.min(1, value / limit)) * 50;
@@ -55,7 +55,7 @@ function drawChange(id, start, reference, correction, net, places, {subject, sma
   ];
   const marks = [], joins = [];
   const rows = steps.map(([label, from, to, kind, exact = to - from], i) => {
-    const row = el("div", undefined, "change-row " + kind);
+    const row = el("div", undefined, "change-row " + kind + (i < stage ? "" : " later"));
     const plot = el("span", undefined, "change-plot");
     plot.setAttribute("aria-hidden", "true");
     if (i < 2) plot.append(joins[i] = el("i", undefined, "join"));
@@ -85,7 +85,9 @@ function drawChange(id, start, reference, correction, net, places, {subject, sma
     if (joins[i]) joins[i].style.left = to + "%";
   });
   // Every arrow draws outward from the point where that step begins.
-  moveMarks(id, [0, first, first, net, 0, net], paint, {subject, origin:[0, 0, first, first, 0, 0]});
+  const drawn = [0, first, first, net, 0, net], origin = [0, 0, first, first, 0, 0];
+  const begin = play && stage ? drawn.map((value, i) => i >> 1 === stage - 1 ? origin[i] : value) : undefined;
+  moveMarks(id, drawn, paint, {subject, origin, begin, ms:begin ? 520 : 280});
   if (subject !== undefined && host.subject === subject && host.limit !== limit) flagScale(ends);
   Object.assign(host, {subject, limit});
 }

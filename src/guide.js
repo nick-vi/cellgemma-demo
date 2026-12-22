@@ -54,6 +54,7 @@ function showPage(moveFocus) {
   // to keep, so a bookmarked or reloaded jump opens the first one.
   if (moveFocus && (key === "lesson" || key === "attribution")) return;
   const startSimulation = !key && data.ownSimulation;
+  simPlayer.finish();
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
   restoreView(new URLSearchParams(query));
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
@@ -233,7 +234,26 @@ const custom = new Option("Custom values", "custom");
 custom.disabled = true;
 preset.add(custom);
 
-function showSimulation() {
+const plus = n => (n < 0 ? " − " : " + ") + Math.abs(n);
+function showSimStep(stage, [start, shift, extra, ref, result], how) {
+  const stopped = start + shift < 0;
+  const compared = result === start ? "equal to the start" : relative(result - start, 0) + " the start";
+  const [sum, meaning] = [
+    ["Start at " + start, "An imagined starting level."],
+    [start + plus(shift) + " = " + fmt(start + shift, 0), stopped ? "A level cannot fall below zero, so the reference is 0." : "This is the reference."],
+    [ref + plus(extra) + " = " + result, "The correction starts from the reference."],
+    [(stopped ? "0" : start + plus(shift)) + plus(extra) + " = " + result, result + " is " + compared + "."]
+  ][stage];
+  const line = byId("sim-step");
+  line.querySelector("strong").textContent = sum;
+  line.querySelector("span").textContent = meaning;
+  for (const button of all("[data-sim-step]")) {
+    button.setAttribute("aria-pressed", String(+button.dataset.simStep === stage));
+  }
+  // Announce a chosen step, or the end of a playback, but not each frame of it.
+  if (how && how !== "play") fill("say", sum + ". " + meaning);
+}
+function showSimulation(how) {
   const start = Number(byId("start").value);
   const shift = Number(byId("shift").value);
   const ref = Math.max(0, start + shift);
@@ -248,9 +268,13 @@ function showSimulation() {
   fill("start-out", String(start));
   fill("shift-out", signed(shift));
   fill("adjust-out", signed(extra));
-  drawLevels("sim-levels", [["Start", start], ["Reference", ref], ["Result", result]], 0,
-             niceLimit(Math.max(10, start, ref, result)), example);
-  drawChange("sim-change", start, ref, extra, result - start, 0, {subject:example, smallest:5});
+  const {stage} = simPlayer, play = how && how !== "end";
+  const high = niceLimit(Math.max(10, start, ref, result));
+  drawPath("sim-levels", {names:["Start", "Reference", "Result"], values:[start, ref, result],
+    moves:[ref - start, extra], places:0, low:0, high, ends:["0", String(high)],
+    kind:"simulated", subject:example, stage, play});
+  drawChange("sim-change", start, ref, extra, result - start, 0, {subject:example, smallest:5, stage, play});
+  showSimStep(stage, [start, shift, extra, ref, result], how);
   fill("sim-sentence", "The result is " + relative(extra, 0) + " the reference and " +
     relative(result - start, 0) + " the starting level." +
     (start + shift < 0 ? " The reference stops at zero." : ""));
@@ -272,6 +296,7 @@ function showSimulation() {
 let example = 0;
 function choosePreset(index) {
   example = index;
+  showWholeSum();
   const row = data.synthetic[index];
   preset.value = String(index);
   byId("start").value = row.start;
@@ -307,6 +332,7 @@ let adjusting;
 for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("input", () => {
     preset.value = "custom";
+    showWholeSum();
     showSimulation();
     // Point to the part of the chart that this slider controls.
     clearTimeout(adjusting);
@@ -541,6 +567,7 @@ function showModel(r) {
   fill("tag-detail", explanation);
   fill("run-sentence", "The prediction is " + preciseDifference(+r.correction) + " the reference and " +
        preciseDifference(+r.net_change) + " the control.");
+  tracePlayer.stop();
   showTrace(r);
   let note = "The tag describes a direction relative to the reference. The net change compares the final prediction with the control.";
   if (!r.tag) note = "The decoder leaves this gene at its reference. The typical change can still move it away from the starting level.";

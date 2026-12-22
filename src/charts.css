@@ -20,7 +20,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 #resampled-levels{gap:10px;margin:18px 0 14px}
 #resampled-levels .bar{grid-template-columns:11.6ch minmax(0,1fr) 8.8ch;gap:10px}
 #resampled-levels .bar:nth-child(2) i{--hatch:var(--mark-simulated)}
-#resampled-levels .bar:nth-child(2) i,#sim-levels .track b{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
+#resampled-levels .bar:nth-child(2) i{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
 #resampled-levels .bar:nth-child(3) i{background:var(--mark-reference)}
 #resampled-levels .bar:nth-child(4) i{background:var(--mark-predicted)}
 #resampled-levels .bar:nth-child(3){padding-top:13px;border-top:1px solid var(--line)}
@@ -38,7 +38,6 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .level-row:nth-child(3){--level:var(--mark)}
 .level-row:nth-child(3) .level-label i{transform:rotate(45deg)}
 .level-row .track b{background:var(--level)}
-#sim-levels .level-row{--hatch:var(--level)}
 
 /* Change from the start. The center line runs through all three rows. */
 .chart-title{margin:28px 0 2px;font-size:19px}
@@ -58,8 +57,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .change-row.correction{--step:var(--mark)}
 .change-row.net{--step:var(--ink)}
 /* A moving slider names the row that it changes. */
-.change-row>span:first-child,.level-label{border-radius:3px;transition:background-color 200ms,box-shadow 200ms}
-[data-adjusting=start] #sim-levels .level-row:first-child .level-label,
+.change-row>span:first-child{border-radius:3px;transition:background-color 200ms,box-shadow 200ms}
 [data-adjusting=shift] #sim-change .reference>span:first-child,
 [data-adjusting=adjust] #sim-change .correction>span:first-child{background:var(--tint);box-shadow:0 0 0 5px var(--tint)}
 .change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font:500 14px/1.5 var(--text);color:var(--muted)}

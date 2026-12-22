@@ -31,8 +31,8 @@ function moveMarks(id, to, paint, {subject, origin = to, begin, ms = 280} = {}) 
   if (last) cancelAnimationFrame(last.frame);
   const track = {subject, to, paint, shown:to, frame:0};
   tracks.set(id, track);
-  const still = subject === undefined || !last && !begin || arriving || !motionOn() || byId(id).closest("[hidden]");
-  const from = begin || (last?.subject === subject && last.to.length === to.length ? last.shown : origin);
+  const still = !begin && (subject === undefined || !last) || arriving || !motionOn() || byId(id).closest("[hidden]");
+  const from = begin || (last && last.subject === subject && last.to.length === to.length ? last.shown : origin);
   if (still || from.every((value, i) => value === to[i])) return paint(to);
   let started;
   const step = now => {
