@@ -22,6 +22,7 @@ function fragmentFor(chapter, part="", symbol=gene, profile=focusProfile, step=a
   return "#" + chapter + "/" + encodeURIComponent(symbol) + "/" + profile + (suffix ? "?" + suffix : "");
 }
 function saveChoice() {
+  showPicker();
   const fragment = fragmentFor(page, sharedPart);
   if (location.hash !== fragment) {
     // Some file viewers disallow changing the address. Sharing still works.

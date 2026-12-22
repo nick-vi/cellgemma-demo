@@ -101,36 +101,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;background:var
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
 noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 
-/* Header: tools above, chapters below. The current tab joins its band. */
-.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:22px;padding:18px 0 16px}
-.identity{display:flex;align-items:center;gap:11px;font:700 23px/1.1 var(--display);color:var(--ink);text-decoration:none}
-.identity svg{flex:none}
-.utilities{display:flex;align-items:center;gap:2px}
-.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-color:transparent;background:none;min-height:42px;min-width:42px;padding:6px 9px;font-size:15px}
-.utilities button:hover,.close-sheet:hover{background:var(--shade)}
-.utilities svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child,#motion[aria-pressed=false] svg:first-child,#motion[aria-pressed=true] svg:last-child{display:none}
-#lookup,.search-box{display:flex;align-items:center;gap:10px}
-.search-box{gap:0}
-#lookup label{font-size:15px;font-weight:600}
-#symbol{width:9.5em;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
-#symbol[aria-invalid=true]{border-color:var(--simulated-text)}
-#lookup button{min-height:42px;padding:8px 14px;font-size:15px;white-space:nowrap;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
-#lookup button:hover{background:var(--body);border-color:var(--body)}
-#symbol:focus-visible,#lookup button:focus-visible{position:relative;z-index:1}
-#search-status:not(:empty){text-align:right;color:var(--measured-text);margin:-6px 0 10px;font-size:15px;font-weight:600}
-.mast:has(input[aria-invalid])+#search-status{color:var(--simulated-text)}
-/* The reading level moves above the chapters if both cannot fit on one line. */
-.chapter-row{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:flex-start;gap:0 16px}
-.sections{display:flex;gap:4px;margin-left:-14px}
-.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:10px 16px 12px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;text-decoration:none;white-space:nowrap}
-.sections a:hover{background:var(--shade);color:var(--ink)}
-.sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
-.sections a:nth-child(1){--tab:var(--measured-band);--on-tab:#fff;--mark:var(--mark-measured)}
-.sections a:nth-child(2){--tab:var(--simulated-band);--on-tab:#2c1a00;--mark:var(--mark-simulated)}
-.sections a:nth-child(3){--tab:var(--predicted-band);--on-tab:#fff;--mark:var(--mark-predicted)}
-.sections a:nth-child(4){--tab:var(--published-band);--on-tab:#06283d;--mark:var(--mark-published)}
-.sections a:nth-child(5){--tab:var(--tools-band);--on-tab:#fff;--mark:var(--mark-reference)}
 .mark{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;width:23px;height:23px;font:700 14px/1 var(--display);color:var(--ink)}
 .mark::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid var(--mark);border-radius:3px}
 [data-kind=profile].mark::before{border-radius:50%}
@@ -143,13 +113,6 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 .choices button{border:0;padding:5px 11px;border-radius:3px;font-size:15px;background:transparent;white-space:nowrap;min-width:38px;min-height:30px}
 .choices button:hover{background:var(--shade)}
 .choices button[aria-pressed=true]{background:var(--accent,var(--ink));color:var(--panel)}
-.level{flex:none;margin:0 0 8px auto}
-.level button{font-size:14px}
-@media screen{
- [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
- [data-theme=dark] .sections a:nth-child(4){--on-tab:#fff}
-}
-
 /* Chapters run edge to edge. Container units leave out a classic scrollbar,
    which 100vw would include on Windows. */
 main{container-type:inline-size}
@@ -282,7 +245,6 @@ summary span{display:inline-block;margin-left:12px;font-size:15px;font-weight:50
 .share-part:hover,#inspect-case:hover{text-decoration-thickness:2px;background:none}
 .comparison .share-part{align-self:flex-start}
 #inspect-case{margin-right:22px}
-#trace-title,#pitfall-heading,#resampling{scroll-margin-top:16px}
 #compare{display:grid;grid-template-columns:1fr minmax(470px,1.45fr);gap:48px;margin:40px 0;padding-top:34px;border-top:1px solid var(--line)}
 #compare p{margin-top:9px}
 .footprint{margin:0 0 32px;padding-top:32px;border-top:1px solid var(--line)}
@@ -364,10 +326,6 @@ footer summary{padding:3px 0}
 .credits pre{font-size:12px;max-height:300px;overflow:auto}
 
 @media(max-width:1000px){
- .mast{gap:10px}
- .utilities button span{display:none}
- .sections a{padding-inline:10px;gap:7px;font-size:15px}
- .sections{margin-left:-10px;gap:0}
  .welcome{gap:32px;grid-template-columns:minmax(0,1fr) 240px}
  .spread{grid-template-columns:40% 60%}
  .split,.result-grid{grid-template-columns:40% 60%}
@@ -376,29 +334,8 @@ footer summary{padding:3px 0}
  #compare{grid-template-columns:minmax(0,1fr);gap:18px}
  .downloads{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:835px){
- #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-}
-@media(max-width:760px){.sections .mark{display:none}}
 @media(max-width:700px){
  h1{font-size:clamp(34px,10.4vw,44px)}
- .mast{grid-template-columns:1fr auto;gap:10px;padding:10px 0}
- .identity{font-size:clamp(15.5px,5vw,21px);gap:8px}
- .utilities{gap:0}
- .utilities button{min-width:40px;padding-inline:6px}
- .identity svg{width:32px;height:32px}
- #lookup{grid-column:1/-1}
- #lookup label{position:static;clip-path:none;width:auto;height:auto;white-space:nowrap}
- .search-box{flex:1}
- #symbol{flex:1;min-width:70px;width:100%}
- #search-status:not(:empty){text-align:left;margin:0 0 8px}
- .chapter-row{display:flex;flex-flow:column-reverse nowrap;align-items:stretch;gap:8px}
- .level{align-self:stretch;margin:0}
- .level button{flex:1}
- .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
- .sections{margin:0 -2vw;justify-content:space-between}
- .sections a{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
- .sections .mark{display:grid}
  .band{padding-block:24px 26px;margin-bottom:22px}
  .band .intro{max-width:none}
  .kicker{font-size:15px;margin-bottom:9px}
@@ -453,13 +390,135 @@ footer summary{padding:3px 0}
  .steps .next{margin-left:auto}
  #compare th[scope=row]{white-space:normal}
  #compare td,#compare th{padding-inline:3px}
- #lookup button,#symbol{padding-inline:8px}
 }
 @media(max-width:360px){
- #lookup label{white-space:normal;max-width:5em;line-height:1.25}
  .steps .next{padding-inline:12px;gap:8px}
- .utilities button{min-width:36px;padding-inline:4px}
  .paths>a svg{display:none}
+}
+
+/* The header. Its first row scrolls away and the second stays, so the gene,
+   the profile and the chapters are always at hand. header.js measures --tuck,
+   the height that scrolls away, and --bar and --tabs, the space the fixed
+   parts cover. Every jump and every focused control keeps clear of them. */
+html{scrollbar-gutter:stable}
+/* A margin on the content, rather than padding on the page. With padding, a tap
+   on the gene field would scroll it clear of the very header it sits in. */
+:is(main,footer) *{scroll-margin:calc(var(--bar,0px) + 14px) 0 calc(var(--tabs,0px) + 14px)}
+#top{--here:var(--measured-band);position:sticky;top:calc(-1 * var(--tuck,0px));z-index:5;background:var(--paper);border-bottom:4px solid var(--here)}
+[data-page=simulate] #top{--here:var(--simulated-band)}
+[data-page=model] #top{--here:var(--predicted-band)}
+[data-page=study] #top{--here:var(--published-band)}
+[data-page=sources] #top{--here:var(--tools-band)}
+/* Keyboard focus in the hidden row brings the whole header back. */
+#top:has(.mast :focus-visible){top:0}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:16px 0 12px}
+.identity{display:flex;align-items:center;gap:11px;font:700 23px/1.1 var(--display);color:var(--ink);text-decoration:none}
+.identity svg{flex:none}
+.utilities{display:flex;align-items:center;gap:2px}
+.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-color:transparent;background:none;min-height:44px;min-width:44px;padding:6px 9px;font-size:15px}
+.utilities button:hover,.close-sheet:hover{background:var(--shade)}
+.utilities svg,#lookup svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child,#motion[aria-pressed=false] svg:first-child,#motion[aria-pressed=true] svg:last-child{display:none}
+.level{flex:none}
+.level button{font-size:14px;min-height:34px}
+
+#search-status:not(:empty){text-align:right;color:var(--measured-text);padding:4px 0 5px;font-size:15px;font-weight:600}
+#top:has(input[aria-invalid]) #search-status{color:var(--simulated-text)}
+.chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:0 14px}
+.sections{display:flex;gap:3px;margin-left:-14px}
+.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap;transition:background-color 140ms}
+.sections a:hover{background:var(--shade);color:var(--ink)}
+.sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
+.sections a:focus-visible{outline-offset:-4px}
+.sections a:nth-child(1){--tab:var(--measured-band);--on-tab:#fff;--mark:var(--mark-measured)}
+.sections a:nth-child(2){--tab:var(--simulated-band);--on-tab:#2c1a00;--mark:var(--mark-simulated)}
+.sections a:nth-child(3){--tab:var(--predicted-band);--on-tab:#fff;--mark:var(--mark-predicted)}
+.sections a:nth-child(4){--tab:var(--published-band);--on-tab:#06283d;--mark:var(--mark-published)}
+.sections a:nth-child(5){--tab:var(--tools-band);--on-tab:#fff;--mark:var(--mark-reference)}
+@media screen{
+ [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
+ [data-theme=dark] .sections a:nth-child(4){--on-tab:#fff}
+}
+.selector{display:flex;align-items:center;gap:12px;padding:5px 0 6px}
+#lookup{display:flex;align-items:center;gap:10px;min-width:0}
+#lookup label,.pick-label{font-size:15px;font-weight:600}
+.search-box{display:flex;min-width:0}
+#symbol{width:8.4em;min-width:0;padding:6px 11px;min-height:40px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
+#symbol[aria-invalid=true]{border-color:var(--simulated-text)}
+#lookup button[type=submit]{display:grid;place-items:center;flex:none;width:42px;min-height:40px;padding:0;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#lookup button[type=submit]:hover{background:var(--body);border-color:var(--body)}
+#symbol:focus-visible,#lookup button[type=submit]:focus-visible{position:relative;z-index:1}
+#pick{display:flex;align-items:center;gap:9px;flex:none}
+#pick .choices{padding:2px}
+#pick .choices button{min-width:36px;min-height:34px;font:700 17px/1 var(--display)}
+/* A file with one run has nothing to switch. Name it all the same. */
+#pick button:only-child{cursor:default}
+
+@media(max-width:1120px){
+ .pick-label{display:none}
+}
+@media(max-width:1040px){
+ .mast{gap:10px}
+ .utilities button span{display:none}
+ .sections a{padding-inline:10px;gap:7px;font-size:15px}
+ .sections{margin-left:-10px;gap:0}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* On a phone or a narrow window the chapters move to the bottom edge, within
+   reach of a thumb. The gene and the profile keep the top one to themselves. */
+@media(max-width:900px){
+ #lookup label{position:static;clip-path:none;width:auto;height:auto}
+ .pick-label{display:inline}
+ .chapter-row{flex-direction:column;align-items:stretch}
+ .selector{padding:7px 0}
+ #lookup{flex:1}
+ .search-box{flex:1}
+ #symbol{flex:1;width:100%;min-height:44px}
+ #lookup button[type=submit]{width:46px;min-height:44px}
+ #pick .choices button{min-width:42px;min-height:38px}
+ #top{display:flex;flex-direction:column}
+ #search-status{order:1}
+ #search-status:not(:empty){text-align:left;padding:0 0 8px}
+ .sections{margin:0;justify-content:space-between}
+ .sections a{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.15;padding:9px 3px;font-size:clamp(12px,3.4vw,15px)}
+}
+@media(max-width:900px) and (min-height:480px){
+ .sections{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .sections a{flex-direction:column;gap:5px;min-height:60px;border-radius:0}
+ body{padding-bottom:var(--tabs,0px)}
+}
+@media(max-width:900px) and (max-height:479px){
+ .sections .mark{display:none}
+ #top:has(.sections :focus-visible){top:0}
+}
+@media(max-width:700px){
+ .mast{gap:6px 8px;padding:8px 0 4px}
+ .identity{font-size:clamp(17px,5vw,21px);gap:8px;line-height:1.05}
+ .identity svg{width:34px;height:34px}
+ .utilities{gap:0}
+ .utilities button{min-width:42px;padding-inline:4px}
+ .level button{min-height:38px}
+}
+@media(max-width:560px){
+ .mast{grid-template-columns:minmax(0,1fr) auto}
+ .level{grid-column:1/-1}
+ .level button{flex:1}
+ .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
+}
+@media(max-width:430px){
+ .pick-label{display:none}
+}
+@media(max-width:360px){
+ .selector{gap:7px}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #symbol{padding-inline:8px}
+ .utilities button{min-width:38px}
+ .identity svg{width:28px;height:28px}
+}
+/* A very short window has no room to spare. */
+@media(max-height:299px){
+ #top{position:static}
+ :is(main,footer) *{scroll-margin:14px 0}
 }
 
 /* Charts. Fills use --mark-* and labels keep text colors. Columns that hold
@@ -591,7 +650,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .change-row.net .arrow{background:Highlight!important}
  #study-error,.key-error{forced-color-adjust:none;border-color:CanvasText;background:linear-gradient(CanvasText,CanvasText) center/100% 3px no-repeat}
  .join{border-color:CanvasText}
- [aria-pressed=true]:not(#theme),.sections a[aria-current],.answer{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+ [aria-pressed=true]:not(#theme,#motion),.sections a[aria-current],.answer{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
  [aria-pressed=true] :is(span,strong,small){color:inherit!important}
  .sections a[aria-current] .mark::before{border-color:HighlightText}
  #compare .selected{forced-color-adjust:none;background:Highlight;color:HighlightText}
@@ -694,7 +753,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .pin[data-term="membrane"]{left:17%;top:67%}
 .pin:is(:hover,[data-open]){background:none}
 .pin:is(:hover,[data-open]) span{transform:scale(1.14);background:#5636b8}
-.definition{position:fixed;z-index:10;padding:14px 17px;border-radius:6px;width:min(310px,100vw - 20px);max-height:calc(100dvh - 16px);overflow:auto;box-shadow:0 6px 24px rgb(9 28 42 / .28);background:var(--bubble);color:var(--bubble-text);font-size:15px;line-height:1.48;text-wrap:pretty}
+.definition{position:fixed;z-index:10;padding:14px 17px;border-radius:6px;width:min(310px,100vw - 20px);overflow:auto;overscroll-behavior:contain;box-shadow:0 6px 24px rgb(9 28 42 / .28);background:var(--bubble);color:var(--bubble-text);font-size:15px;line-height:1.48;text-wrap:pretty}
 .definition b{display:block;font:700 19px/1.3 var(--display);margin-bottom:3px}
 
 body:has(.sheet[open]){overflow:hidden}
@@ -785,6 +844,7 @@ body:has(.sheet[open]){overflow:hidden}
  #tour figcaption{margin-top:9px}
 }
 @media(max-width:493px){#share-link{height:9em;font-size:14px}}
+@media(max-height:420px){.definition{width:min(440px,100vw - 20px);padding:11px 15px}}
 @media(max-height:380px){
  .sheet-top{padding-block:5px}
  .filter-area label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -832,8 +892,8 @@ body:has(.sheet[open]){overflow:hidden}
 </head>
 <body>
 <a class="skip" href="#lesson">Skip to the current lesson</a>
-<header class="shell">
- <div class="mast">
+<header id="top">
+ <div class="mast shell">
   <a href="#profile" class="identity" aria-label="Reading CellGemma, first lesson">
    <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
     <path d="M3 23C2 14 11 3 20 3C27 2 38 10 37 22S24 38 16 36S4 30 3 23Z" fill="#a6eedf" stroke="#143c4c" stroke-width="2.3"/>
@@ -860,17 +920,13 @@ body:has(.sheet[open]){overflow:hidden}
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
    </button>
   </div>
-  <form id="lookup" role="search" aria-label="Look up a gene">
-   <label for="symbol">Follow a gene</label>
-   <div class="search-box">
-    <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
-    <datalist id="suggestions"></datalist>
-    <button type="submit">Look up</button>
-   </div>
-  </form>
+  <div class="level choices" role="group" aria-label="Explanation level">
+   <button data-level="basics" aria-pressed="true">Basics</button>
+   <button data-level="depth" aria-pressed="false">In depth</button>
+  </div>
  </div>
- <p id="search-status" role="status" aria-atomic="true"></p>
- <div class="chapter-row">
+ <p class="shell" id="search-status" role="status" aria-atomic="true"></p>
+ <div class="chapter-row shell">
  <nav class="sections" aria-label="Guide chapters">
   <a href="#profile"><span class="mark" data-kind="profile">1</span>Profile</a>
   <a href="#simulate"><span class="mark" data-kind="simulate">2</span>Simulate</a>
@@ -878,10 +934,17 @@ body:has(.sheet[open]){overflow:hidden}
   <a href="#study"><span class="mark" data-kind="study">4</span>Study</a>
   <a href="#sources"><span class="mark" data-kind="sources">5</span>Run &amp; data</a>
  </nav>
- <div class="level choices" role="group" aria-label="Explanation level">
-  <button data-level="basics" aria-pressed="true">Basics</button>
-  <button data-level="depth" aria-pressed="false">In depth</button>
- </div>
+  <div class="selector">
+  <form id="lookup" role="search" aria-label="Look up a gene">
+   <label for="symbol">Gene</label>
+   <div class="search-box">
+    <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
+    <datalist id="suggestions"></datalist>
+    <button type="submit" title="Look up"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="unseen">Look up</span></button>
+   </div>
+  </form>
+  <div id="pick" role="group"><span class="pick-label" aria-hidden="true"></span><div class="choices"></div></div>
+  </div>
  </div>
 </header>
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>
@@ -1837,6 +1900,7 @@ function showPage(moveFocus) {
   simPlayer.finish();
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
   restoreView(new URLSearchParams(query));
+  document.documentElement.dataset.page = page;
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
   for (const link of nav) {
     if (link.getAttribute("href").split("/")[0] === "#" + page) link.setAttribute("aria-current","page");
@@ -1849,6 +1913,8 @@ function showPage(moveFocus) {
   if (requested && !known) fill("search-status", "Unknown gene in this link. Showing " + gene + ".");
   if (moveFocus) byId("lesson").focus({preventScroll:true});
   window.scrollTo(0, 0);
+  // The jumps below stop short of the header, so its size has to be known.
+  measureHeader();
   if (startSimulation || sharedPart==="comparison") focusComparison();
   if (sharedPart==="step") focusExample("trace-title");
   if (sharedPart==="case") focusExample("pitfall-heading");
@@ -1890,7 +1956,9 @@ byId("lookup").addEventListener("submit", event => {
   else {
     rememberPart("");
     fill("search-status", "Showing " + gene + " in the profile, prediction and study.");
-    byId("page-" + page).querySelector(page === "profile" ? ".follow" : ".spread").scrollIntoView({block:"nearest"});
+    // From the top, bring the first chart into view. Farther down, the reader is
+    // already looking at something, so update it in place.
+    if (!headerTucked()) byId("page-" + page).querySelector(page === "profile" ? ".follow" : ".spread").scrollIntoView({block:"nearest"});
   }
 });
 
@@ -3096,17 +3164,43 @@ function closeDefinition() {
   currentDefinition.trigger.removeAttribute("data-open");
   currentDefinition = null;
 }
+// The definition never covers the word it explains, nor hides behind the bars
+// at the edges of the screen. It goes above, below or beside the word. If the
+// screen is too short for all of it, it takes the larger space and scrolls.
 function positionDefinition() {
   if (!currentDefinition) return;
   const {trigger, tip} = currentDefinition;
-  const t = trigger.getBoundingClientRect();
-  if (!t.width || t.bottom < 0 || t.top > innerHeight) return closeDefinition();
-  const bounds = tip.getBoundingClientRect();
-  const left = Math.max(10, Math.min(t.left + (t.width - bounds.width) / 2, innerWidth - bounds.width - 10));
-  const above = t.top - bounds.height - 9;
-  const top = above >= 8 ? above : Math.max(8, Math.min(t.bottom + 9, innerHeight - bounds.height - 8));
-  tip.style.left = left + "px";
+  const t = trigger.getBoundingClientRect(), gap = 9;
+  const [first, end] = trigger.closest("dialog") ? [8, innerHeight - 8] : clearArea();
+  if (!t.width || t.bottom < first || t.top > end) return closeDefinition();
+  const kept = tip.scrollTop;
+  tip.style.width = tip.style.maxHeight = "";
+  let {width, height} = tip.getBoundingClientRect();
+  const above = t.top - gap - first, below = end - t.bottom - gap;
+  let left = t.left + (t.width - width) / 2, top;
+  if (height <= above) top = t.top - gap - height;
+  else if (height <= below) top = t.bottom + gap;
+  else {
+    const beside = Math.max(t.left, innerWidth - t.right) - gap - 10;
+    if (beside >= 220) {
+      tip.style.width = Math.min(width, beside) + "px";
+      ({width, height} = tip.getBoundingClientRect());
+    }
+    if (beside >= 220 && height <= end - first) {
+      left = t.left > innerWidth - t.right ? t.left - gap - width : t.right + gap;
+      top = Math.max(first, Math.min(t.top + (t.height - height) / 2, end - height));
+    } else {
+      tip.style.width = "";
+      width = tip.getBoundingClientRect().width;
+      left = t.left + (t.width - width) / 2;
+      const space = Math.max(above, below);
+      tip.style.maxHeight = space + "px";
+      top = above >= below ? first : t.bottom + gap;
+    }
+  }
+  tip.style.left = Math.max(10, Math.min(left, innerWidth - width - 10)) + "px";
   tip.style.top = top + "px";
+  tip.scrollTop = kept;
 }
 function showDefinition(trigger, sticky = false) {
   clearTimeout(definitionDelay);
@@ -3140,7 +3234,9 @@ for (const trigger of all("[data-term]")) {
   trigger.addEventListener("blur", () => {
     if (currentDefinition?.trigger === trigger) {
       currentDefinition.sticky = false;
-      deferDismiss();
+      // Do not linger over whatever takes the focus next.
+      if (currentDefinition.tip.matches(":hover") || trigger.matches(":hover")) deferDismiss();
+      else closeDefinition();
     }
   });
   trigger.addEventListener("click", () => {
@@ -3154,12 +3250,83 @@ for (const tip of all(".definition")) {
 }
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeDefinition();
+  // Arrow keys read a definition that did not fit, then move the page again.
+  const by = {ArrowDown:40, ArrowUp:-40}[event.key], tip = currentDefinition?.tip;
+  if (!by || !tip || document.activeElement !== currentDefinition.trigger) return;
+  const before = tip.scrollTop;
+  tip.scrollTop += by;
+  if (tip.scrollTop !== before) event.preventDefault();
 });
 document.addEventListener("pointerdown", event => {
   if (!event.target.closest("[data-term],.definition")) closeDefinition();
 });
 window.addEventListener("resize", positionDefinition);
-document.addEventListener("scroll", positionDefinition, true);
+document.addEventListener("scroll", event => {
+  if (!event.target.classList?.contains("definition")) positionDefinition();
+}, true);
+
+// The header sticks to the top with its first row tucked out of sight. What
+// stays is the gene and the profile, beside the chapters when they fit. There
+// is only one of each control, so it always shows the current choice.
+const header = byId("top"), chapterNav = header.querySelector("nav"), selector = header.querySelector(".selector");
+const headerTucked = () => header.getBoundingClientRect().top < 0;
+const tabsBelow = () => getComputedStyle(chapterNav).position === "fixed";
+function measureHeader() {
+  const edge = header.getBoundingClientRect(), status = byId("search-status").getBoundingClientRect();
+  const field = selector.getBoundingClientRect(), tabs = chapterNav.getBoundingClientRect(), below = tabsBelow();
+  let first = field.top;
+  if (!below && tabs.bottom > field.top + 12) first = Math.min(first, tabs.top - 5);
+  if (status.height && status.top < first) first = status.top;
+  const root = document.documentElement.style;
+  root.setProperty("--tuck", Math.max(0, Math.floor(first - edge.top)) + "px");
+  root.setProperty("--bar", Math.ceil(edge.bottom - first) + "px");
+  root.setProperty("--tabs", (below ? Math.ceil(tabs.height) : 0) + "px");
+}
+const headerSize = new ResizeObserver(measureHeader);
+for (const part of [header, chapterNav, selector, byId("search-status")]) headerSize.observe(part);
+// The part of the window that no bar covers, with a small margin.
+function clearArea() {
+  const top = getComputedStyle(header).position === "sticky" && scrollY > 0 ? header.getBoundingClientRect().bottom : 0;
+  return [Math.max(0, top) + 8, (tabsBelow() ? chapterNav.getBoundingClientRect().top : innerHeight) - 8];
+}
+
+// Each chapter offers the profiles it can show: three measured ones, the runs
+// in this file, or the measured and simulated inputs.
+const picker = byId("pick");
+let pickerKind = "";
+function showPicker() {
+  const comparing = page === "simulate";
+  const letters = comparing ? data.simulation ? ["A", "S"] : [] : page === "profile" ? profiles.map(p => p.letter) : runLetters;
+  const current = comparing ? sampleInput : page === "profile" ? focusProfile : info.profile;
+  const kind = page + letters.join("");
+  if (kind !== pickerKind) {
+    pickerKind = kind;
+    picker.hidden = !letters.length;
+    picker.setAttribute("aria-label", comparing ? "Input for the model comparison" : "Starting profile");
+    picker.firstChild.textContent = comparing ? "Input" : "Profile";
+    picker.lastChild.replaceChildren(...letters.map(letter => {
+      const button = el("button", letter), name = comparing ? (letter === "S" ? "Simulated S" : "Measured A") : "Profile " + letter;
+      button.type = "button";
+      button.dataset.pick = letter;
+      button.title = name;
+      button.setAttribute("aria-label", name);
+      button.addEventListener("click", () => choosePicked(letter));
+      return button;
+    }));
+  }
+  for (const button of picker.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.pick === current));
+  }
+}
+function choosePicked(letter) {
+  if (page !== "simulate") return selectProfile(letter);
+  sampleInput = letter;
+  showResampling();
+  rememberPart("comparison");
+  // The made-up example above does not use these inputs. Show what changed.
+  const area = byId("resampled-levels").getBoundingClientRect(), [first, end] = clearArea();
+  if (area.top < first || area.bottom > end) byId("resampled-levels").closest(".comparison").scrollIntoView({block:"nearest"});
+}
 
 // The tour reads the same rows as the full guide. Opening or closing it never
 // changes the reader's own selection. Only the final link switches to MDM2.
@@ -3583,6 +3750,7 @@ function fragmentFor(chapter, part="", symbol=gene, profile=focusProfile, step=a
   return "#" + chapter + "/" + encodeURIComponent(symbol) + "/" + profile + (suffix ? "?" + suffix : "");
 }
 function saveChoice() {
+  showPicker();
   const fragment = fragmentFor(page, sharedPart);
   if (location.hash !== fragment) {
     // Some file viewers disallow changing the address. Sharing still works.

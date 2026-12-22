@@ -21,36 +21,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;background:var
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
 noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 
-/* Header: tools above, chapters below. The current tab joins its band. */
-.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:22px;padding:18px 0 16px}
-.identity{display:flex;align-items:center;gap:11px;font:700 23px/1.1 var(--display);color:var(--ink);text-decoration:none}
-.identity svg{flex:none}
-.utilities{display:flex;align-items:center;gap:2px}
-.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-color:transparent;background:none;min-height:42px;min-width:42px;padding:6px 9px;font-size:15px}
-.utilities button:hover,.close-sheet:hover{background:var(--shade)}
-.utilities svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child,#motion[aria-pressed=false] svg:first-child,#motion[aria-pressed=true] svg:last-child{display:none}
-#lookup,.search-box{display:flex;align-items:center;gap:10px}
-.search-box{gap:0}
-#lookup label{font-size:15px;font-weight:600}
-#symbol{width:9.5em;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
-#symbol[aria-invalid=true]{border-color:var(--simulated-text)}
-#lookup button{min-height:42px;padding:8px 14px;font-size:15px;white-space:nowrap;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
-#lookup button:hover{background:var(--body);border-color:var(--body)}
-#symbol:focus-visible,#lookup button:focus-visible{position:relative;z-index:1}
-#search-status:not(:empty){text-align:right;color:var(--measured-text);margin:-6px 0 10px;font-size:15px;font-weight:600}
-.mast:has(input[aria-invalid])+#search-status{color:var(--simulated-text)}
-/* The reading level moves above the chapters if both cannot fit on one line. */
-.chapter-row{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:flex-start;gap:0 16px}
-.sections{display:flex;gap:4px;margin-left:-14px}
-.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:10px 16px 12px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;text-decoration:none;white-space:nowrap}
-.sections a:hover{background:var(--shade);color:var(--ink)}
-.sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
-.sections a:nth-child(1){--tab:var(--measured-band);--on-tab:#fff;--mark:var(--mark-measured)}
-.sections a:nth-child(2){--tab:var(--simulated-band);--on-tab:#2c1a00;--mark:var(--mark-simulated)}
-.sections a:nth-child(3){--tab:var(--predicted-band);--on-tab:#fff;--mark:var(--mark-predicted)}
-.sections a:nth-child(4){--tab:var(--published-band);--on-tab:#06283d;--mark:var(--mark-published)}
-.sections a:nth-child(5){--tab:var(--tools-band);--on-tab:#fff;--mark:var(--mark-reference)}
 .mark{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;width:23px;height:23px;font:700 14px/1 var(--display);color:var(--ink)}
 .mark::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid var(--mark);border-radius:3px}
 [data-kind=profile].mark::before{border-radius:50%}
@@ -63,13 +33,6 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 .choices button{border:0;padding:5px 11px;border-radius:3px;font-size:15px;background:transparent;white-space:nowrap;min-width:38px;min-height:30px}
 .choices button:hover{background:var(--shade)}
 .choices button[aria-pressed=true]{background:var(--accent,var(--ink));color:var(--panel)}
-.level{flex:none;margin:0 0 8px auto}
-.level button{font-size:14px}
-@media screen{
- [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
- [data-theme=dark] .sections a:nth-child(4){--on-tab:#fff}
-}
-
 /* Chapters run edge to edge. Container units leave out a classic scrollbar,
    which 100vw would include on Windows. */
 main{container-type:inline-size}
@@ -202,7 +165,6 @@ summary span{display:inline-block;margin-left:12px;font-size:15px;font-weight:50
 .share-part:hover,#inspect-case:hover{text-decoration-thickness:2px;background:none}
 .comparison .share-part{align-self:flex-start}
 #inspect-case{margin-right:22px}
-#trace-title,#pitfall-heading,#resampling{scroll-margin-top:16px}
 #compare{display:grid;grid-template-columns:1fr minmax(470px,1.45fr);gap:48px;margin:40px 0;padding-top:34px;border-top:1px solid var(--line)}
 #compare p{margin-top:9px}
 .footprint{margin:0 0 32px;padding-top:32px;border-top:1px solid var(--line)}
@@ -284,10 +246,6 @@ footer summary{padding:3px 0}
 .credits pre{font-size:12px;max-height:300px;overflow:auto}
 
 @media(max-width:1000px){
- .mast{gap:10px}
- .utilities button span{display:none}
- .sections a{padding-inline:10px;gap:7px;font-size:15px}
- .sections{margin-left:-10px;gap:0}
  .welcome{gap:32px;grid-template-columns:minmax(0,1fr) 240px}
  .spread{grid-template-columns:40% 60%}
  .split,.result-grid{grid-template-columns:40% 60%}
@@ -296,29 +254,8 @@ footer summary{padding:3px 0}
  #compare{grid-template-columns:minmax(0,1fr);gap:18px}
  .downloads{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:835px){
- #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-}
-@media(max-width:760px){.sections .mark{display:none}}
 @media(max-width:700px){
  h1{font-size:clamp(34px,10.4vw,44px)}
- .mast{grid-template-columns:1fr auto;gap:10px;padding:10px 0}
- .identity{font-size:clamp(15.5px,5vw,21px);gap:8px}
- .utilities{gap:0}
- .utilities button{min-width:40px;padding-inline:6px}
- .identity svg{width:32px;height:32px}
- #lookup{grid-column:1/-1}
- #lookup label{position:static;clip-path:none;width:auto;height:auto;white-space:nowrap}
- .search-box{flex:1}
- #symbol{flex:1;min-width:70px;width:100%}
- #search-status:not(:empty){text-align:left;margin:0 0 8px}
- .chapter-row{display:flex;flex-flow:column-reverse nowrap;align-items:stretch;gap:8px}
- .level{align-self:stretch;margin:0}
- .level button{flex:1}
- .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
- .sections{margin:0 -2vw;justify-content:space-between}
- .sections a{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
- .sections .mark{display:grid}
  .band{padding-block:24px 26px;margin-bottom:22px}
  .band .intro{max-width:none}
  .kicker{font-size:15px;margin-bottom:9px}
@@ -373,11 +310,8 @@ footer summary{padding:3px 0}
  .steps .next{margin-left:auto}
  #compare th[scope=row]{white-space:normal}
  #compare td,#compare th{padding-inline:3px}
- #lookup button,#symbol{padding-inline:8px}
 }
 @media(max-width:360px){
- #lookup label{white-space:normal;max-width:5em;line-height:1.25}
  .steps .next{padding-inline:12px;gap:8px}
- .utilities button{min-width:36px;padding-inline:4px}
  .paths>a svg{display:none}
 }

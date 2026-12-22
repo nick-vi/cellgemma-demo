@@ -127,7 +127,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .change-row.net .arrow{background:Highlight!important}
  #study-error,.key-error{forced-color-adjust:none;border-color:CanvasText;background:linear-gradient(CanvasText,CanvasText) center/100% 3px no-repeat}
  .join{border-color:CanvasText}
- [aria-pressed=true]:not(#theme),.sections a[aria-current],.answer{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+ [aria-pressed=true]:not(#theme,#motion),.sections a[aria-current],.answer{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
  [aria-pressed=true] :is(span,strong,small){color:inherit!important}
  .sections a[aria-current] .mark::before{border-color:HighlightText}
  #compare .selected{forced-color-adjust:none;background:Highlight;color:HighlightText}

@@ -104,17 +104,43 @@ function closeDefinition() {
   currentDefinition.trigger.removeAttribute("data-open");
   currentDefinition = null;
 }
+// The definition never covers the word it explains, nor hides behind the bars
+// at the edges of the screen. It goes above, below or beside the word. If the
+// screen is too short for all of it, it takes the larger space and scrolls.
 function positionDefinition() {
   if (!currentDefinition) return;
   const {trigger, tip} = currentDefinition;
-  const t = trigger.getBoundingClientRect();
-  if (!t.width || t.bottom < 0 || t.top > innerHeight) return closeDefinition();
-  const bounds = tip.getBoundingClientRect();
-  const left = Math.max(10, Math.min(t.left + (t.width - bounds.width) / 2, innerWidth - bounds.width - 10));
-  const above = t.top - bounds.height - 9;
-  const top = above >= 8 ? above : Math.max(8, Math.min(t.bottom + 9, innerHeight - bounds.height - 8));
-  tip.style.left = left + "px";
+  const t = trigger.getBoundingClientRect(), gap = 9;
+  const [first, end] = trigger.closest("dialog") ? [8, innerHeight - 8] : clearArea();
+  if (!t.width || t.bottom < first || t.top > end) return closeDefinition();
+  const kept = tip.scrollTop;
+  tip.style.width = tip.style.maxHeight = "";
+  let {width, height} = tip.getBoundingClientRect();
+  const above = t.top - gap - first, below = end - t.bottom - gap;
+  let left = t.left + (t.width - width) / 2, top;
+  if (height <= above) top = t.top - gap - height;
+  else if (height <= below) top = t.bottom + gap;
+  else {
+    const beside = Math.max(t.left, innerWidth - t.right) - gap - 10;
+    if (beside >= 220) {
+      tip.style.width = Math.min(width, beside) + "px";
+      ({width, height} = tip.getBoundingClientRect());
+    }
+    if (beside >= 220 && height <= end - first) {
+      left = t.left > innerWidth - t.right ? t.left - gap - width : t.right + gap;
+      top = Math.max(first, Math.min(t.top + (t.height - height) / 2, end - height));
+    } else {
+      tip.style.width = "";
+      width = tip.getBoundingClientRect().width;
+      left = t.left + (t.width - width) / 2;
+      const space = Math.max(above, below);
+      tip.style.maxHeight = space + "px";
+      top = above >= below ? first : t.bottom + gap;
+    }
+  }
+  tip.style.left = Math.max(10, Math.min(left, innerWidth - width - 10)) + "px";
   tip.style.top = top + "px";
+  tip.scrollTop = kept;
 }
 function showDefinition(trigger, sticky = false) {
   clearTimeout(definitionDelay);
@@ -148,7 +174,9 @@ for (const trigger of all("[data-term]")) {
   trigger.addEventListener("blur", () => {
     if (currentDefinition?.trigger === trigger) {
       currentDefinition.sticky = false;
-      deferDismiss();
+      // Do not linger over whatever takes the focus next.
+      if (currentDefinition.tip.matches(":hover") || trigger.matches(":hover")) deferDismiss();
+      else closeDefinition();
     }
   });
   trigger.addEventListener("click", () => {
@@ -162,9 +190,17 @@ for (const tip of all(".definition")) {
 }
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeDefinition();
+  // Arrow keys read a definition that did not fit, then move the page again.
+  const by = {ArrowDown:40, ArrowUp:-40}[event.key], tip = currentDefinition?.tip;
+  if (!by || !tip || document.activeElement !== currentDefinition.trigger) return;
+  const before = tip.scrollTop;
+  tip.scrollTop += by;
+  if (tip.scrollTop !== before) event.preventDefault();
 });
 document.addEventListener("pointerdown", event => {
   if (!event.target.closest("[data-term],.definition")) closeDefinition();
 });
 window.addEventListener("resize", positionDefinition);
-document.addEventListener("scroll", positionDefinition, true);
+document.addEventListener("scroll", event => {
+  if (!event.target.classList?.contains("definition")) positionDefinition();
+}, true);

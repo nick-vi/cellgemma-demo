@@ -57,6 +57,7 @@ function showPage(moveFocus) {
   simPlayer.finish();
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
   restoreView(new URLSearchParams(query));
+  document.documentElement.dataset.page = page;
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
   for (const link of nav) {
     if (link.getAttribute("href").split("/")[0] === "#" + page) link.setAttribute("aria-current","page");
@@ -69,6 +70,8 @@ function showPage(moveFocus) {
   if (requested && !known) fill("search-status", "Unknown gene in this link. Showing " + gene + ".");
   if (moveFocus) byId("lesson").focus({preventScroll:true});
   window.scrollTo(0, 0);
+  // The jumps below stop short of the header, so its size has to be known.
+  measureHeader();
   if (startSimulation || sharedPart==="comparison") focusComparison();
   if (sharedPart==="step") focusExample("trace-title");
   if (sharedPart==="case") focusExample("pitfall-heading");
@@ -110,7 +113,9 @@ byId("lookup").addEventListener("submit", event => {
   else {
     rememberPart("");
     fill("search-status", "Showing " + gene + " in the profile, prediction and study.");
-    byId("page-" + page).querySelector(page === "profile" ? ".follow" : ".spread").scrollIntoView({block:"nearest"});
+    // From the top, bring the first chart into view. Farther down, the reader is
+    // already looking at something, so update it in place.
+    if (!headerTucked()) byId("page-" + page).querySelector(page === "profile" ? ".follow" : ".spread").scrollIntoView({block:"nearest"});
   }
 });
 

@@ -17,8 +17,8 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
 </head>
 <body>
 <a class="skip" href="#lesson">Skip to the current lesson</a>
-<header class="shell">
- <div class="mast">
+<header id="top">
+ <div class="mast shell">
   <a href="#profile" class="identity" aria-label="Reading CellGemma, first lesson">
    <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
     <path d="M3 23C2 14 11 3 20 3C27 2 38 10 37 22S24 38 16 36S4 30 3 23Z" fill="#a6eedf" stroke="#143c4c" stroke-width="2.3"/>
@@ -45,17 +45,13 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
    </button>
   </div>
-  <form id="lookup" role="search" aria-label="Look up a gene">
-   <label for="symbol">Follow a gene</label>
-   <div class="search-box">
-    <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
-    <datalist id="suggestions"></datalist>
-    <button type="submit">Look up</button>
-   </div>
-  </form>
+  <div class="level choices" role="group" aria-label="Explanation level">
+   <button data-level="basics" aria-pressed="true">Basics</button>
+   <button data-level="depth" aria-pressed="false">In depth</button>
+  </div>
  </div>
- <p id="search-status" role="status" aria-atomic="true"></p>
- <div class="chapter-row">
+ <p class="shell" id="search-status" role="status" aria-atomic="true"></p>
+ <div class="chapter-row shell">
  <nav class="sections" aria-label="Guide chapters">
   <a href="#profile"><span class="mark" data-kind="profile">1</span>Profile</a>
   <a href="#simulate"><span class="mark" data-kind="simulate">2</span>Simulate</a>
@@ -63,10 +59,17 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <a href="#study"><span class="mark" data-kind="study">4</span>Study</a>
   <a href="#sources"><span class="mark" data-kind="sources">5</span>Run &amp; data</a>
  </nav>
- <div class="level choices" role="group" aria-label="Explanation level">
-  <button data-level="basics" aria-pressed="true">Basics</button>
-  <button data-level="depth" aria-pressed="false">In depth</button>
- </div>
+  <div class="selector">
+  <form id="lookup" role="search" aria-label="Look up a gene">
+   <label for="symbol">Gene</label>
+   <div class="search-box">
+    <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
+    <datalist id="suggestions"></datalist>
+    <button type="submit" title="Look up"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="unseen">Look up</span></button>
+   </div>
+  </form>
+  <div id="pick" role="group"><span class="pick-label" aria-hidden="true"></span><div class="choices"></div></div>
+  </div>
  </div>
 </header>
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>

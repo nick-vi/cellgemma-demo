@@ -1,0 +1,124 @@
+/* The header. Its first row scrolls away and the second stays, so the gene,
+   the profile and the chapters are always at hand. header.js measures --tuck,
+   the height that scrolls away, and --bar and --tabs, the space the fixed
+   parts cover. Every jump and every focused control keeps clear of them. */
+html{scrollbar-gutter:stable}
+/* A margin on the content, rather than padding on the page. With padding, a tap
+   on the gene field would scroll it clear of the very header it sits in. */
+:is(main,footer) *{scroll-margin:calc(var(--bar,0px) + 14px) 0 calc(var(--tabs,0px) + 14px)}
+#top{--here:var(--measured-band);position:sticky;top:calc(-1 * var(--tuck,0px));z-index:5;background:var(--paper);border-bottom:4px solid var(--here)}
+[data-page=simulate] #top{--here:var(--simulated-band)}
+[data-page=model] #top{--here:var(--predicted-band)}
+[data-page=study] #top{--here:var(--published-band)}
+[data-page=sources] #top{--here:var(--tools-band)}
+/* Keyboard focus in the hidden row brings the whole header back. */
+#top:has(.mast :focus-visible){top:0}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:16px 0 12px}
+.identity{display:flex;align-items:center;gap:11px;font:700 23px/1.1 var(--display);color:var(--ink);text-decoration:none}
+.identity svg{flex:none}
+.utilities{display:flex;align-items:center;gap:2px}
+.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-color:transparent;background:none;min-height:44px;min-width:44px;padding:6px 9px;font-size:15px}
+.utilities button:hover,.close-sheet:hover{background:var(--shade)}
+.utilities svg,#lookup svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child,#motion[aria-pressed=false] svg:first-child,#motion[aria-pressed=true] svg:last-child{display:none}
+.level{flex:none}
+.level button{font-size:14px;min-height:34px}
+
+#search-status:not(:empty){text-align:right;color:var(--measured-text);padding:4px 0 5px;font-size:15px;font-weight:600}
+#top:has(input[aria-invalid]) #search-status{color:var(--simulated-text)}
+.chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:0 14px}
+.sections{display:flex;gap:3px;margin-left:-14px}
+.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap;transition:background-color 140ms}
+.sections a:hover{background:var(--shade);color:var(--ink)}
+.sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
+.sections a:focus-visible{outline-offset:-4px}
+.sections a:nth-child(1){--tab:var(--measured-band);--on-tab:#fff;--mark:var(--mark-measured)}
+.sections a:nth-child(2){--tab:var(--simulated-band);--on-tab:#2c1a00;--mark:var(--mark-simulated)}
+.sections a:nth-child(3){--tab:var(--predicted-band);--on-tab:#fff;--mark:var(--mark-predicted)}
+.sections a:nth-child(4){--tab:var(--published-band);--on-tab:#06283d;--mark:var(--mark-published)}
+.sections a:nth-child(5){--tab:var(--tools-band);--on-tab:#fff;--mark:var(--mark-reference)}
+@media screen{
+ [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
+ [data-theme=dark] .sections a:nth-child(4){--on-tab:#fff}
+}
+.selector{display:flex;align-items:center;gap:12px;padding:5px 0 6px}
+#lookup{display:flex;align-items:center;gap:10px;min-width:0}
+#lookup label,.pick-label{font-size:15px;font-weight:600}
+.search-box{display:flex;min-width:0}
+#symbol{width:8.4em;min-width:0;padding:6px 11px;min-height:40px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
+#symbol[aria-invalid=true]{border-color:var(--simulated-text)}
+#lookup button[type=submit]{display:grid;place-items:center;flex:none;width:42px;min-height:40px;padding:0;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#lookup button[type=submit]:hover{background:var(--body);border-color:var(--body)}
+#symbol:focus-visible,#lookup button[type=submit]:focus-visible{position:relative;z-index:1}
+#pick{display:flex;align-items:center;gap:9px;flex:none}
+#pick .choices{padding:2px}
+#pick .choices button{min-width:36px;min-height:34px;font:700 17px/1 var(--display)}
+/* A file with one run has nothing to switch. Name it all the same. */
+#pick button:only-child{cursor:default}
+
+@media(max-width:1120px){
+ .pick-label{display:none}
+}
+@media(max-width:1040px){
+ .mast{gap:10px}
+ .utilities button span{display:none}
+ .sections a{padding-inline:10px;gap:7px;font-size:15px}
+ .sections{margin-left:-10px;gap:0}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* On a phone or a narrow window the chapters move to the bottom edge, within
+   reach of a thumb. The gene and the profile keep the top one to themselves. */
+@media(max-width:900px){
+ #lookup label{position:static;clip-path:none;width:auto;height:auto}
+ .pick-label{display:inline}
+ .chapter-row{flex-direction:column;align-items:stretch}
+ .selector{padding:7px 0}
+ #lookup{flex:1}
+ .search-box{flex:1}
+ #symbol{flex:1;width:100%;min-height:44px}
+ #lookup button[type=submit]{width:46px;min-height:44px}
+ #pick .choices button{min-width:42px;min-height:38px}
+ #top{display:flex;flex-direction:column}
+ #search-status{order:1}
+ #search-status:not(:empty){text-align:left;padding:0 0 8px}
+ .sections{margin:0;justify-content:space-between}
+ .sections a{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.15;padding:9px 3px;font-size:clamp(12px,3.4vw,15px)}
+}
+@media(max-width:900px) and (min-height:480px){
+ .sections{position:fixed;inset:auto 0 0;z-index:5;background:var(--paper);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .sections a{flex-direction:column;gap:5px;min-height:60px;border-radius:0}
+ body{padding-bottom:var(--tabs,0px)}
+}
+@media(max-width:900px) and (max-height:479px){
+ .sections .mark{display:none}
+ #top:has(.sections :focus-visible){top:0}
+}
+@media(max-width:700px){
+ .mast{gap:6px 8px;padding:8px 0 4px}
+ .identity{font-size:clamp(17px,5vw,21px);gap:8px;line-height:1.05}
+ .identity svg{width:34px;height:34px}
+ .utilities{gap:0}
+ .utilities button{min-width:42px;padding-inline:4px}
+ .level button{min-height:38px}
+}
+@media(max-width:560px){
+ .mast{grid-template-columns:minmax(0,1fr) auto}
+ .level{grid-column:1/-1}
+ .level button{flex:1}
+ .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
+}
+@media(max-width:430px){
+ .pick-label{display:none}
+}
+@media(max-width:360px){
+ .selector{gap:7px}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #symbol{padding-inline:8px}
+ .utilities button{min-width:38px}
+ .identity svg{width:28px;height:28px}
+}
+/* A very short window has no room to spare. */
+@media(max-height:299px){
+ #top{position:static}
+ :is(main,footer) *{scroll-margin:14px 0}
+}

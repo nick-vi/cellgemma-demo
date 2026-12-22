@@ -1,11 +1,12 @@
 /** Offline browser checks. Usage: npm test [-- path/to/index.html]
  *  Add --widths=1200,320 to check only some widths, for example to run several
- *  processes side by side. --reading-only, --guide-only and --motion-only each
- *  run one part.
+ *  processes side by side. --reading-only, --guide-only, --motion-only and
+ *  --controls-only each run one part.
  *  The default checks everything. */
 const engines = require("playwright-core");
 const checkReading = require("./reading.cjs");
 const checkMotion = require("./motion.cjs");
+const checkControls = require("./controls.cjs");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
@@ -13,7 +14,7 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const argumentsList = process.argv.slice(2);
-const parts = ["reading","guide","motion"];
+const parts = ["reading","guide","motion","controls"];
 const chosenParts = parts.filter(part=>argumentsList.includes("--"+part+"-only"));
 assert(chosenParts.length<2, "Choose one part, or none to run all of them");
 const runs = part => !chosenParts.length || chosenParts[0]===part;
@@ -443,6 +444,7 @@ async function check(browser, width) {
     for (const width of widths) {
       if (runs("reading")) await checkReading(browser, engine, html, width);
       if (runs("motion")) await checkMotion(browser, engine, html, width);
+      if (runs("controls")) await checkControls(browser, engine, html, width);
       if (runs("guide")) await check(browser,width);
     }
   } finally {
