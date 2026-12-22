@@ -47,7 +47,7 @@ h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.035em}
 .welcome .intro{margin:0}
 .welcome h1{font-size:clamp(33px,4vw,46px)}
 .paths{display:grid;gap:3px}
-.paths>*{display:flex;align-items:center;gap:10px;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:12px;text-align:left;text-decoration:none;font-size:14px}
+.paths>*{display:flex;align-items:center;gap:14px;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:9px 13px;text-align:left;text-decoration:none;font-size:14px}
 .paths svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .paths>button{background:var(--sea);color:#fff}
 .paths>button:hover{background:var(--ink)}
@@ -58,7 +58,6 @@ h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.035em}
 .paths>a svg{color:var(--iris)}
 .paths>a:last-child svg{color:var(--sea)}
 .paths span:first-of-type{font-size:12px;line-height:1.28;font-weight:500}
-.paths>*{padding:9px 13px;gap:14px}
 .measure .kicker{margin-bottom:6px}
 .reading{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin:16px 0;font-size:14px}
 .reading a{padding:4px 0;overflow-wrap:anywhere}

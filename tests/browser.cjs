@@ -1,5 +1,6 @@
 /** Offline browser checks. Usage: npm test [-- path/to/index.html] */
 const engines = require("playwright-core");
+const checkReading = require("./reading.cjs");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
@@ -418,7 +419,10 @@ async function check(browser, width) {
   const browser = await engines[engine].launch({headless:true});
   console.log(engine, browser.version());
   try {
-    for (const width of widths) await check(browser,width);
+    for (const width of widths) {
+      await checkReading(browser, engine, html, width);
+      if (!argumentsList.includes("--reading-only")) await check(browser,width);
+    }
   } finally {
     await browser.close();
   }

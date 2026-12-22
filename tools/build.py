@@ -81,8 +81,8 @@ def render(lesson):
     data = json.dumps(lesson, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
     html = text("src/guide.html")
     parts = {
-        "STYLES": text("src/guide.css"),
-        "SCRIPT": text("src/guide.js"),
+        "STYLES": "\n".join(text("src/" + name) for name in ("guide.css", "reading.css")),
+        "SCRIPT": "\n".join(text("src/" + name) for name in ("guide.js", "glossary.js")),
         "CELL": text("assets/cell.svg"),
         "MODEL": text("assets/model.svg"),
         "STUDY": text("assets/study.svg"),

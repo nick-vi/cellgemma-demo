@@ -57,7 +57,7 @@ h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.035em}
 .welcome .intro{margin:0}
 .welcome h1{font-size:clamp(33px,4vw,46px)}
 .paths{display:grid;gap:3px}
-.paths>*{display:flex;align-items:center;gap:10px;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:12px;text-align:left;text-decoration:none;font-size:14px}
+.paths>*{display:flex;align-items:center;gap:14px;color:var(--ink);background:transparent;border:0;border-radius:10px;padding:9px 13px;text-align:left;text-decoration:none;font-size:14px}
 .paths svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;flex:none}
 .paths>button{background:var(--sea);color:#fff}
 .paths>button:hover{background:var(--ink)}
@@ -68,7 +68,6 @@ h2{font-size:clamp(19px,2.2vw,23px);letter-spacing:-.035em}
 .paths>a svg{color:var(--iris)}
 .paths>a:last-child svg{color:var(--sea)}
 .paths span:first-of-type{font-size:12px;line-height:1.28;font-weight:500}
-.paths>*{padding:9px 13px;gap:14px}
 .measure .kicker{margin-bottom:6px}
 .reading{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin:16px 0;font-size:14px}
 .reading a{padding:4px 0;overflow-wrap:anywhere}
@@ -390,6 +389,77 @@ noscript{display:block;max-width:800px;margin:20px auto}
  #paper-limits{border-left:2pt solid var(--study);padding-left:10pt;margin-top:11pt!important;font-size:10.5pt}
  .paper-credits{border-top:1px solid var(--line);padding-top:9pt;margin-top:13pt}
  .paper-credits a{color:inherit}
+}
+
+/* Reading tools and dialogs. All definitions are part of the offline page. */
+:root{--panel:#fff;--veil:rgb(9 32 48 / .52);--button-line:#8096a3;--bubble:#12354a;--bubble-text:white}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px}
+.utilities{display:flex;align-items:center;gap:4px}
+.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);border:0;background:none;min-height:40px;min-width:40px;padding:6px 9px;font-size:14px}
+.utilities button:hover,.close-sheet:hover{background:var(--foam);color:var(--sea)}
+.utilities svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[data-term]:not(.pin){background:none;border:0;border-radius:3px;color:inherit;text-decoration:underline dotted currentColor 2px;text-underline-offset:4px;cursor:help;padding:0;font:inherit;line-height:inherit;text-align:inherit}
+[data-term]:not(.pin):is(:hover,[data-open]){background:var(--tint);color:var(--ink)}
+[data-term].scale-help:not(.pin){font-size:14px;color:var(--study)}
+.anatomy{position:relative;max-width:435px;width:100%}
+.pin{display:grid;place-items:center;width:42px;height:42px;padding:0;background:none;border:0;border-radius:50%;position:absolute;transform:translate(-50%,-50%);cursor:help}
+.pin span{display:grid;place-items:center;height:25px;width:25px;border-radius:50%;background:#12354a;border:2px solid #fff;color:white;box-shadow:0 0 0 4px #ffffff66,0 1px 5px #12354a50;font:600 18px/1 Arial,sans-serif;transition:transform 140ms ease}
+.pin[data-term="nucleus"]{left:42%;top:44%}
+.pin[data-term="rna"]{left:89%;top:14%}
+.pin[data-term="membrane"]{left:17%;top:67%}
+.pin:is(:hover,[data-open]){background:none}
+.pin:is(:hover,[data-open]) span{transform:scale(1.12);background:#5545ad}
+.definition{position:fixed;z-index:10;padding:14px 17px;border-radius:12px;width:min(302px,100vw - 20px);max-height:calc(100dvh - 16px);overflow:auto;box-shadow:0 7px 28px #09203036;background:var(--bubble);color:var(--bubble-text);font-size:15px;line-height:1.45;text-wrap:pretty}
+.definition b{display:block;font-size:16px;margin-bottom:3px}
+body:has(.sheet[open]){overflow:hidden}
+.sheet{width:min(590px,100% - 24px);max-width:none;max-height:min(760px,100dvh - 32px);border:1px solid var(--line);border-radius:22px;padding:0;background:var(--panel);color:var(--ink);box-shadow:0 24px 62px #06162440;overscroll-behavior:contain;--inset:clamp(18px,4vw,32px)}
+.sheet::backdrop{background:var(--veil)}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px var(--inset) 12px}
+.sheet-top h2{font-size:25px}
+.close-sheet{font:400 28px/1 Arial,sans-serif;margin-right:-8px;border-radius:50%}
+#glossary[open]{display:flex;flex-direction:column}
+.filter-area{padding:0 var(--inset) 10px;border-bottom:1px solid var(--line)}
+.filter-area label{font-size:15px}
+#term-search{display:block;width:100%;appearance:none;background:var(--paper);border:1px solid var(--button-line);border-radius:10px;padding:9px 13px;font-size:16px;margin:6px 0 8px;cursor:text}
+#term-search::placeholder{color:var(--muted)}
+.term-list{overflow:auto;overscroll-behavior:contain;height:min(495px,60dvh);padding:0 var(--inset)}
+.term-list:focus-visible{outline-offset:-4px}
+#definitions{margin:0}
+#definitions div{padding:16px 0;border-bottom:1px solid var(--line)}
+#definitions dt{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+#definitions dd{margin:0;font-size:15px}
+#definitions a{display:block;width:fit-content;margin-top:7px;font-size:14px}
+@media(max-width:900px){
+ .mast{gap:10px}
+ .identity{font-size:18px;gap:7px}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #symbol{width:130px}
+}
+@media(max-width:700px){
+ .mast{grid-template-columns:1fr auto;gap:9px}
+ #lookup{grid-column:1 / -1}
+ #lookup label{position:static;clip-path:none;width:auto;height:auto}
+ #symbol{width:100%}
+ .anatomy{max-width:304px}
+ .sheet{border-radius:18px}
+ .sheet-top{padding-top:12px}
+ .pin span{width:23px;height:23px;font-size:16px}
+ .definition{font-size:14px}
+ .utilities button{padding:5px 4px;font-size:13px;gap:5px}
+}
+@media(max-width:360px){
+ .identity{font-size:16px;gap:5px}
+ .utilities button{font-size:12px;padding-inline:0}
+ .sheet-top h2{font-size:22px}
+}
+@media(max-height:380px){
+ .sheet-top{padding-block:5px}
+ .filter-area label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #term-search{padding-block:5px;margin-block:1px}
+ .sheet{max-height:calc(100dvh - 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }</style>
 </head>
 <body>
@@ -404,6 +474,12 @@ noscript{display:block;max-width:800px;margin:20px auto}
    </svg>
    <span>Reading CellGemma</span>
   </a>
+  <div class="utilities">
+   <button id="open-glossary" aria-haspopup="dialog" aria-controls="glossary">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-3-1-7 0-10 2Zm0 0v15"/></svg>
+    Glossary
+   </button>
+  </div>
   <form id="lookup" role="search" aria-label="Look up a gene">
    <label for="symbol">Follow a gene</label>
    <div class="search-box">
@@ -429,7 +505,7 @@ noscript{display:block;max-width:800px;margin:20px auto}
   <div class="intro">
    <p class="kicker observed"><i></i>Beginner’s guide · No coding required</p>
    <h1 id="profile-heading">What does CellGemma do?</h1>
-   <p>Google DeepMind’s AI model predicts how gene activity might change after a treatment. Follow one gene from its measured RNA level to a saved prediction, then see what researchers observed in the lab.</p>
+   <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
   <div class="paths" role="group" aria-label="Choose where to start">
    <button id="start-reading" type="button">
@@ -447,7 +523,9 @@ noscript{display:block;max-width:800px;margin:20px auto}
   </div>
  </div>
  <div class="spread profile-grid">
-  <figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cellTitle cellDesc" viewBox="0 0 460 348">
+  <figure class="plate">
+   <div class="anatomy">
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cellTitle cellDesc" viewBox="0 0 460 348">
 <title id="cellTitle">A cell and a magnified piece of RNA</title>
 <desc id="cellDesc">An illustrated cell contains a nucleus and small folded strands of RNA. A circular inset enlarges one strand. The drawing is schematic and does not encode expression levels.</desc>
 <defs>
@@ -534,7 +612,11 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <text x="314" y="296">Nucleus</text>
 </g>
 </svg>
-   <figcaption>A cell with one RNA strand enlarged. Illustration.</figcaption>
+    <button class="pin" data-term="nucleus" aria-label="What is the nucleus?"><span aria-hidden="true">+</span></button>
+    <button class="pin" data-term="rna" aria-label="What is RNA?"><span aria-hidden="true">+</span></button>
+    <button class="pin" data-term="membrane" aria-label="What is the cell membrane?"><span aria-hidden="true">+</span></button>
+   </div>
+   <figcaption>Explore this illustration using the <b>+</b> marks.</figcaption>
   </figure>
   <div class="measure">
    <p class="kicker observed"><i></i>Measured · A549 controls</p>
@@ -545,19 +627,19 @@ noscript{display:block;max-width:800px;margin:20px auto}
      <button data-profile="C" aria-pressed="false">C</button>
     </div>
    </div>
-   <p class="chart-caption">Pick a gene or switch profiles. Values use processed RNA units.</p>
+   <p class="chart-caption">Pick a gene or switch <button data-term="profile">profiles</button>. Values use <button data-term="units">processed RNA units</button>.</p>
    <div id="bars" class="bars" role="group" aria-label="Eight highest RNA readings"></div>
    <p class="cell-note" aria-live="polite" id="cell-note"></p>
   </div>
  </div>
  <div class="follow split-note">
   <div><h2><span data-gene></span> across three profiles</h2>
-   <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of A549 cells, a human lung cancer cell line. All three groups received a control solution without the drug.</p>
+   <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of <button data-term="a549">A549 cells</button>, a human lung cancer cell line. All three groups received a <button data-term="control">control</button> solution without the drug.</p>
    <a href="#model">See the prediction for profile <span data-profile-run></span> →</a>
   </div>
   <div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
  </div>
- <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 gene symbols to compare that gene across profiles.</p>
+ <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 <button data-term="symbol">gene symbols</button> to compare that gene across profiles.</p>
  <details class="notes">
   <summary>Under the hood <span>What one number means</span></summary>
   <div>
@@ -577,7 +659,7 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
-   <p>Start at 8 and imagine the usual response is a drop of 3. That gives a reference of 5. In this exercise, a positive correction puts the result above that reference. Could it still be below 8?</p>
+   <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
  </div>
  <div class="spread split">
   <div class="knobs">
@@ -620,14 +702,14 @@ noscript{display:block;max-width:800px;margin:20px auto}
    </div>
    <p id="sample-zero"></p>
    <div class="tools"><button id="save-sample">Save counts CSV ↓</button></div>
-   <p>Use the same seed to repeat a draw. Try another seed to see which low-count rows disappear. This table is useful for testing software. Its fictional labels and raw counts cannot go straight into CellGemma.</p>
+   <p>Use the same <button data-term="seed">seed</button> to repeat a draw. Try another seed to see which low-count rows disappear. This table is useful for testing software. Its fictional labels and raw counts cannot go straight into CellGemma.</p>
   </div>
  </details>
  <article id="resampling" aria-labelledby="sampling-heading" hidden>
   <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated input · Real CellGemma run</p>
    <h2 id="sampling-heading">Can we give the model simulated data?</h2>
-   <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this synthetic profile S.</p>
+   <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this <button data-term="synthetic">synthetic profile</button> S.</p>
   </div>
   <p id="own-simulation" class="notice" hidden>This is your new result for S. The Prediction and Study pages use the original examples with measured starting profiles.</p>
   <div class="spread sample-spread">
@@ -678,11 +760,11 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <div class="intro">
   <p class="kicker recorded"><i></i>CellGemma E4B · Saved model output</p>
   <h1 id="model-heading">What did CellGemma predict?</h1>
-  <p>This run starts from control profile <b data-profile-run></b> and asks how RNA levels might change after exposure to the drug panobinostat. The reference is a typical response across many treatments. The model predicts a correction to it.</p>
+  <p>This run asks how RNA levels might change after exposure to the drug panobinostat. It starts from <button data-term="control">control</button> profile <b data-profile-run></b>. The <button data-term="reference">reference</button> represents a typical response across many treatments. CellGemma predicts a <button data-term="correction">correction</button> to it.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for this prediction" data-runs></div><p>Switch starting profiles to see separate model runs. Each uses the same question.</p></div>
  <p id="extended" class="notice" hidden>This diagnostic run allows up to 16,384 new tokens, twice the limit in Google’s example. The input and output together can exceed the model’s 16,384-token training window.</p>
- <p id="truncated" class="notice" hidden>Generation reached the output limit. The signed list may be incomplete. A missing tag here does not establish that the gene would be unaffected.</p>
+ <p id="truncated" class="notice" hidden>This run reached its <button data-term="limit">output limit</button>. The list may be incomplete. A missing <button data-term="tag">tag</button> gives no proof that the gene would be unaffected.</p>
  <p id="roundoff" class="notice" hidden></p>
  <div class="spread result-grid">
   <div class="knobs">
@@ -764,7 +846,7 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <text x="778" y="161" font-weight="bold">Estimate</text>
 </g>
 </svg></div>
-   <p>The model writes signed names in order. A small neural network called the Tahoe decoder combines the reference with each sign, its rank and the lengths of the two sign lists. The sign expresses the intended direction of the correction. The decoder learns the number and can disagree with that sign. A missing tag leaves the reference unchanged.</p>
+   <p>The model writes signed names in order. A small neural network called the Tahoe <button data-term="decoder">decoder</button> combines the reference with each sign, its rank and the lengths of the two sign lists. The sign expresses the intended direction of the correction. The decoder learns the number and can disagree with that sign. A missing tag leaves the reference unchanged.</p>
    <pre id="run-math"></pre>
    <p id="run-details"></p>
    <p>For repeated names, the example writes the positive list first, then the negative list. The last occurrence in that order supplies the final correction. The rank in the data file starts at zero within its sign. Position starts at one in the original list.</p>
@@ -780,7 +862,7 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <div class="intro">
   <p class="kicker observed"><i></i>Tahoe-100M · Published group estimates</p>
   <h1 id="study-heading">What did the lab observe?</h1>
-  <p>Researchers compared two groups of A549 cells. One received the test drug and the other received the control solution. This study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
+  <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
  <div class="spread study-grid">
@@ -829,7 +911,7 @@ noscript{display:block;max-width:800px;margin:20px auto}
    <figcaption>Plate 11 · Each dish represents a group. Icons are schematic.</figcaption>
   </figure>
   <div class="comparison">
-   <div class="chart-head"><h2 data-gene></h2><span class="small">Study estimate</span></div>
+   <div class="chart-head"><h2 data-gene></h2><button class="scale-help" data-term="fold">How to read log₂</button></div>
    <div id="study-result" aria-live="polite">
     <p id="study-value"></p><p id="study-reading"></p>
     <div id="study-axis" aria-hidden="true">
@@ -848,9 +930,9 @@ noscript{display:block;max-width:800px;margin:20px auto}
  <details class="notes">
   <summary>Under the hood <span>Units, uncertainty and missing estimates</span></summary>
   <div>
-   <p>For A549 on plate 11, Tahoe reports a group comparison for panobinostat at 0.5 µM. The study’s log₂ fold change is a base-two logarithm of a ratio. A value of +1 represents twice the level and −1 represents half. The standard error describes uncertainty in the estimate.</p>
+   <p>For A549 on plate 11, Tahoe reports a group comparison for panobinostat at 0.5 µM. The study’s log₂ fold change is a base-two logarithm of a ratio. A value of +1 represents twice the level and −1 represents half. The <button data-term="error">standard error</button> describes uncertainty in the estimate.</p>
    <pre id="study-math"></pre>
-   <p>The adjusted p-value accounts for multiple tests. A recorded zero can reflect the file’s numeric precision. Blank values stay unavailable. The study reports an estimate for 16,716 of the model’s 19,720 genes. The other 3,004 have no estimate in this contrast.</p>
+   <p>The <button data-term="adjusted">adjusted p-value</button> accounts for multiple tests. A recorded zero can reflect the file’s numeric precision. Blank values stay unavailable. The study reports an estimate for 16,716 of the model’s 19,720 genes. The other 3,004 have no estimate in this contrast.</p>
    <p>To evaluate the model, you would need held-out groups with aligned controls, matching processing, independent replicates and a comparison with a simple reference prediction. This example only illustrates how to read the two sources.</p>
   </div>
  </details>
@@ -1151,6 +1233,18 @@ noscript{display:block;max-width:800px;margin:20px auto}
  </details>
  <p>Independent teaching guide · No clinical use · <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
 </footer>
+<dialog id="glossary" class="sheet" aria-labelledby="glossary-title">
+ <div class="sheet-top">
+  <h2 id="glossary-title">Guide glossary</h2>
+  <button class="close-sheet" aria-label="Close glossary">×</button>
+ </div>
+ <div class="filter-area">
+  <label for="term-search">Find a term or search its definition</label>
+  <input type="search" id="term-search" autofocus placeholder="Try RNA, reference or log2" autocomplete="off">
+  <p class="small" role="status" id="term-count"></p>
+ </div>
+ <div class="term-list" tabindex="0" role="region" aria-label="Definitions"><dl id="definitions"></dl></div>
+</dialog>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>
  <h1><span data-gene></span> &nbsp; / &nbsp; Gene summary</h1>
@@ -1900,5 +1994,173 @@ function showRunDetails() {
 choosePreset(0);
 makeCounts();
 showPage(false);
-window.addEventListener("hashchange", () => showPage(true));</script>
+window.addEventListener("hashchange", () => showPage(true));
+
+// Shared by the glossary, inline definitions and the illustrated cell.
+function openSheet(dialog) {
+  closeDefinition();
+  dialog.showModal();
+}
+for (const dialog of all(".sheet")) {
+  dialog.querySelector(".close-sheet").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+}
+window.addEventListener("hashchange", () => {
+  closeDefinition();
+  for (const dialog of all(".sheet[open]")) dialog.close();
+});
+
+const vocabulary = {
+  a549: ["A549", "A line of human lung cancer cells grown in a lab. Researchers can compare groups of these cells under different conditions."],
+  adjusted: ["Adjusted p-value", "A measure of statistical evidence that accounts for testing many genes at once. It tells you neither the size of an effect nor how accurate CellGemma is."],
+  membrane: ["Cell membrane", "The thin outer boundary of a cell. It helps control what passes into and out of the cell.", "Cell-Membrane-Plasma-Membrane"],
+  model: ["CellGemma", "Google DeepMind’s AI model for estimating changes in gene activity. Here you are exploring saved runs on lab-grown cells."],
+  control: ["Control", "The starting point for a comparison. The control cells in this study received the same carrier solution without the test drug."],
+  correction: ["Correction", "An adjustment to the reference. Add it to the reference to get the predicted RNA level. A positive correction can still leave the prediction below the starting level."],
+  decoder: ["Decoder", "A second, smaller model that converts the ranked plus and minus tags into numerical corrections. Its estimate can sometimes disagree with a tag."],
+  gene: ["Gene", "A stretch of DNA that carries information a cell can use to make RNA. Some of this RNA carries instructions for making proteins.", "Gene"],
+  expression: ["Gene expression", "How a cell uses a gene’s information. We use RNA levels as a clue to gene activity. They do not directly measure protein levels.", "Gene-Expression"],
+  symbol: ["Gene symbol", "A short label for a gene, such as MDM2. Enter a symbol in the search box to follow it through this guide."],
+  fold: ["Log₂ fold change", "A way to compare two groups. Here +1 means twice as much RNA in the treated group, −1 means half as much and 0 means equal levels. A blank means no estimate."],
+  missing: ["Missing estimate", "The study gives no number for this gene in this comparison. An empty field gives no information about whether the groups were equal."],
+  net: ["Net change", "The prediction minus the starting level. This answers whether the prediction is above, below or equal to the control."],
+  nucleus: ["Nucleus", "The compartment that holds most of this cell’s DNA. The cell copies information from DNA into RNA here.", "Nucleus"],
+  limit: ["Output limit", "The maximum number of tokens a run may generate. Tokens are pieces of the model’s text. Reaching this limit can cut a gene list short."],
+  perturbation: ["Perturbation", "A change introduced to see how a cell responds. Here the change is exposure to the test drug."],
+  units: ["Processed RNA units", "Measurements adjusted for the amount of RNA captured, then put on a logarithmic scale. The values are different from raw counts and from the study’s ratios."],
+  profile: ["Profile", "A table of RNA readings, one per gene. Each measured profile here combines a group of similar control cells. A, B and C are separate starting points."],
+  reference: ["Reference", "A first estimate of the treated level. It adds a typical change across treatments to the control, with a minimum of zero. The decoder can then adjust it."],
+  rna: ["RNA", "Ribonucleic acid. Cells make RNA using information in DNA. Measuring RNA for a gene helps us estimate how active that gene is.", "Ribonucleic-Acid-RNA"],
+  seed: ["Seed", "A number used to start a sequence of random choices. In the practice table the same settings and seed reproduce the same counts."],
+  tag: ["Signed tag", "A plus or minus before a gene symbol. It suggests a direction relative to the reference. To learn the change from the start, check the numbers."],
+  error: ["Standard error", "An estimate of how much a study result would vary across repeated samples. A larger standard error means less precision on the same scale."],
+  synthetic: ["Synthetic profile", "An input made by simulation. Profile S uses the measured levels of A to draw new counts. It has no independently measured treatment response."],
+  tahoe: ["Tahoe-100M", "A published collection of RNA measurements from cell lines exposed to different drugs. This guide uses one group comparison. The model also learned from Tahoe data."]
+};
+
+function searchText(s) {
+  return s.normalize("NFKC").toLowerCase().trim().replace(/[\s-]+/g, " ");
+}
+const entries = new Map();
+for (const [key, [title, description, article]] of Object.entries(vocabulary)) {
+  const entry = el("div");
+  const body = el("dd", description);
+  entry.append(el("dt", title), body);
+  if (article) {
+    const a = el("a", "NIH glossary · " + title + " ↗");
+    a.href = "https://www.genome.gov/genetics-glossary/" + article;
+    a.rel = "noreferrer";
+    a.target = "_blank";
+    body.append(a);
+  }
+  entries.set(entry, searchText(title + " " + description));
+  byId("definitions").append(entry);
+
+  const tip = el("div", undefined, "definition");
+  tip.id = "meaning-" + key;
+  tip.hidden = true;
+  tip.setAttribute("role", "tooltip");
+  tip.append(el("b", title), document.createTextNode(description));
+  document.body.append(tip);
+}
+
+const termSearch = byId("term-search");
+function filterTerms() {
+  const query = searchText(termSearch.value);
+  let found = 0;
+  for (const [entry, text] of entries) {
+    entry.hidden = !text.includes(query);
+    if (!entry.hidden) found++;
+  }
+  byId("definitions").parentElement.scrollTop = 0;
+  fill("term-count", found ? found + (found === 1 ? " definition" : " definitions") :
+    "No match. Try a shorter word or clear the search.");
+}
+termSearch.addEventListener("input", filterTerms);
+byId("open-glossary").addEventListener("click", () => {
+  termSearch.value = "";
+  filterTerms();
+  openSheet(byId("glossary"));
+});
+
+// A tooltip is outside the chart's clipping region. Hover can cross the gap
+// between a short term and its definition. Keyboard and tap use the same text.
+let currentDefinition;
+let definitionDelay;
+function closeDefinition() {
+  clearTimeout(definitionDelay);
+  if (!currentDefinition) return;
+  currentDefinition.tip.hidden = true;
+  currentDefinition.trigger.removeAttribute("data-open");
+  currentDefinition = null;
+}
+function positionDefinition() {
+  if (!currentDefinition) return;
+  const {trigger, tip} = currentDefinition;
+  const t = trigger.getBoundingClientRect();
+  if (!t.width || t.bottom < 0 || t.top > innerHeight) return closeDefinition();
+  const bounds = tip.getBoundingClientRect();
+  const left = Math.max(10, Math.min(t.left + (t.width - bounds.width) / 2, innerWidth - bounds.width - 10));
+  const above = t.top - bounds.height - 9;
+  const top = above >= 8 ? above : Math.max(8, Math.min(t.bottom + 9, innerHeight - bounds.height - 8));
+  tip.style.left = left + "px";
+  tip.style.top = top + "px";
+}
+function showDefinition(trigger, sticky = false) {
+  clearTimeout(definitionDelay);
+  if (trigger === currentDefinition?.trigger) {
+    currentDefinition.sticky ||= sticky;
+    return;
+  }
+  closeDefinition();
+  const tip = byId(trigger.getAttribute("aria-describedby"));
+  currentDefinition = {trigger, tip, sticky};
+  trigger.dataset.open = "";
+  tip.hidden = false;
+  positionDefinition();
+}
+function deferDismiss() {
+  clearTimeout(definitionDelay);
+  definitionDelay = setTimeout(() => {
+    if (!currentDefinition || currentDefinition.sticky) return;
+    const {trigger,tip} = currentDefinition;
+    if (trigger !== document.activeElement && !tip.matches(":hover") && !trigger.matches(":hover")) closeDefinition();
+  }, 180);
+}
+for (const trigger of all("[data-term]")) {
+  const tip = byId("meaning-" + trigger.dataset.term);
+  trigger.setAttribute("aria-describedby", tip.id);
+  trigger.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse" && !currentDefinition?.sticky) showDefinition(trigger);
+  });
+  trigger.addEventListener("pointerleave", deferDismiss);
+  trigger.addEventListener("focus", () => showDefinition(trigger));
+  trigger.addEventListener("blur", () => {
+    if (currentDefinition?.trigger === trigger) {
+      currentDefinition.sticky = false;
+      deferDismiss();
+    }
+  });
+  trigger.addEventListener("click", () => {
+    if (currentDefinition?.trigger === trigger && currentDefinition.sticky) closeDefinition();
+    else showDefinition(trigger, true);
+  });
+}
+for (const tip of all(".definition")) {
+  tip.addEventListener("pointerenter", () => clearTimeout(definitionDelay));
+  tip.addEventListener("pointerleave", deferDismiss);
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeDefinition();
+});
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest("[data-term],.definition")) closeDefinition();
+});
+window.addEventListener("resize", positionDefinition);
+document.addEventListener("scroll", positionDefinition, true);</script>
 </body></html>

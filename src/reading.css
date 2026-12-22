@@ -1,0 +1,70 @@
+/* Reading tools and dialogs. All definitions are part of the offline page. */
+:root{--panel:#fff;--veil:rgb(9 32 48 / .52);--button-line:#8096a3;--bubble:#12354a;--bubble-text:white}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px}
+.utilities{display:flex;align-items:center;gap:4px}
+.utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);border:0;background:none;min-height:40px;min-width:40px;padding:6px 9px;font-size:14px}
+.utilities button:hover,.close-sheet:hover{background:var(--foam);color:var(--sea)}
+.utilities svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+[data-term]:not(.pin){background:none;border:0;border-radius:3px;color:inherit;text-decoration:underline dotted currentColor 2px;text-underline-offset:4px;cursor:help;padding:0;font:inherit;line-height:inherit;text-align:inherit}
+[data-term]:not(.pin):is(:hover,[data-open]){background:var(--tint);color:var(--ink)}
+[data-term].scale-help:not(.pin){font-size:14px;color:var(--study)}
+.anatomy{position:relative;max-width:435px;width:100%}
+.pin{display:grid;place-items:center;width:42px;height:42px;padding:0;background:none;border:0;border-radius:50%;position:absolute;transform:translate(-50%,-50%);cursor:help}
+.pin span{display:grid;place-items:center;height:25px;width:25px;border-radius:50%;background:#12354a;border:2px solid #fff;color:white;box-shadow:0 0 0 4px #ffffff66,0 1px 5px #12354a50;font:600 18px/1 Arial,sans-serif;transition:transform 140ms ease}
+.pin[data-term="nucleus"]{left:42%;top:44%}
+.pin[data-term="rna"]{left:89%;top:14%}
+.pin[data-term="membrane"]{left:17%;top:67%}
+.pin:is(:hover,[data-open]){background:none}
+.pin:is(:hover,[data-open]) span{transform:scale(1.12);background:#5545ad}
+.definition{position:fixed;z-index:10;padding:14px 17px;border-radius:12px;width:min(302px,100vw - 20px);max-height:calc(100dvh - 16px);overflow:auto;box-shadow:0 7px 28px #09203036;background:var(--bubble);color:var(--bubble-text);font-size:15px;line-height:1.45;text-wrap:pretty}
+.definition b{display:block;font-size:16px;margin-bottom:3px}
+body:has(.sheet[open]){overflow:hidden}
+.sheet{width:min(590px,100% - 24px);max-width:none;max-height:min(760px,100dvh - 32px);border:1px solid var(--line);border-radius:22px;padding:0;background:var(--panel);color:var(--ink);box-shadow:0 24px 62px #06162440;overscroll-behavior:contain;--inset:clamp(18px,4vw,32px)}
+.sheet::backdrop{background:var(--veil)}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px var(--inset) 12px}
+.sheet-top h2{font-size:25px}
+.close-sheet{font:400 28px/1 Arial,sans-serif;margin-right:-8px;border-radius:50%}
+#glossary[open]{display:flex;flex-direction:column}
+.filter-area{padding:0 var(--inset) 10px;border-bottom:1px solid var(--line)}
+.filter-area label{font-size:15px}
+#term-search{display:block;width:100%;appearance:none;background:var(--paper);border:1px solid var(--button-line);border-radius:10px;padding:9px 13px;font-size:16px;margin:6px 0 8px;cursor:text}
+#term-search::placeholder{color:var(--muted)}
+.term-list{overflow:auto;overscroll-behavior:contain;height:min(495px,60dvh);padding:0 var(--inset)}
+.term-list:focus-visible{outline-offset:-4px}
+#definitions{margin:0}
+#definitions div{padding:16px 0;border-bottom:1px solid var(--line)}
+#definitions dt{font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
+#definitions dd{margin:0;font-size:15px}
+#definitions a{display:block;width:fit-content;margin-top:7px;font-size:14px}
+@media(max-width:900px){
+ .mast{gap:10px}
+ .identity{font-size:18px;gap:7px}
+ #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #symbol{width:130px}
+}
+@media(max-width:700px){
+ .mast{grid-template-columns:1fr auto;gap:9px}
+ #lookup{grid-column:1 / -1}
+ #lookup label{position:static;clip-path:none;width:auto;height:auto}
+ #symbol{width:100%}
+ .anatomy{max-width:304px}
+ .sheet{border-radius:18px}
+ .sheet-top{padding-top:12px}
+ .pin span{width:23px;height:23px;font-size:16px}
+ .definition{font-size:14px}
+ .utilities button{padding:5px 4px;font-size:13px;gap:5px}
+}
+@media(max-width:360px){
+ .identity{font-size:16px;gap:5px}
+ .utilities button{font-size:12px;padding-inline:0}
+ .sheet-top h2{font-size:22px}
+}
+@media(max-height:380px){
+ .sheet-top{padding-block:5px}
+ .filter-area label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #term-search{padding-block:5px;margin-block:1px}
+ .sheet{max-height:calc(100dvh - 12px)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}

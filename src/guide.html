@@ -22,6 +22,12 @@
    </svg>
    <span>Reading CellGemma</span>
   </a>
+  <div class="utilities">
+   <button id="open-glossary" aria-haspopup="dialog" aria-controls="glossary">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-3-1-7 0-10 2Zm0 0v15"/></svg>
+    Glossary
+   </button>
+  </div>
   <form id="lookup" role="search" aria-label="Look up a gene">
    <label for="symbol">Follow a gene</label>
    <div class="search-box">
@@ -47,7 +53,7 @@
   <div class="intro">
    <p class="kicker observed"><i></i>Beginner’s guide · No coding required</p>
    <h1 id="profile-heading">What does CellGemma do?</h1>
-   <p>Google DeepMind’s AI model predicts how gene activity might change after a treatment. Follow one gene from its measured RNA level to a saved prediction, then see what researchers observed in the lab.</p>
+   <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
   <div class="paths" role="group" aria-label="Choose where to start">
    <button id="start-reading" type="button">
@@ -65,8 +71,14 @@
   </div>
  </div>
  <div class="spread profile-grid">
-  <figure class="plate">@@CELL@@
-   <figcaption>A cell with one RNA strand enlarged. Illustration.</figcaption>
+  <figure class="plate">
+   <div class="anatomy">
+    @@CELL@@
+    <button class="pin" data-term="nucleus" aria-label="What is the nucleus?"><span aria-hidden="true">+</span></button>
+    <button class="pin" data-term="rna" aria-label="What is RNA?"><span aria-hidden="true">+</span></button>
+    <button class="pin" data-term="membrane" aria-label="What is the cell membrane?"><span aria-hidden="true">+</span></button>
+   </div>
+   <figcaption>Explore this illustration using the <b>+</b> marks.</figcaption>
   </figure>
   <div class="measure">
    <p class="kicker observed"><i></i>Measured · A549 controls</p>
@@ -77,19 +89,19 @@
      <button data-profile="C" aria-pressed="false">C</button>
     </div>
    </div>
-   <p class="chart-caption">Pick a gene or switch profiles. Values use processed RNA units.</p>
+   <p class="chart-caption">Pick a gene or switch <button data-term="profile">profiles</button>. Values use <button data-term="units">processed RNA units</button>.</p>
    <div id="bars" class="bars" role="group" aria-label="Eight highest RNA readings"></div>
    <p class="cell-note" aria-live="polite" id="cell-note"></p>
   </div>
  </div>
  <div class="follow split-note">
   <div><h2><span data-gene></span> across three profiles</h2>
-   <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of A549 cells, a human lung cancer cell line. All three groups received a control solution without the drug.</p>
+   <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of <button data-term="a549">A549 cells</button>, a human lung cancer cell line. All three groups received a <button data-term="control">control</button> solution without the drug.</p>
    <a href="#model">See the prediction for profile <span data-profile-run></span> →</a>
   </div>
   <div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
  </div>
- <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 gene symbols to compare that gene across profiles.</p>
+ <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 <button data-term="symbol">gene symbols</button> to compare that gene across profiles.</p>
  <details class="notes">
   <summary>Under the hood <span>What one number means</span></summary>
   <div>
@@ -109,7 +121,7 @@
  <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
-   <p>Start at 8 and imagine the usual response is a drop of 3. That gives a reference of 5. In this exercise, a positive correction puts the result above that reference. Could it still be below 8?</p>
+   <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
  </div>
  <div class="spread split">
   <div class="knobs">
@@ -152,14 +164,14 @@
    </div>
    <p id="sample-zero"></p>
    <div class="tools"><button id="save-sample">Save counts CSV ↓</button></div>
-   <p>Use the same seed to repeat a draw. Try another seed to see which low-count rows disappear. This table is useful for testing software. Its fictional labels and raw counts cannot go straight into CellGemma.</p>
+   <p>Use the same <button data-term="seed">seed</button> to repeat a draw. Try another seed to see which low-count rows disappear. This table is useful for testing software. Its fictional labels and raw counts cannot go straight into CellGemma.</p>
   </div>
  </details>
  <article id="resampling" aria-labelledby="sampling-heading" hidden>
   <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated input · Real CellGemma run</p>
    <h2 id="sampling-heading">Can we give the model simulated data?</h2>
-   <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this synthetic profile S.</p>
+   <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this <button data-term="synthetic">synthetic profile</button> S.</p>
   </div>
   <p id="own-simulation" class="notice" hidden>This is your new result for S. The Prediction and Study pages use the original examples with measured starting profiles.</p>
   <div class="spread sample-spread">
@@ -210,11 +222,11 @@
  <div class="intro">
   <p class="kicker recorded"><i></i>CellGemma E4B · Saved model output</p>
   <h1 id="model-heading">What did CellGemma predict?</h1>
-  <p>This run starts from control profile <b data-profile-run></b> and asks how RNA levels might change after exposure to the drug panobinostat. The reference is a typical response across many treatments. The model predicts a correction to it.</p>
+  <p>This run asks how RNA levels might change after exposure to the drug panobinostat. It starts from <button data-term="control">control</button> profile <b data-profile-run></b>. The <button data-term="reference">reference</button> represents a typical response across many treatments. CellGemma predicts a <button data-term="correction">correction</button> to it.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for this prediction" data-runs></div><p>Switch starting profiles to see separate model runs. Each uses the same question.</p></div>
  <p id="extended" class="notice" hidden>This diagnostic run allows up to 16,384 new tokens, twice the limit in Google’s example. The input and output together can exceed the model’s 16,384-token training window.</p>
- <p id="truncated" class="notice" hidden>Generation reached the output limit. The signed list may be incomplete. A missing tag here does not establish that the gene would be unaffected.</p>
+ <p id="truncated" class="notice" hidden>This run reached its <button data-term="limit">output limit</button>. The list may be incomplete. A missing <button data-term="tag">tag</button> gives no proof that the gene would be unaffected.</p>
  <p id="roundoff" class="notice" hidden></p>
  <div class="spread result-grid">
   <div class="knobs">
@@ -257,7 +269,7 @@
   <div>
    <p>CellGemma reads a description of the intervention and two ranked gene lists. The first describes the starting profile. The second describes a reference formed by adding a typical change for each gene, with a minimum level of zero.</p>
    <div class="model-graphic" tabindex="0" role="group" aria-label="Model diagram, scroll horizontally on small screens">@@MODEL@@</div>
-   <p>The model writes signed names in order. A small neural network called the Tahoe decoder combines the reference with each sign, its rank and the lengths of the two sign lists. The sign expresses the intended direction of the correction. The decoder learns the number and can disagree with that sign. A missing tag leaves the reference unchanged.</p>
+   <p>The model writes signed names in order. A small neural network called the Tahoe <button data-term="decoder">decoder</button> combines the reference with each sign, its rank and the lengths of the two sign lists. The sign expresses the intended direction of the correction. The decoder learns the number and can disagree with that sign. A missing tag leaves the reference unchanged.</p>
    <pre id="run-math"></pre>
    <p id="run-details"></p>
    <p>For repeated names, the example writes the positive list first, then the negative list. The last occurrence in that order supplies the final correction. The rank in the data file starts at zero within its sign. Position starts at one in the original list.</p>
@@ -273,7 +285,7 @@
  <div class="intro">
   <p class="kicker observed"><i></i>Tahoe-100M · Published group estimates</p>
   <h1 id="study-heading">What did the lab observe?</h1>
-  <p>Researchers compared two groups of A549 cells. One received the test drug and the other received the control solution. This study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
+  <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
  <div class="spread study-grid">
@@ -281,7 +293,7 @@
    <figcaption>Plate 11 · Each dish represents a group. Icons are schematic.</figcaption>
   </figure>
   <div class="comparison">
-   <div class="chart-head"><h2 data-gene></h2><span class="small">Study estimate</span></div>
+   <div class="chart-head"><h2 data-gene></h2><button class="scale-help" data-term="fold">How to read log₂</button></div>
    <div id="study-result" aria-live="polite">
     <p id="study-value"></p><p id="study-reading"></p>
     <div id="study-axis" aria-hidden="true">
@@ -300,9 +312,9 @@
  <details class="notes">
   <summary>Under the hood <span>Units, uncertainty and missing estimates</span></summary>
   <div>
-   <p>For A549 on plate 11, Tahoe reports a group comparison for panobinostat at 0.5 µM. The study’s log₂ fold change is a base-two logarithm of a ratio. A value of +1 represents twice the level and −1 represents half. The standard error describes uncertainty in the estimate.</p>
+   <p>For A549 on plate 11, Tahoe reports a group comparison for panobinostat at 0.5 µM. The study’s log₂ fold change is a base-two logarithm of a ratio. A value of +1 represents twice the level and −1 represents half. The <button data-term="error">standard error</button> describes uncertainty in the estimate.</p>
    <pre id="study-math"></pre>
-   <p>The adjusted p-value accounts for multiple tests. A recorded zero can reflect the file’s numeric precision. Blank values stay unavailable. The study reports an estimate for 16,716 of the model’s 19,720 genes. The other 3,004 have no estimate in this contrast.</p>
+   <p>The <button data-term="adjusted">adjusted p-value</button> accounts for multiple tests. A recorded zero can reflect the file’s numeric precision. Blank values stay unavailable. The study reports an estimate for 16,716 of the model’s 19,720 genes. The other 3,004 have no estimate in this contrast.</p>
    <p>To evaluate the model, you would need held-out groups with aligned controls, matching processing, independent replicates and a comparison with a simple reference prediction. This example only illustrates how to read the two sources.</p>
   </div>
  </details>
@@ -402,6 +414,18 @@
  </details>
  <p>Independent teaching guide · No clinical use · <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
 </footer>
+<dialog id="glossary" class="sheet" aria-labelledby="glossary-title">
+ <div class="sheet-top">
+  <h2 id="glossary-title">Guide glossary</h2>
+  <button class="close-sheet" aria-label="Close glossary">×</button>
+ </div>
+ <div class="filter-area">
+  <label for="term-search">Find a term or search its definition</label>
+  <input type="search" id="term-search" autofocus placeholder="Try RNA, reference or log2" autocomplete="off">
+  <p class="small" role="status" id="term-count"></p>
+ </div>
+ <div class="term-list" tabindex="0" role="region" aria-label="Definitions"><dl id="definitions"></dl></div>
+</dialog>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>
  <h1><span data-gene></span> &nbsp; / &nbsp; Gene summary</h1>
