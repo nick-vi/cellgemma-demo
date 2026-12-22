@@ -53,7 +53,9 @@ async function checkCharts({page, $, load, pass, activate}) {
   const text = () => $("#page-model .result-grid .comparison").innerText();
   await page.evaluate(() => showGene("GAPDH"));
   const words = await text();
-  assert.match(words, /1\.5175/);
+  for (const value of await page.evaluate(() => ["control","reference","prediction"].map(k => fmt(+predictions.get("GAPDH")[k], 4)))) {
+    assert(words.split("\n").includes(value), "The final " + value + " should show at once");
+  }
   assert.deepEqual(await widths($), [0,0,0]);
   assert((await arrows($, "run-change")).every(a => a.kind === "dot"));
   await pass(100);
