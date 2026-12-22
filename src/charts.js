@@ -89,6 +89,7 @@ function drawEffect(effect, error) {
   const ticks = [];
   for (let n = -Math.floor(limit / step) * step; n <= limit; n += step) {
     const tick = el("span", tickText(n));
+    if (n !== 0 && Math.abs(n) + step <= limit) tick.className = "minor";
     tick.append(el("small", n === 0 ? "Equal" : n > 0 ? 2 ** n + "×" : "1/" + 2 ** -n));
     tick.style.left = at(n) + "%";
     ticks.push(tick);

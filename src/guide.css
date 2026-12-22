@@ -354,9 +354,9 @@ footer summary{padding:3px 0}
  footer.shell{display:block}
  .credits+p{margin-top:10px}
 }
-@media(max-width:465px){
+@media(max-width:520px){
  #compare th,#compare td{padding:8px 4px}
- #compare td{font-size:clamp(14px,4vw,17px)}
+ #compare td{font:700 clamp(14px,4vw,17px)/1.35 var(--mono)}
  #compare th{font-size:clamp(13px,3.7vw,15px)}
  #compare th:first-child{padding-left:9px}
  #compare td:last-child,#compare th:last-child{padding-right:9px}
@@ -365,8 +365,13 @@ footer summary{padding:3px 0}
  .downloads{grid-template-columns:1fr}
  .steps>span{display:none}
  .steps .next{margin-left:auto}
+ #compare th[scope=row]{white-space:normal}
+ #compare td,#compare th{padding-inline:3px}
+ #lookup button,#symbol{padding-inline:8px}
 }
 @media(max-width:360px){
+ #lookup label{white-space:normal;max-width:5em;line-height:1.25}
+ .steps .next{padding-inline:12px;gap:8px}
  .utilities button{min-width:36px;padding-inline:4px}
  .paths>a svg{display:none}
 }

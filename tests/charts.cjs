@@ -85,4 +85,26 @@ module.exports = async function checkCharts(page, html, width) {
     if (await $(selector).first().isVisible()) assert(await visible(selector), "Lost in a contrast theme: " + selector);
   }
   await page.emulateMedia({forcedColors:"none"});
+
+  if (width === 320) {
+    // A plot can fit the page while the text on its axis runs together.
+    // Measure the visible words, since a grid cell can be wider than its text.
+    const checkLabels = async (route, selector) => {
+      await load(route, selector);
+      await page.addStyleTag({content:":root{--display:Verdana,monospace;--text:Verdana,monospace}"});
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, route);
+      const spaced = await $(selector).evaluate(axis => {
+        const labels = Array.from(axis.children).filter(el => el.offsetWidth).map(el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        });
+        return labels.length >= 3 && labels.every((a, i) => labels.slice(i+1).every(b =>
+          a.bottom <= b.top || b.bottom <= a.top || a.right + 2 <= b.left || b.right + 2 <= a.left));
+      });
+      assert(spaced, "Crowded axis labels at " + route);
+    };
+    await checkLabels("#model/STPG1/B", "#run-change .change-scale>span");
+    await checkLabels("#study/ALX4/A", "#study-ticks");
+  }
 };
