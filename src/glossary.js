@@ -30,6 +30,7 @@ const vocabulary = {
   symbol: ["Gene symbol", "A short label for a gene, such as MDM2. Enter a symbol in the search box to follow it through this guide."],
   fold: ["Log₂ fold change", "A way to compare two groups. Here +1 means twice as much RNA in the treated group, −1 means half as much and 0 means equal levels. A blank means no estimate."],
   missing: ["Missing estimate", "The study gives no number for this gene in this comparison. An empty field gives no information about whether the groups were equal."],
+  sampling: ["Model sampling", "Choosing each next piece of the model’s output from several options, with more likely options picked more often. Repeating a run can give a different list."],
   net: ["Net change", "The prediction minus the starting level. This answers whether the prediction is above, below or equal to the control."],
   nucleus: ["Nucleus", "The compartment that holds most of this cell’s DNA. The cell copies information from DNA into RNA here.", "Nucleus"],
   limit: ["Output limit", "The maximum number of tokens a run may generate. Tokens are pieces of the model’s text. Reaching this limit can cut a gene list short."],
@@ -42,7 +43,9 @@ const vocabulary = {
   tag: ["Signed tag", "A plus or minus before a gene symbol. It suggests a direction relative to the reference. To learn the change from the start, check the numbers."],
   error: ["Standard error", "An estimate of how much a study result would vary across repeated samples. A larger standard error means less precision on the same scale."],
   synthetic: ["Synthetic profile", "An input made by simulation. Profile S uses the measured levels of A to draw new counts. It has no independently measured treatment response."],
-  tahoe: ["Tahoe-100M", "A published collection of RNA measurements from cell lines exposed to different drugs. This guide uses one group comparison. The model also learned from Tahoe data."]
+  tahoe: ["Tahoe-100M", "A published collection of RNA measurements from cell lines exposed to different drugs. This guide uses one group comparison. The model also learned from Tahoe data."],
+  token: ["Token", "A piece of text the model reads or writes. The model may use several pieces for a single gene name. A limit on tokens sets a limit on text length."],
+  training: ["Training data", "Examples a model learned from. To see how well it handles new cases, test it on independent examples that were kept out of training."]
 };
 
 function searchText(s) {

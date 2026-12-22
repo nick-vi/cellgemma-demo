@@ -208,7 +208,8 @@ input[type=range]{grid-column:1/-1;margin:1px 0;height:22px;width:100%;accent-co
 #lookup button:hover{background:var(--ink)}
 #search-status:not(:empty){text-align:right;color:var(--sea);margin:0 0 8px;font-size:14px}
 .mast:has(input[aria-invalid])+#search-status{color:var(--rust)}
-button.bar{background:transparent;border:0;padding:4px 6px;margin:0 -6px;text-align:left;border-radius:6px}
+#bars{margin-inline:-6px}
+button.bar{background:transparent;border:0;padding:4px 6px;text-align:left;border-radius:6px}
 button.bar[aria-pressed=true]{background:var(--foam);box-shadow:inset 3px 0 var(--sea);font-weight:bold;color:var(--sea)}
 button.bar:hover{background:var(--foam)}
 button.bar[aria-pressed=true] i{background:var(--sea)}
@@ -704,7 +705,7 @@ body:has(.sheet[open]){overflow:hidden}
 <section id="page-profile" aria-labelledby="profile-heading">
  <div class="welcome">
   <div class="intro">
-   <p class="kicker observed"><i></i>Beginner’s guide · No coding required</p>
+   <p class="kicker observed"><i></i>Interactive guide · No coding required</p>
    <h1 id="profile-heading">What does CellGemma do?</h1>
    <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
@@ -1012,7 +1013,7 @@ body:has(.sheet[open]){overflow:hidden}
  <div id="compare" hidden>
   <div>
    <h2 id="compare-title"></h2>
-   <p class="small">Each column follows one starting profile through a separate run. Both the starting measurements and the model’s sampling can affect the answer.</p>
+   <p class="small">Each column follows one starting profile through a separate run. Both the starting measurements and <button data-term="sampling">model sampling</button> can affect the answer.</p>
    <p id="compare-lesson" class="small"></p>
    <div class="tools"><button id="save-comparison">Save all three rows as CSV ↓</button></div>
   </div>
@@ -1176,7 +1177,7 @@ body:has(.sheet[open]){overflow:hidden}
    </div>
   </div>
  </article>
- <p class="prompt"><b>Can we score the model here?</b> The units and groups differ. CellGemma also trained on Tahoe data, so this example may overlap with training. Even agreement on direction cannot establish accuracy. A new prediction needs an independent experiment with matching controls to test it.</p>
+ <p class="prompt"><b>Can we score the model here?</b> The units and groups differ. CellGemma’s <button data-term="training">training data</button> included <button data-term="tahoe">Tahoe-100M</button>, so this example may overlap with training. Even agreement on direction cannot establish accuracy. A new prediction needs an independent experiment with matching controls to test it.</p>
  <details class="notes">
   <summary>Under the hood <span>Units, uncertainty and missing estimates</span></summary>
   <div>
@@ -1236,6 +1237,7 @@ body:has(.sheet[open]){overflow:hidden}
   <details class="notes" id="about-run">
    <summary>About this run <span>Settings and verification</span></summary>
    <div><pre id="run-config"></pre>
+    <p>Input and output lengths count <button data-term="token">tokens</button>. One gene name can take several tokens. Changing the <button data-term="seed">seed</button> can change which tags the model writes.</p>
     <p id="recovery-note" hidden>This table was decoded from a saved generation after the original attempt stopped. The generation record preserves the original timing and checksums.</p>
     <p>The model samples an output. Even with the same seed, different devices and software versions can yield different answers. A local rerun saves a new folder each time.</p>
     <div class="tools"><button data-file="run.json">Run metadata ↓</button><button data-file="tokens.json">Token IDs ↓</button><button data-file="generation.json" hidden>Original generation record ↓</button></div>
@@ -2356,6 +2358,7 @@ const vocabulary = {
   symbol: ["Gene symbol", "A short label for a gene, such as MDM2. Enter a symbol in the search box to follow it through this guide."],
   fold: ["Log₂ fold change", "A way to compare two groups. Here +1 means twice as much RNA in the treated group, −1 means half as much and 0 means equal levels. A blank means no estimate."],
   missing: ["Missing estimate", "The study gives no number for this gene in this comparison. An empty field gives no information about whether the groups were equal."],
+  sampling: ["Model sampling", "Choosing each next piece of the model’s output from several options, with more likely options picked more often. Repeating a run can give a different list."],
   net: ["Net change", "The prediction minus the starting level. This answers whether the prediction is above, below or equal to the control."],
   nucleus: ["Nucleus", "The compartment that holds most of this cell’s DNA. The cell copies information from DNA into RNA here.", "Nucleus"],
   limit: ["Output limit", "The maximum number of tokens a run may generate. Tokens are pieces of the model’s text. Reaching this limit can cut a gene list short."],
@@ -2368,7 +2371,9 @@ const vocabulary = {
   tag: ["Signed tag", "A plus or minus before a gene symbol. It suggests a direction relative to the reference. To learn the change from the start, check the numbers."],
   error: ["Standard error", "An estimate of how much a study result would vary across repeated samples. A larger standard error means less precision on the same scale."],
   synthetic: ["Synthetic profile", "An input made by simulation. Profile S uses the measured levels of A to draw new counts. It has no independently measured treatment response."],
-  tahoe: ["Tahoe-100M", "A published collection of RNA measurements from cell lines exposed to different drugs. This guide uses one group comparison. The model also learned from Tahoe data."]
+  tahoe: ["Tahoe-100M", "A published collection of RNA measurements from cell lines exposed to different drugs. This guide uses one group comparison. The model also learned from Tahoe data."],
+  token: ["Token", "A piece of text the model reads or writes. The model may use several pieces for a single gene name. A limit on tokens sets a limit on text length."],
+  training: ["Training data", "Examples a model learned from. To see how well it handles new cases, test it on independent examples that were kept out of training."]
 };
 
 function searchText(s) {

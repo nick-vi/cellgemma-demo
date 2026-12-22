@@ -193,7 +193,8 @@ input[type=range]{grid-column:1/-1;margin:1px 0;height:22px;width:100%;accent-co
 #lookup button:hover{background:var(--ink)}
 #search-status:not(:empty){text-align:right;color:var(--sea);margin:0 0 8px;font-size:14px}
 .mast:has(input[aria-invalid])+#search-status{color:var(--rust)}
-button.bar{background:transparent;border:0;padding:4px 6px;margin:0 -6px;text-align:left;border-radius:6px}
+#bars{margin-inline:-6px}
+button.bar{background:transparent;border:0;padding:4px 6px;text-align:left;border-radius:6px}
 button.bar[aria-pressed=true]{background:var(--foam);box-shadow:inset 3px 0 var(--sea);font-weight:bold;color:var(--sea)}
 button.bar:hover{background:var(--foam)}
 button.bar[aria-pressed=true] i{background:var(--sea)}

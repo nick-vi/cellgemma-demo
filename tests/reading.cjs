@@ -34,6 +34,7 @@ module.exports = async function checkReading(browser, engine, html, width) {
     await page.goto(html+"#profile/MDM2/A");
     await $("#page-profile").waitFor();
     const originalState = await page.evaluate(()=>location.hash);
+    assert(await $("#bars").evaluate(e=>e.scrollWidth<=e.clientWidth));
     assert(await page.evaluate(()=>Array.from(document.querySelectorAll("[data-term]")).every(b =>
       document.getElementById(b.getAttribute("aria-describedby"))?.textContent.length > 25)));
     for (const key of ["nucleus","rna","membrane"]) {
@@ -61,8 +62,10 @@ module.exports = async function checkReading(browser, engine, html, width) {
     assert(await $("#glossary").isVisible());
     const input = $("#term-search");
     assert(await input.evaluate(e=>e===document.activeElement));
-    assert.equal(await $("#definitions>div:visible").count(),25);
+    assert.equal(await $("#definitions>div:visible").count(),28);
     await checkLayout();
+    await input.fill("training data");
+    assert.equal(await $("#definitions dt:visible").textContent(),"Training data");
     await input.fill("log2");
     assert.equal(await $("#definitions dt:visible").textContent(),"Log₂ fold change");
     await input.fill("average-no-such-term");

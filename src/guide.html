@@ -70,7 +70,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
 <section id="page-profile" aria-labelledby="profile-heading">
  <div class="welcome">
   <div class="intro">
-   <p class="kicker observed"><i></i>Beginner’s guide · No coding required</p>
+   <p class="kicker observed"><i></i>Interactive guide · No coding required</p>
    <h1 id="profile-heading">What does CellGemma do?</h1>
    <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
@@ -292,7 +292,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  <div id="compare" hidden>
   <div>
    <h2 id="compare-title"></h2>
-   <p class="small">Each column follows one starting profile through a separate run. Both the starting measurements and the model’s sampling can affect the answer.</p>
+   <p class="small">Each column follows one starting profile through a separate run. Both the starting measurements and <button data-term="sampling">model sampling</button> can affect the answer.</p>
    <p id="compare-lesson" class="small"></p>
    <div class="tools"><button id="save-comparison">Save all three rows as CSV ↓</button></div>
   </div>
@@ -376,7 +376,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    </div>
   </div>
  </article>
- <p class="prompt"><b>Can we score the model here?</b> The units and groups differ. CellGemma also trained on Tahoe data, so this example may overlap with training. Even agreement on direction cannot establish accuracy. A new prediction needs an independent experiment with matching controls to test it.</p>
+ <p class="prompt"><b>Can we score the model here?</b> The units and groups differ. CellGemma’s <button data-term="training">training data</button> included <button data-term="tahoe">Tahoe-100M</button>, so this example may overlap with training. Even agreement on direction cannot establish accuracy. A new prediction needs an independent experiment with matching controls to test it.</p>
  <details class="notes">
   <summary>Under the hood <span>Units, uncertainty and missing estimates</span></summary>
   <div>
@@ -436,6 +436,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <details class="notes" id="about-run">
    <summary>About this run <span>Settings and verification</span></summary>
    <div><pre id="run-config"></pre>
+    <p>Input and output lengths count <button data-term="token">tokens</button>. One gene name can take several tokens. Changing the <button data-term="seed">seed</button> can change which tags the model writes.</p>
     <p id="recovery-note" hidden>This table was decoded from a saved generation after the original attempt stopped. The generation record preserves the original timing and checksums.</p>
     <p>The model samples an output. Even with the same seed, different devices and software versions can yield different answers. A local rerun saves a new folder each time.</p>
     <div class="tools"><button data-file="run.json">Run metadata ↓</button><button data-file="tokens.json">Token IDs ↓</button><button data-file="generation.json" hidden>Original generation record ↓</button></div>
