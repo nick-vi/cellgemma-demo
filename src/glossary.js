@@ -102,6 +102,7 @@ function closeDefinition() {
   if (!currentDefinition) return;
   currentDefinition.tip.hidden = true;
   currentDefinition.trigger.removeAttribute("data-open");
+  lightPart(null);
   currentDefinition = null;
 }
 // The definition never covers the word it explains, nor hides behind the bars
@@ -152,6 +153,7 @@ function showDefinition(trigger, sticky = false) {
   const tip = byId(trigger.getAttribute("aria-describedby"));
   currentDefinition = {trigger, tip, sticky};
   trigger.dataset.open = "";
+  lightPart(trigger);
   tip.hidden = false;
   positionDefinition();
 }
@@ -189,7 +191,10 @@ for (const tip of all(".definition")) {
   tip.addEventListener("pointerleave", deferDismiss);
 }
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeDefinition();
+  if (event.key === "Escape" && currentDefinition) {
+    closeDefinition();
+    event.preventDefault();
+  }
   // Arrow keys read a definition that did not fit, then move the page again.
   const by = {ArrowDown:40, ArrowUp:-40}[event.key], tip = currentDefinition?.tip;
   if (!by || !tip || document.activeElement !== currentDefinition.trigger) return;

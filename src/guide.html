@@ -572,6 +572,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    <div id="tour-choices"></div>
   </div>
   <div role="status" aria-atomic="true" id="tour-feedback"></div>
+  <button class="share-part" id="tour-visit" hidden>Show me this in the guide</button>
  </div>
  <div class="tour-actions">
   <button id="tour-back">← Back</button>
@@ -579,6 +580,10 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <button class="next" id="tour-next" hidden></button>
  </div>
 </dialog>
+<div id="tour-chip" role="region" aria-label="Paused tour" hidden>
+ <span id="tour-paused"></span>
+ <div><button id="tour-stay">Stay here</button><button id="tour-return">Return to the tour</button></div>
+</div>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>RNA levels in A549 cells</span></div>
  <h1><span data-gene></span> gene summary</h1>

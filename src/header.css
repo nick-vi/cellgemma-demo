@@ -28,7 +28,7 @@ html{scrollbar-gutter:stable}
 #top:has(input[aria-invalid]) #search-status{color:var(--simulated-text)}
 .chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:0 14px}
 .sections{display:flex;gap:3px;margin-left:-14px}
-.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap;transition:background-color 140ms}
+.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap}
 .sections a:hover{background:var(--shade);color:var(--ink)}
 .sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
 .sections a:focus-visible{outline-offset:-4px}

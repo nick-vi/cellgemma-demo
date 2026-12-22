@@ -13,14 +13,18 @@ function measureHeader() {
   const root = document.documentElement.style;
   root.setProperty("--tuck", Math.max(0, Math.floor(first - edge.top)) + "px");
   root.setProperty("--bar", Math.ceil(edge.bottom - first) + "px");
-  root.setProperty("--tabs", (below ? Math.ceil(tabs.height) : 0) + "px");
+  const navigation = below ? Math.ceil(tabs.height) : 0, chip = byId("tour-chip").offsetHeight;
+  root.setProperty("--nav", navigation + "px");
+  root.setProperty("--tabs", navigation + (chip ? chip + 14 : 0) + "px");
 }
 const headerSize = new ResizeObserver(measureHeader);
-for (const part of [header, chapterNav, selector, byId("search-status")]) headerSize.observe(part);
+for (const part of [header, chapterNav, selector, byId("search-status"), byId("tour-chip")]) headerSize.observe(part);
 // The part of the window that no bar covers, with a small margin.
 function clearArea() {
   const top = getComputedStyle(header).position === "sticky" && scrollY > 0 ? header.getBoundingClientRect().bottom : 0;
-  return [Math.max(0, top) + 8, (tabsBelow() ? chapterNav.getBoundingClientRect().top : innerHeight) - 8];
+  const chip = byId("tour-chip");
+  const end = chip.offsetHeight ? chip.getBoundingClientRect().top : tabsBelow() ? chapterNav.getBoundingClientRect().top : innerHeight;
+  return [Math.max(0, top) + 8, end - 8];
 }
 
 // Each chapter offers the profiles it can show: three measured ones, the runs

@@ -55,7 +55,10 @@ function showPage(moveFocus) {
   if (moveFocus && (key === "lesson" || key === "attribution")) return;
   const startSimulation = !key && data.ownSimulation;
   simPlayer.finish();
+  const order = [...chapterNames.keys()], earlier = order.indexOf(page);
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
+  // Opening the guide is not a turn of the page. Neither is a new gene.
+  if (moveFocus && order.indexOf(page) !== earlier) byId("lesson").dataset.turn = order.indexOf(page) > earlier ? "next" : "back";
   restoreView(new URLSearchParams(query));
   document.documentElement.dataset.page = page;
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;

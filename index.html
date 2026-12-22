@@ -426,7 +426,7 @@ html{scrollbar-gutter:stable}
 #top:has(input[aria-invalid]) #search-status{color:var(--simulated-text)}
 .chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:0 14px}
 .sections{display:flex;gap:3px;margin-left:-14px}
-.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap;transition:background-color 140ms}
+.sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:12px 15px 11px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;line-height:1.55;text-decoration:none;white-space:nowrap}
 .sections a:hover{background:var(--shade);color:var(--ink)}
 .sections a[aria-current]{background:var(--tab);color:var(--on-tab)}
 .sections a:focus-visible{outline-offset:-4px}
@@ -853,6 +853,55 @@ body:has(.sheet[open]){overflow:hidden}
 }
 /* The motion button starts from the system setting and can override it. */
 :root[data-motion=off] :is(*,::before,::after,::backdrop){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* Small movements that say what a control did. Colors that carry text change
+   at once, so words stay readable throughout. */
+@keyframes fade{from{opacity:0}}
+@keyframes settle{from{opacity:0;translate:0 10px}}
+@keyframes from-right{from{translate:18px 0}}
+@keyframes from-left{from{translate:-18px 0}}
+@keyframes ring{from{outline-color:transparent;outline-width:14px}}
+.definition{animation:fade 120ms ease-out}
+.sheet[open]{animation:settle 190ms ease-out}
+.sheet[open]::backdrop{animation:fade 190ms ease-out}
+/* Chapters are in order. Moving on comes from the right, going back from the left. */
+main{overflow-x:clip}
+main[data-turn=next] .band .intro{animation:from-right 240ms cubic-bezier(.2,.7,.3,1)}
+main[data-turn=back] .band .intro{animation:from-left 240ms cubic-bezier(.2,.7,.3,1)}
+summary::before{transition:transform 150ms}
+.next>span{transition:translate 150ms}
+.next:hover>span{translate:4px 0}
+.paths>*,.downloads button{transition:background-color 140ms,border-color 140ms}
+
+.lit{opacity:0;visibility:hidden;transition:opacity 170ms,visibility 170ms}
+.lit .veil{fill:var(--tint);opacity:.74}
+.lit .strand{fill:none;stroke:#08786c;stroke-width:5.5;stroke-linecap:round}
+.lit .boundary{fill:none;stroke:var(--measured-text);stroke-width:9}
+.lit>g>ellipse:nth-of-type(2){stroke-width:6}
+[data-theme=dark] .lit .strand{stroke:var(--measured-text)}
+[data-part=nucleus] [data-lit=nucleus],[data-part=rna] [data-lit=rna],[data-part=membrane] [data-lit=membrane]{opacity:1;visibility:visible}
+
+/* The tour points to the real chart, then waits to be picked up again. */
+.spot{outline:4px solid var(--mark);outline-offset:-4px;border-radius:6px;animation:ring 420ms ease-out}
+.follow.spot{outline-offset:12px}
+.key{--ring:var(--mark);outline:2.5px solid var(--ring);outline-offset:4px;border-radius:3px;animation:ring 320ms ease-out}
+tr.key{outline-offset:-2.5px}
+#tour-visit{margin-top:12px}
+#tour-chip{position:fixed;z-index:6;left:50%;bottom:calc(var(--nav,0px) + 12px);translate:-50% 0;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;width:max-content;max-width:calc(100vw - 20px);padding:8px 8px 8px 18px;border-radius:8px;background:var(--bubble);color:var(--bubble-text);box-shadow:0 6px 24px rgb(9 28 42 / .34);font-size:15px;animation:fade 180ms ease-out}
+#tour-chip div{display:flex;gap:6px;flex:none}
+#tour-chip button{min-height:44px;padding:8px 14px;background:none;border-color:currentColor;color:inherit;font-size:15px}
+#tour-chip #tour-return{background:var(--bubble-text);color:var(--bubble)}
+#tour-chip :focus-visible{outline-color:currentColor}
+@media(max-width:480px){
+ #tour-chip{flex-wrap:wrap;width:calc(100vw - 20px);padding:9px 12px}
+ #tour-chip div{flex:1}
+ #tour-chip button{flex:1;padding-inline:8px;white-space:nowrap}
+}
+@media(forced-colors:active){
+ .lit .veil{fill:Canvas}
+ .spot,.key{outline-color:Highlight}
+ #tour-chip{border:2px solid CanvasText}
+}
 
 /* One A4 page for the selected gene. The screen layout is never printed. */
 #printout{display:none}
@@ -1814,6 +1863,7 @@ body:has(.sheet[open]){overflow:hidden}
    <div id="tour-choices"></div>
   </div>
   <div role="status" aria-atomic="true" id="tour-feedback"></div>
+  <button class="share-part" id="tour-visit" hidden>Show me this in the guide</button>
  </div>
  <div class="tour-actions">
   <button id="tour-back">← Back</button>
@@ -1821,6 +1871,10 @@ body:has(.sheet[open]){overflow:hidden}
   <button class="next" id="tour-next" hidden></button>
  </div>
 </dialog>
+<div id="tour-chip" role="region" aria-label="Paused tour" hidden>
+ <span id="tour-paused"></span>
+ <div><button id="tour-stay">Stay here</button><button id="tour-return">Return to the tour</button></div>
+</div>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>RNA levels in A549 cells</span></div>
  <h1><span data-gene></span> gene summary</h1>
@@ -1898,7 +1952,10 @@ function showPage(moveFocus) {
   if (moveFocus && (key === "lesson" || key === "attribution")) return;
   const startSimulation = !key && data.ownSimulation;
   simPlayer.finish();
+  const order = [...chapterNames.keys()], earlier = order.indexOf(page);
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
+  // Opening the guide is not a turn of the page. Neither is a new gene.
+  if (moveFocus && order.indexOf(page) !== earlier) byId("lesson").dataset.turn = order.indexOf(page) > earlier ? "next" : "back";
   restoreView(new URLSearchParams(query));
   document.documentElement.dataset.page = page;
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
@@ -3058,6 +3115,46 @@ function showWholeSum() {
   simPlayer.stop();
 }
 
+// Each + mark lights the part of the cell that it explains. The drawing stays
+// the same portable file. The lit parts are copies laid over a veil, so nothing
+// in the original has to be redrawn or carry extra markup.
+const anatomy = document.querySelector(".anatomy");
+(() => {
+  const svg = anatomy.querySelector("svg"), ns = svg.namespaceURI;
+  const make = (tag, attributes) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  };
+  // The label group holds both captions and the line to the nucleus.
+  const labels = keep => {
+    const group = svg.querySelector("g[font-family]").cloneNode(true);
+    for (const node of group.children) {
+      const forRna = node.textContent === "RNA";
+      if (forRna !== (keep === "rna")) node.setAttribute("visibility", "hidden");
+    }
+    return group;
+  };
+  const copy = selector => Array.from(svg.querySelectorAll(selector), node => node.cloneNode(true));
+  const strand = svg.querySelector("#rna").getAttribute("d");
+  const parts = {
+    nucleus:[...copy(':scope>g[transform^="rotate(-18"]'), labels("nucleus")],
+    rna:[...Array.from(svg.querySelectorAll('use[href="#rna"]'), use =>
+      make("path", {d:strand, transform:use.getAttribute("transform"), class:"strand"})),
+      ...copy(':scope>circle[cx="266"],:scope>path[d^="M254"],:scope>circle[cx="368"],:scope>circle[cx="368"]+g'), labels("rna")],
+    membrane:[make("use", {href:"#outlineCell", class:"boundary"})]
+  };
+  for (const [part, nodes] of Object.entries(parts)) {
+    const layer = make("g", {class:"lit", "data-lit":part, "aria-hidden":"true"});
+    layer.append(make("rect", {width:"460", height:"348", class:"veil"}), ...nodes);
+    svg.append(layer);
+  }
+})();
+function lightPart(trigger) {
+  if (trigger?.matches(".pin")) anatomy.dataset.part = trigger.dataset.term;
+  else delete anatomy.dataset.part;
+}
+
 // Shared by the glossary, inline definitions and the illustrated cell.
 function openSheet(dialog) {
   closeDefinition();
@@ -3162,6 +3259,7 @@ function closeDefinition() {
   if (!currentDefinition) return;
   currentDefinition.tip.hidden = true;
   currentDefinition.trigger.removeAttribute("data-open");
+  lightPart(null);
   currentDefinition = null;
 }
 // The definition never covers the word it explains, nor hides behind the bars
@@ -3212,6 +3310,7 @@ function showDefinition(trigger, sticky = false) {
   const tip = byId(trigger.getAttribute("aria-describedby"));
   currentDefinition = {trigger, tip, sticky};
   trigger.dataset.open = "";
+  lightPart(trigger);
   tip.hidden = false;
   positionDefinition();
 }
@@ -3249,7 +3348,10 @@ for (const tip of all(".definition")) {
   tip.addEventListener("pointerleave", deferDismiss);
 }
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeDefinition();
+  if (event.key === "Escape" && currentDefinition) {
+    closeDefinition();
+    event.preventDefault();
+  }
   // Arrow keys read a definition that did not fit, then move the page again.
   const by = {ArrowDown:40, ArrowUp:-40}[event.key], tip = currentDefinition?.tip;
   if (!by || !tip || document.activeElement !== currentDefinition.trigger) return;
@@ -3280,14 +3382,18 @@ function measureHeader() {
   const root = document.documentElement.style;
   root.setProperty("--tuck", Math.max(0, Math.floor(first - edge.top)) + "px");
   root.setProperty("--bar", Math.ceil(edge.bottom - first) + "px");
-  root.setProperty("--tabs", (below ? Math.ceil(tabs.height) : 0) + "px");
+  const navigation = below ? Math.ceil(tabs.height) : 0, chip = byId("tour-chip").offsetHeight;
+  root.setProperty("--nav", navigation + "px");
+  root.setProperty("--tabs", navigation + (chip ? chip + 14 : 0) + "px");
 }
 const headerSize = new ResizeObserver(measureHeader);
-for (const part of [header, chapterNav, selector, byId("search-status")]) headerSize.observe(part);
+for (const part of [header, chapterNav, selector, byId("search-status"), byId("tour-chip")]) headerSize.observe(part);
 // The part of the window that no bar covers, with a small margin.
 function clearArea() {
   const top = getComputedStyle(header).position === "sticky" && scrollY > 0 ? header.getBoundingClientRect().bottom : 0;
-  return [Math.max(0, top) + 8, (tabsBelow() ? chapterNav.getBoundingClientRect().top : innerHeight) - 8];
+  const chip = byId("tour-chip");
+  const end = chip.offsetHeight ? chip.getBoundingClientRect().top : tabsBelow() ? chapterNav.getBoundingClientRect().top : innerHeight;
+  return [Math.max(0, top) + 8, end - 8];
 }
 
 // Each chapter offers the profiles it can show: three measured ones, the runs
@@ -3342,10 +3448,11 @@ function choosePicked(letter) {
   const precision = n => fmt(Number(n),4);
   const starting = ["A","B"].map(k => +measured["control_" + k]);
 
-  function barChart(pairs, limit) {
+  // key marks the row that answers the question, once the answer is out.
+  function barChart(pairs, limit, key) {
     const chart = byId("tour-chart");
     for (const [name, value] of pairs) {
-      const row = el("div", undefined, "bar");
+      const row = el("div", undefined, name === key ? "bar key" : "bar");
       addReading(row,name,value,limit,4);
       chart.append(row);
     }
@@ -3357,7 +3464,10 @@ function choosePicked(letter) {
       label: "Measured RNA",
       title: "One gene, two starting points",
       intro: "MDM2 is a gene. We can estimate its activity by measuring RNA. A and B are groups of lab-grown cells. Neither received the test drug.",
-      draw() { barChart([["Profile A", starting[0]], ["Profile B", starting[1]]], Math.max(...starting)); },
+      draw(revealed) {
+        barChart([["Profile A", starting[0]], ["Profile B", starting[1]]], Math.max(...starting), revealed && "Profile " + higher);
+      },
+      real:["profile", focusProfile, ".follow", "the measured MDM2 levels"],
       caption: "Starting RNA levels · Processed units",
       question: "Which profile starts higher?",
       choices: ["Profile A", "Profile B", "They’re equal"],
@@ -3404,6 +3514,7 @@ function choosePicked(letter) {
         const body = grid.createTBody();
         rows.forEach((r,i) => {
           const tr=body.insertRow();
+          if (revealed && +r.net_change > 0) tr.className="key";
           const th=el("th",labels[i]); th.scope="row"; tr.append(th);
           tr.insertCell().textContent=precision(r.control);
           tr.insertCell().textContent=r.tag==="-" ? "−" : r.tag || "None";
@@ -3417,6 +3528,7 @@ function choosePicked(letter) {
         });
         chart.append(grid);
       },
+      real:["model", target, ".result-grid .comparison", "the saved MDM2 prediction for profile " + target],
       caption: "Processed RNA units · " + (labels.some(k=>runs[k].info.generation.stop_reason==="length") ?
         "The output limit may have cut the list short." : "Saved model output"),
       question: single ? "Where does the prediction end relative to its start?" : "Which prediction ends above its starting level?",
@@ -3434,6 +3546,7 @@ function choosePicked(letter) {
       intro: "The Tahoe study compared treated cells with controls. For MDM2, " +
         stateOfStudy(group).replace(/^The /,"the "),
       draw() { barChart([["Control", 1],["Treated", ratio]], Math.max(1, ratio)); },
+      real:["study", target, ".study-grid .comparison", "the published MDM2 estimate"],
       caption: "Group RNA level relative to the control group (1.0)",
       question: "Does this prove that a particular prediction was right?",
       choices: ["Yes, if the direction matches","No, the comparisons differ"],
@@ -3456,6 +3569,7 @@ function choosePicked(letter) {
     const lead = choice === null ? item.answer : choice === item.answer ? "That’s right" : "Answer · " + item.answer;
     status.replaceChildren(el("b", lead), el("p", item.explain));
     byId("tour-reveal").hidden = true;
+    byId("tour-visit").hidden = false;
     byId("tour-next").hidden = false;
     if (choice === null) byId("tour-next").focus({preventScroll:true});
     if (status.getBoundingClientRect().bottom > tour.getBoundingClientRect().bottom) {
@@ -3482,12 +3596,66 @@ function choosePicked(letter) {
     byId("tour-back").hidden=step===0;
     byId("tour-next").hidden=true;
     byId("tour-reveal").hidden=false;
+    byId("tour-visit").hidden=true;
     fill("tour-next",step===2 ? "Explore MDM2 →" : step===0 ? "See the prediction →" : "See the study →");
     if (step in answers) reveal(answers[step]);
     if (tour.open) byId("tour-title").focus({preventScroll:true});
     tour.scrollTop=0;
   }
+  // Leave the dialog for the real chart, mark it, and come back to the same
+  // question. The reader's own view is kept and restored on return. The offer
+  // appears only after an answer, so the guide cannot give one away.
+  const chip = byId("tour-chip");
+  let away;
+  function go(fragment, then) {
+    if (location.hash===fragment) { showPage(true); then(); return; }
+    window.addEventListener("hashchange", then, {once:true});
+    location.hash=fragment;
+  }
+  function unmark() { all(".spot").forEach(node=>node.classList.remove("spot")); }
+  function endVisit() {
+    unmark();
+    away=null;
+    chip.hidden=true;
+    measureHeader();
+  }
+  function comeBack() {
+    const {fragment, scroll}=away;
+    endVisit();
+    go(fragment,()=>{
+      window.scrollTo(0,scroll);
+      openSheet(tour);
+      drawStep();
+    });
+  }
+  byId("tour-visit").addEventListener("click",()=>{
+    const [chapter, profile, selector, name]=stops[step]().real;
+    away={fragment:fragmentFor(page,sharedPart), scroll:scrollY};
+    tour.close();
+    go(fragmentFor(chapter,"","MDM2",profile),()=>{
+      const place=byId("page-"+chapter).querySelector(selector), heading=place.querySelector("h2");
+      fill("tour-paused","Tour paused, step "+(step+1)+" of 3");
+      chip.hidden=false;
+      measureHeader();
+      place.classList.add("spot");
+      place.scrollIntoView({block:place.offsetHeight>innerHeight*.6 ? "start" : "center"});
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      fill("say","Showing "+name+". Press Escape to return to the tour.");
+    });
+  });
+  byId("tour-return").addEventListener("click",comeBack);
+  byId("tour-stay").addEventListener("click",()=>{
+    const heading=document.querySelector(".spot h2");
+    endVisit();
+    (heading || byId("lesson")).focus({preventScroll:true});
+  });
+  window.addEventListener("hashchange",()=>{ if (away) unmark(); });
+  document.addEventListener("keydown",event=>{
+    if (event.key==="Escape" && away && !event.defaultPrevented && !document.querySelector("dialog[open]")) comeBack();
+  });
   byId("open-tour").addEventListener("click",()=>{
+    if (away) endVisit();
     answers.length=0;
     step=0;
     drawStep();

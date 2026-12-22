@@ -1,0 +1,48 @@
+/* Small movements that say what a control did. Colors that carry text change
+   at once, so words stay readable throughout. */
+@keyframes fade{from{opacity:0}}
+@keyframes settle{from{opacity:0;translate:0 10px}}
+@keyframes from-right{from{translate:18px 0}}
+@keyframes from-left{from{translate:-18px 0}}
+@keyframes ring{from{outline-color:transparent;outline-width:14px}}
+.definition{animation:fade 120ms ease-out}
+.sheet[open]{animation:settle 190ms ease-out}
+.sheet[open]::backdrop{animation:fade 190ms ease-out}
+/* Chapters are in order. Moving on comes from the right, going back from the left. */
+main{overflow-x:clip}
+main[data-turn=next] .band .intro{animation:from-right 240ms cubic-bezier(.2,.7,.3,1)}
+main[data-turn=back] .band .intro{animation:from-left 240ms cubic-bezier(.2,.7,.3,1)}
+summary::before{transition:transform 150ms}
+.next>span{transition:translate 150ms}
+.next:hover>span{translate:4px 0}
+.paths>*,.downloads button{transition:background-color 140ms,border-color 140ms}
+
+.lit{opacity:0;visibility:hidden;transition:opacity 170ms,visibility 170ms}
+.lit .veil{fill:var(--tint);opacity:.74}
+.lit .strand{fill:none;stroke:#08786c;stroke-width:5.5;stroke-linecap:round}
+.lit .boundary{fill:none;stroke:var(--measured-text);stroke-width:9}
+.lit>g>ellipse:nth-of-type(2){stroke-width:6}
+[data-theme=dark] .lit .strand{stroke:var(--measured-text)}
+[data-part=nucleus] [data-lit=nucleus],[data-part=rna] [data-lit=rna],[data-part=membrane] [data-lit=membrane]{opacity:1;visibility:visible}
+
+/* The tour points to the real chart, then waits to be picked up again. */
+.spot{outline:4px solid var(--mark);outline-offset:-4px;border-radius:6px;animation:ring 420ms ease-out}
+.follow.spot{outline-offset:12px}
+.key{--ring:var(--mark);outline:2.5px solid var(--ring);outline-offset:4px;border-radius:3px;animation:ring 320ms ease-out}
+tr.key{outline-offset:-2.5px}
+#tour-visit{margin-top:12px}
+#tour-chip{position:fixed;z-index:6;left:50%;bottom:calc(var(--nav,0px) + 12px);translate:-50% 0;display:flex;align-items:center;justify-content:space-between;gap:8px 16px;width:max-content;max-width:calc(100vw - 20px);padding:8px 8px 8px 18px;border-radius:8px;background:var(--bubble);color:var(--bubble-text);box-shadow:0 6px 24px rgb(9 28 42 / .34);font-size:15px;animation:fade 180ms ease-out}
+#tour-chip div{display:flex;gap:6px;flex:none}
+#tour-chip button{min-height:44px;padding:8px 14px;background:none;border-color:currentColor;color:inherit;font-size:15px}
+#tour-chip #tour-return{background:var(--bubble-text);color:var(--bubble)}
+#tour-chip :focus-visible{outline-color:currentColor}
+@media(max-width:480px){
+ #tour-chip{flex-wrap:wrap;width:calc(100vw - 20px);padding:9px 12px}
+ #tour-chip div{flex:1}
+ #tour-chip button{flex:1;padding-inline:8px;white-space:nowrap}
+}
+@media(forced-colors:active){
+ .lit .veil{fill:Canvas}
+ .spot,.key{outline-color:Highlight}
+ #tour-chip{border:2px solid CanvasText}
+}

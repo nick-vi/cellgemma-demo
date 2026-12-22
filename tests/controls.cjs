@@ -36,7 +36,7 @@ module.exports = async function checkControls(browser, engine, html, width) {
         .filter(d => d.scrollWidth > d.clientWidth + 1).map(d => d.id)), []);
       if (!audit) return;
       // Let any fade finish, so that contrast is measured on the final colors.
-      await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+      await page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)));
       assert.deepEqual(await page.evaluate(async () => (await axe.run(document, {runOnly:{type:"tag",
         values:["wcag2a","wcag2aa","wcag21a","wcag21aa","best-practice"]}})).violations
         .map(v => [v.id, ...v.nodes.slice(0, 3).map(n => n.target.join(","))])), []);
@@ -44,8 +44,11 @@ module.exports = async function checkControls(browser, engine, html, width) {
   try {
     await checkBars(context);
     await checkDefinitions(context);
+    await checkCell(context);
+    await checkTour(context);
+    await checkMovement(context);
     assert.deepEqual(problems, []);
-    console.log(width + "px: fixed bars, focus, definitions on short screens");
+    console.log(width + "px: fixed bars, focus, definitions on short screens, cell parts, tour in context, movement");
   } finally {
     await page.close();
   }
@@ -180,4 +183,110 @@ async function checkDefinitions({page, $, load, width}) {
   }
   if (width === 320) assert(scrolled > 0, "Check at least one definition that has to scroll");
   await page.setViewportSize({width, height:784});
+}
+
+async function checkCell({page, $, load, activate, touch, settle}) {
+  await load("#profile/MDM2/A");
+  const still = () => page.evaluate(() => Promise.allSettled(document.getAnimations().map(a => a.finished)));
+  const lit = async () => await still() && $(".lit").evaluateAll(groups => groups.filter(g => getComputedStyle(g).visibility === "visible")
+    .map(g => g.dataset.lit));
+  // The drawing is found by its own shapes. Losing one must fail here.
+  assert.deepEqual(await $(".lit").evaluateAll(groups => Object.fromEntries(groups.map(g => [g.dataset.lit, g.children.length]))),
+    {nucleus:3, rna:12, membrane:2});
+  assert.deepEqual(await lit(), []);
+  for (const part of ["nucleus","rna","membrane"]) {
+    const pin = '.pin[data-term="' + part + '"]';
+    if (touch) await activate(pin);
+    else await $(pin).hover();
+    assert.equal(await $(".anatomy").getAttribute("data-part"), part);
+    assert.deepEqual(await lit(), [part]);
+    const inside = await $('[data-lit="' + part + '"]').evaluate(g => {
+      const shape = g.children[1].getBoundingClientRect(), svg = g.ownerSVGElement.getBoundingClientRect();
+      return shape.width > 20 && shape.left >= svg.left - 5 && shape.right <= svg.right + 5;
+    });
+    assert(inside, part);
+    if (touch) await activate(pin);
+    else await page.mouse.move(2, 2);
+    await settle(() => !document.querySelector(".anatomy").dataset.part);
+    await page.evaluate(() => document.activeElement.blur());
+    await $(pin).focus();
+    assert.equal(await $(".anatomy").getAttribute("data-part"), part);
+    await page.keyboard.press("Escape");
+    assert.equal(await $(".anatomy").getAttribute("data-part"), null);
+    await page.evaluate(() => document.activeElement.blur());
+  }
+}
+
+async function checkTour({page, $, load, activate, settle, checkLayout}) {
+  await load("#profile/GAPDH/C?depth=1");
+  await page.evaluate(() => scrollTo(0, 420));
+  const before = await page.evaluate(() => [location.hash, scrollY]);
+  await activate("#open-tour");
+  const start = await page.evaluate(() => scrollY);
+  const places = [[".follow","profile"], [".result-grid .comparison","model"], [".study-grid .comparison","study"]];
+  for (const [step, [selector, chapter]] of places.entries()) {
+    assert(await $("#tour-visit").isHidden(), "The guide would give the answer away");
+    assert.equal(await $("#tour .key").count(), 0);
+    await activate("#tour-choices button:first-child");
+    const chosen = await $('#tour-choices [aria-pressed="true"]').textContent();
+    const answer = await $("#tour-feedback").textContent();
+    assert.equal(await $("#tour .key").count() > 0, step === 0 || step === 1 && await page.evaluate(() =>
+      (runLetters.length === 1 ? runLetters : ["A","B"]).some(k => +predictionTable(k).get("MDM2").net_change > 0)));
+    await activate("#tour-visit");
+    await settle(() => document.querySelector(".spot"));
+    assert(await $("#tour").isHidden());
+    await $("#page-" + chapter).waitFor();
+    assert(await $("#page-" + chapter + " " + selector).evaluate(node => node.classList.contains("spot")));
+    assert.equal(await $("#symbol").inputValue(), "MDM2");
+    assert(await page.evaluate(() => {
+      const heading = document.activeElement, box = heading.getBoundingClientRect(), [first, end] = clearArea();
+      return heading.matches(".spot h2") && box.top >= first - 8 && box.bottom <= end;
+    }), "Focus moves to the marked chart, clear of the bars");
+    assert.match(await $("#tour-paused").textContent(), new RegExp("step " + (step + 1) + " of 3"));
+    assert.match(await $("#say").textContent(), /Escape/);
+    if (step === 1) await checkLayout();
+    if (step === 1) await page.keyboard.press("Escape");
+    else await activate("#tour-return");
+    await settle(() => tour.open);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "tour-title");
+    assert.deepEqual([await $('#tour-choices [aria-pressed="true"]').textContent(), await $("#tour-feedback").textContent()],
+      [chosen, answer], "The same question and answer are waiting");
+    assert.equal(await $(".spot").count(), 0);
+    assert(await $("#tour-chip").isHidden());
+    assert.deepEqual(await page.evaluate(() => [location.hash, scrollY]), [before[0], start], "The reader's own view is back");
+    if (step < 2) await activate("#tour-next");
+  }
+  // Staying keeps the chart. Moving on by hand drops the mark, not the offer.
+  await activate("#tour-visit");
+  await settle(() => document.querySelector(".spot"));
+  await activate('nav a[href^="#sources"]');
+  await $("#page-sources").waitFor();
+  assert.equal(await $(".spot").count(), 0);
+  assert(await $("#tour-chip").isVisible());
+  await activate("#tour-stay");
+  assert(await $("#tour-chip").isHidden());
+  assert(await $("#page-sources").isVisible());
+  await page.keyboard.press("Escape");
+  assert(await $("#tour").isHidden(), "Escape has nothing left to return to");
+}
+
+async function checkMovement({page, $, load, activate}) {
+  const name = selector => $(selector).evaluate(node => getComputedStyle(node).animationName);
+  await load("#profile/MDM2/A");
+  assert.equal(await name("#page-profile .intro"), "none", "Opening the guide should not play anything");
+  await activate('nav a[href^="#study"]');
+  await $("#page-study").waitFor();
+  assert.equal(await name("#page-study .intro"), "from-right");
+  await activate('nav a[href^="#model"]');
+  await $("#page-model").waitFor();
+  assert.equal(await name("#page-model .band .intro"), "from-left");
+  await activate("#open-glossary");
+  assert.equal(await name("#glossary"), "settle");
+  await page.keyboard.press("Escape");
+  if (await $("#glossary").isVisible()) await page.keyboard.press("Escape");
+  await activate("#motion");
+  await activate("#open-glossary");
+  assert.equal(await name("#glossary"), "none");
+  await activate("#glossary .close-sheet");
+  assert.equal(await name("#page-model .band .intro"), "none");
 }

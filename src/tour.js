@@ -12,10 +12,11 @@
   const precision = n => fmt(Number(n),4);
   const starting = ["A","B"].map(k => +measured["control_" + k]);
 
-  function barChart(pairs, limit) {
+  // key marks the row that answers the question, once the answer is out.
+  function barChart(pairs, limit, key) {
     const chart = byId("tour-chart");
     for (const [name, value] of pairs) {
-      const row = el("div", undefined, "bar");
+      const row = el("div", undefined, name === key ? "bar key" : "bar");
       addReading(row,name,value,limit,4);
       chart.append(row);
     }
@@ -27,7 +28,10 @@
       label: "Measured RNA",
       title: "One gene, two starting points",
       intro: "MDM2 is a gene. We can estimate its activity by measuring RNA. A and B are groups of lab-grown cells. Neither received the test drug.",
-      draw() { barChart([["Profile A", starting[0]], ["Profile B", starting[1]]], Math.max(...starting)); },
+      draw(revealed) {
+        barChart([["Profile A", starting[0]], ["Profile B", starting[1]]], Math.max(...starting), revealed && "Profile " + higher);
+      },
+      real:["profile", focusProfile, ".follow", "the measured MDM2 levels"],
       caption: "Starting RNA levels · Processed units",
       question: "Which profile starts higher?",
       choices: ["Profile A", "Profile B", "They’re equal"],
@@ -74,6 +78,7 @@
         const body = grid.createTBody();
         rows.forEach((r,i) => {
           const tr=body.insertRow();
+          if (revealed && +r.net_change > 0) tr.className="key";
           const th=el("th",labels[i]); th.scope="row"; tr.append(th);
           tr.insertCell().textContent=precision(r.control);
           tr.insertCell().textContent=r.tag==="-" ? "−" : r.tag || "None";
@@ -87,6 +92,7 @@
         });
         chart.append(grid);
       },
+      real:["model", target, ".result-grid .comparison", "the saved MDM2 prediction for profile " + target],
       caption: "Processed RNA units · " + (labels.some(k=>runs[k].info.generation.stop_reason==="length") ?
         "The output limit may have cut the list short." : "Saved model output"),
       question: single ? "Where does the prediction end relative to its start?" : "Which prediction ends above its starting level?",
@@ -104,6 +110,7 @@
       intro: "The Tahoe study compared treated cells with controls. For MDM2, " +
         stateOfStudy(group).replace(/^The /,"the "),
       draw() { barChart([["Control", 1],["Treated", ratio]], Math.max(1, ratio)); },
+      real:["study", target, ".study-grid .comparison", "the published MDM2 estimate"],
       caption: "Group RNA level relative to the control group (1.0)",
       question: "Does this prove that a particular prediction was right?",
       choices: ["Yes, if the direction matches","No, the comparisons differ"],
@@ -126,6 +133,7 @@
     const lead = choice === null ? item.answer : choice === item.answer ? "That’s right" : "Answer · " + item.answer;
     status.replaceChildren(el("b", lead), el("p", item.explain));
     byId("tour-reveal").hidden = true;
+    byId("tour-visit").hidden = false;
     byId("tour-next").hidden = false;
     if (choice === null) byId("tour-next").focus({preventScroll:true});
     if (status.getBoundingClientRect().bottom > tour.getBoundingClientRect().bottom) {
@@ -152,12 +160,66 @@
     byId("tour-back").hidden=step===0;
     byId("tour-next").hidden=true;
     byId("tour-reveal").hidden=false;
+    byId("tour-visit").hidden=true;
     fill("tour-next",step===2 ? "Explore MDM2 →" : step===0 ? "See the prediction →" : "See the study →");
     if (step in answers) reveal(answers[step]);
     if (tour.open) byId("tour-title").focus({preventScroll:true});
     tour.scrollTop=0;
   }
+  // Leave the dialog for the real chart, mark it, and come back to the same
+  // question. The reader's own view is kept and restored on return. The offer
+  // appears only after an answer, so the guide cannot give one away.
+  const chip = byId("tour-chip");
+  let away;
+  function go(fragment, then) {
+    if (location.hash===fragment) { showPage(true); then(); return; }
+    window.addEventListener("hashchange", then, {once:true});
+    location.hash=fragment;
+  }
+  function unmark() { all(".spot").forEach(node=>node.classList.remove("spot")); }
+  function endVisit() {
+    unmark();
+    away=null;
+    chip.hidden=true;
+    measureHeader();
+  }
+  function comeBack() {
+    const {fragment, scroll}=away;
+    endVisit();
+    go(fragment,()=>{
+      window.scrollTo(0,scroll);
+      openSheet(tour);
+      drawStep();
+    });
+  }
+  byId("tour-visit").addEventListener("click",()=>{
+    const [chapter, profile, selector, name]=stops[step]().real;
+    away={fragment:fragmentFor(page,sharedPart), scroll:scrollY};
+    tour.close();
+    go(fragmentFor(chapter,"","MDM2",profile),()=>{
+      const place=byId("page-"+chapter).querySelector(selector), heading=place.querySelector("h2");
+      fill("tour-paused","Tour paused, step "+(step+1)+" of 3");
+      chip.hidden=false;
+      measureHeader();
+      place.classList.add("spot");
+      place.scrollIntoView({block:place.offsetHeight>innerHeight*.6 ? "start" : "center"});
+      heading.tabIndex=-1;
+      heading.focus({preventScroll:true});
+      fill("say","Showing "+name+". Press Escape to return to the tour.");
+    });
+  });
+  byId("tour-return").addEventListener("click",comeBack);
+  byId("tour-stay").addEventListener("click",()=>{
+    const heading=document.querySelector(".spot h2");
+    endVisit();
+    (heading || byId("lesson")).focus({preventScroll:true});
+  });
+  window.addEventListener("hashchange",()=>{ if (away) unmark(); });
+  document.addEventListener("keydown",event=>{
+    if (event.key==="Escape" && away && !event.defaultPrevented && !document.querySelector("dialog[open]")) comeBack();
+  });
   byId("open-tour").addEventListener("click",()=>{
+    if (away) endVisit();
     answers.length=0;
     step=0;
     drawStep();
