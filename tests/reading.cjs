@@ -184,8 +184,38 @@ module.exports = async function checkReading(browser, engine, html, width) {
       await activate('[data-trace-gene="TNMD"]');
       assert.match(await $("#sim-trace").textContent(),/zero weight/);
     }
+    await activate('nav a[href^="#study"]');
+    await $("#page-study").waitFor();
+    const beforeCase=await $("#symbol").inputValue();
+    const originalStudy=await $("#study-value").textContent();
+    assert.match(await $("#case-fact").textContent(),/TMEM176A .* No estimate reported/);
+    await activate('[data-case="uncertain"]');
+    assert.match(await $("#case-fact").textContent(),/TNMD .*1\.201 .*1\.926/);
+    assert.match(await $("#case-explanation").textContent(),/0\.725.*3\.127/);
+    assert.equal(await $("#symbol").inputValue(),beforeCase);
+    assert.equal(await $("#study-value").textContent(),originalStudy);
+    await checkLayout();
+    await activate("#inspect-case");
+    assert.equal(await $("#symbol").inputValue(),"TNMD");
+    assert.match(await $("#study-value").textContent(),/1\.201/);
+    assert.match(await $("#study-depth").textContent(),/Adjusted p-value unavailable/);
+    await activate('[data-case="missing"]');
+    await activate("#inspect-case");
+    assert.equal(await $("#symbol").inputValue(),"TMEM176A");
+    assert.equal(await $("#study-value").textContent(),"No estimate");
+    assert(await $("#study-axis").isHidden());
+    await activate('[data-case="units"]');
+    assert.match(await $("#case-fact").textContent(),/MDM2 .*processed units.*2\.927 log₂/);
+    await activate('[data-case="output"]');
+    assert.equal((await $("#case-explanation").textContent()).includes("may be incomplete"),isLimited);
+    const outputGene=await $("#case-fact").textContent();
+    await activate("#inspect-case");
+    await $("#page-model").waitFor();
+    assert.equal(await $("#symbol").inputValue(),outputGene.split(" ")[0]);
+    assert.equal(await $('[data-stage="tag"] strong').textContent(),"No tag");
+    assert.equal(await $('[data-stage="tag"]').getAttribute("aria-pressed"),"true");
     assert.deepEqual(problems,[]);
-    console.log(width+"px: glossary, cell labels, tour, levels, prediction steps, comparisons, keyboard and "+(touch?"touch":"hover"));
+    console.log(width+"px: glossary, cell labels, tour, levels, prediction steps, comparisons, study examples, keyboard and "+(touch?"touch":"hover"));
   } finally {
     await page.close();
   }

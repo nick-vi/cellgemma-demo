@@ -129,8 +129,8 @@
    <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
    <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
-   <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  </div>
+ <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  <div class="spread split">
   <div class="knobs">
    <h2>Adjust the example</h2>
@@ -314,7 +314,7 @@
 <section id="page-study" aria-labelledby="study-heading" hidden>
  <div class="intro">
   <p class="kicker observed"><i></i>Tahoe-100M · Published group estimates</p>
-  <h1 id="study-heading">What did the lab observe?</h1>
+ <h1 id="study-heading">What did the lab observe?</h1>
   <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
@@ -339,7 +339,28 @@
   <div><h2>The model</h2><p id="study-model"></p></div>
   <div><h2>The experiment</h2><p id="study-measure"></p></div>
  </div>
- <p class="prompt"><b>Can we score the model here?</b> These numbers have different units and describe different groups. Subtracting one from the other would be misleading. Tahoe was also used in training. One example cannot establish accuracy.</p>
+ <div class="study-tools"><button id="print-report">Print gene summary</button><button id="save-gene">Save selected gene CSV ↓</button></div>
+ <article class="pitfalls" aria-labelledby="pitfall-heading">
+  <h2 id="pitfall-heading">What can go wrong?</h2>
+  <p class="small">Explore a common mistake. Your chart stays as it is until you choose to load an example.</p>
+  <div class="case-layout">
+   <div role="group" aria-label="Interpretation examples" class="case-list">
+    <button data-case="missing" aria-pressed="true">Missing data</button>
+    <button data-case="uncertain" aria-pressed="false">Uncertainty</button>
+    <button data-case="units" aria-pressed="false">Mixed units</button>
+    <button data-case="output" aria-pressed="false">Missing tag</button>
+   </div>
+   <div class="case-answer">
+    <div aria-live="polite" aria-atomic="true">
+     <h3 id="case-question"></h3>
+     <p id="case-fact"></p>
+     <p id="case-explanation"></p>
+    </div>
+    <button id="inspect-case"></button>
+   </div>
+  </div>
+ </article>
+ <p class="prompt"><b>Can we score the model here?</b> The units and groups differ. CellGemma also trained on Tahoe data, so this example may overlap with training. Even agreement on direction cannot establish accuracy. A new prediction needs an independent experiment with matching controls to test it.</p>
  <details class="notes">
   <summary>Under the hood <span>Units, uncertainty and missing estimates</span></summary>
   <div>
@@ -349,7 +370,6 @@
    <p>To evaluate the model, you would need held-out groups with aligned controls, matching processing, independent replicates and a comparison with a simple reference prediction. This example only illustrates how to read the two sources.</p>
   </div>
  </details>
- <div class="study-tools"><button id="print-report">Print gene summary</button><button id="save-gene">Save selected gene CSV ↓</button></div>
  <p class="reading"><a href="https://pubmed.ncbi.nlm.nih.gov/42753697/" target="_blank" rel="noreferrer">Tahoe-100M paper ↗</a><a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Study data ↗</a><a data-gene-search target="_blank" rel="noreferrer"></a></p>
  <p class="recap"><b>Takeaway</b> A result for a group can suggest a question to investigate. It cannot confirm a specific prediction for one starting profile.</p>
  <div class="steps"><a href="#model">← Prediction</a><a class="next" href="#sources">Run it yourself <span>→</span></a></div>

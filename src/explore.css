@@ -1,5 +1,5 @@
 /* The two upper bars stay fixed while the selected model run changes. */
-#jump-simulation{display:block;background:none;color:var(--rust);border:0;text-align:left;font-size:15px;padding:6px 0;margin-top:9px}
+#jump-simulation{display:block;background:none;color:var(--rust);border:0;text-align:left;font-size:15px;padding:6px 0;margin:-12px 0 18px}
 #jump-simulation:hover{text-decoration:underline;text-underline-offset:4px}
 #sampling-heading:focus{outline:none}
 .input-choice{width:fit-content;margin:16px 0 9px;flex-wrap:wrap}
@@ -51,4 +51,23 @@
  #prediction-path button+button::before{top:-13px;left:20px;width:1px;height:12px}
  #prediction-path button+button::after{left:17px;top:-10px;transform:rotate(135deg)}
  #stage-math{font-size:13px}
+}
+/* Examples remain separate from the selected gene and its exports. */
+.pitfalls{margin:26px 0 18px;padding-top:24px;border-top:1px solid var(--line)}
+.pitfalls>.small{margin:6px 0 14px}
+.case-layout{display:grid;grid-template-columns:minmax(168px,23%) 1fr;gap:18px}
+.case-list{display:grid;gap:6px}
+.case-list button{padding:10px 14px;text-align:left;color:var(--study);font-size:15px;border-color:var(--line)}
+.case-list button:hover{border-color:var(--study)}
+.case-list button[aria-pressed=true]{background:var(--study);border-color:var(--study);color:var(--panel)}
+.case-answer{padding:20px 23px;background:var(--tint);border-radius:14px;overflow-wrap:anywhere}
+.case-answer h3{margin:0;font-size:18px;line-height:1.32;letter-spacing:-.02em}
+#case-fact{font:600 14px/1.55 var(--mono);margin:9px 0;color:var(--study)}
+#case-explanation{font-size:15px;text-wrap:pretty}
+#inspect-case{color:var(--study);background:none;border:none;font-size:14px;text-align:left;margin:14px 0 0;padding:3px 0;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){
+ .case-layout{grid-template-columns:1fr;gap:10px}
+ .case-list{grid-template-columns:1fr 1fr}
+ .case-list button{font-size:14px;text-align:center;padding:10px 4px}
+ .case-answer{padding:16px}
 }

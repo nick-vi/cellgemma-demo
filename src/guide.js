@@ -573,6 +573,7 @@ function stateOfStudy(row) {
   return "The estimated ratio of RNA levels in the treated and control groups was " + Number(factor.toPrecision(4)) + ".";
 }
 function showStudy(row, r) {
+  if (page === "study") showPitfall();
   const measured = row.status === "estimated";
   const effect = measured ? Number(row.log2_fold_change) : null;
   fill("study-value", measured ? signed(effect, 3) + " log₂ fold change" : "No estimate");

@@ -103,3 +103,76 @@ function showTrace(r) {
   fill("stage-reading",reading);
   fill("stage-math",math);
 }
+
+// Reading a counterexample never changes the current gene, exports or report.
+// Switch the study chart or chapter only on the explicit "Load" action.
+let activeCase = "missing";
+const caseButtons = all("[data-case]");
+for (const button of caseButtons) {
+  button.addEventListener("click", () => {
+    activeCase = button.dataset.case;
+    showPitfall();
+  });
+}
+function missingTagExample() {
+  if (!predictions.get("GAPDH").tag) return predictions.get("GAPDH");
+  for (const row of predictions.values()) if (!row.tag) return row;
+}
+function showPitfall() {
+  const missing = study.get("TMEM176A");
+  const uncertain = study.get("TNMD");
+  const effect = Number(uncertain.log2_fold_change);
+  const error = Number(uncertain.standard_error);
+  const untagged = missingTagExample();
+  const inspect = byId("inspect-case");
+  const isPrediction = activeCase==="output";
+  const cases = {
+    missing: [
+      missing.gene, "Does a blank mean no effect?",
+      missing.study_gene + " · " + (missing.status==="unestimated" ? "No estimate reported" : "Estimate available"),
+      "The published table leaves this value blank. Replacing it with zero would turn a gap in the data into a claim that both groups had equal RNA levels."
+    ],
+    uncertain: [
+      uncertain.gene, "Does a positive estimate settle the direction?",
+      uncertain.study_gene + " · " + signed(effect,3) + " log₂ fold change · Standard error " + fmt(error,3),
+      "Here the standard error is larger than the estimate. Moving just one standard error down gives " +
+      signed(effect-error,3) + " and one up gives " + signed(effect+error,3) +
+      ". That range crosses zero. Be cautious about calling an increase."
+    ],
+    units: [
+      "MDM2", "Can we subtract these numbers to get a prediction error?",
+      "MDM2 · Model " + info.profile + " " + signed(+predictions.get("MDM2").net_change,3) +
+      " processed units · Study " + signed(+study.get("MDM2").log2_fold_change,3) + " log₂ fold change",
+      "The first number is a difference from one starting profile. The second is a log ratio between two groups. Compare directions here. To measure prediction error, first match the samples and scales."
+    ],
+    output: untagged && [
+      untagged.gene, "Does a missing tag mean this gene stayed unchanged?",
+      untagged.gene + " · Profile " + info.profile + " · Control " + fmt(+untagged.control,6) +
+      " · Prediction " + fmt(+untagged.prediction,6),
+      (cfg.stop_reason==="length" ? "This run reached the output limit. Its list may be incomplete. " : "") +
+      "With no tag, the decoder keeps the reference value, which can already differ from the control. Only a measurement can tell you what happened in the lab."
+    ]
+  };
+  if (!cases[activeCase]) activeCase="missing";
+  for (const button of caseButtons) {
+    button.hidden=!cases[button.dataset.case];
+    button.setAttribute("aria-pressed",String(button.dataset.case===activeCase));
+  }
+  const [symbol, question, fact, explanation] = cases[activeCase];
+  fill("case-question",question);
+  fill("case-fact",fact);
+  fill("case-explanation",explanation);
+  inspect.textContent="Load " + symbol + (isPrediction ? " in Prediction →" : " in the study chart ↑");
+  inspect.onclick = () => {
+    if (isPrediction) {
+      activeStage="tag";
+      location.hash="model/" + symbol + "/" + info.profile;
+    } else {
+      showGene(symbol);
+      const chart = byId("study-result");
+      chart.tabIndex=-1;
+      chart.focus({preventScroll:true});
+      chart.closest(".comparison").scrollIntoView({block:"center"});
+    }
+  };
+}
