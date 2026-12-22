@@ -129,6 +129,7 @@
    <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
    <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
+   <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  </div>
  <div class="spread split">
   <div class="knobs">
@@ -178,7 +179,7 @@
  <article id="resampling" aria-labelledby="sampling-heading" hidden>
   <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated input · Real CellGemma run</p>
-   <h2 id="sampling-heading">Can we give the model simulated data?</h2>
+   <h2 id="sampling-heading" tabindex="-1">Can we give the model simulated data?</h2>
    <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this <button data-term="synthetic">synthetic profile</button> S.</p>
   </div>
   <p id="own-simulation" class="notice" hidden>This is your new result for S. The Prediction and Study pages use the original examples with measured starting profiles.</p>
@@ -195,11 +196,16 @@
    </div>
    <div class="comparison">
     <div class="chart-head"><h2 id="sim-gene"></h2><span class="small">Processed RNA units</span></div>
+    <div class="choices input-choice" role="group" aria-label="Choose the input for the reference and prediction">
+     <button data-input="A" aria-pressed="false">Measured A</button>
+     <button data-input="S" aria-pressed="true">Simulated S</button>
+    </div>
+    <p class="small">Switch runs to update the last two bars. The scale stays fixed for this gene.</p>
     <div class="bars" role="list" aria-label="Measured and simulated levels for the selected gene" id="resampled-levels"></div>
-    <p id="sim-inference" class="small"></p>
+    <p id="sim-inference" class="small" aria-live="polite"></p>
    </div>
   </div>
-  <p class="prompt"><b>What this tests</b>We can follow one artificial input all the way through the model and its decoder. The simulated counts depend on the starting data. They provide no independent measurement of a drug response.</p>
+  <p class="prompt"><b>What this tests</b>Both predictions come from saved model runs. The starting data and the model’s sampling can both affect the result. The simulated counts come from A and provide no independent measurement of a drug response.</p>
   <details id="sim-files" class="notes">
    <summary>Reproduce the simulation <span>Recipe, code and all result files</span></summary>
    <div>

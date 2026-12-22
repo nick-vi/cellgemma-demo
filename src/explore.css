@@ -1,3 +1,10 @@
+/* The two upper bars stay fixed while the selected model run changes. */
+#jump-simulation{display:block;background:none;color:var(--rust);border:0;text-align:left;font-size:15px;padding:6px 0;margin-top:9px}
+#jump-simulation:hover{text-decoration:underline;text-underline-offset:4px}
+#sampling-heading:focus{outline:none}
+.input-choice{width:fit-content;margin:16px 0 9px;flex-wrap:wrap}
+#resampling [data-input="A"][aria-pressed=true]{color:var(--panel);background:var(--sea);border-color:var(--sea)}
+#resampling #resampled-levels .bar:nth-child(3){padding-top:12px;border-top:1px dashed var(--line)}
 /* Keep technical answers within reach at either reading level. */
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
 .sections{border-bottom:0;gap:clamp(18px,4vw,58px)}

@@ -157,8 +157,35 @@ module.exports = async function checkReading(browser, engine, html, width) {
     await $("#page-model").waitFor();
     assert(await $("#prediction-depth").isVisible());
     assert.equal(await $("#symbol").inputValue(),"GAPDH");
+    await activate('nav a[href^="#simulate"]');
+    await $("#page-simulate").waitFor();
+    const sampled=await page.evaluate(()=>Boolean(data.simulation));
+    assert.equal(await $("#jump-simulation").isVisible(),sampled);
+    if (sampled) {
+      await activate("#jump-simulation");
+      assert(await $("#sampling-heading").evaluate(node=>node===document.activeElement));
+      await activate('[data-trace-gene="LAS1L"]');
+      const barValues = () => $("#resampled-levels .bar>span:last-child").allTextContents();
+      const bars = () => $("#resampled-levels i").evaluateAll(rows=>rows.map(row=>row.style.width));
+      const oldBars = await bars();
+      const oldLevels = await barValues();
+      assert.deepEqual(oldLevels.slice(0,2),["0.037183","0.000000"]);
+      await activate('[data-input="A"]');
+      assert.deepEqual(await barValues(),["0.037183","0.000000","0.045418","0.046061"]);
+      assert.deepEqual((await bars()).slice(0,2), oldBars.slice(0,2));
+      assert.match(await $("#sim-inference").textContent(),/above the measured start/);
+      assert.equal(await $("#sim-gene").textContent(),"LAS1L");
+      assert.equal(await $("#resampled-levels .bar:last-child span:first-child").textContent(),"Prediction A");
+      await checkLayout();
+      await activate('[data-input="S"]');
+      assert.deepEqual(await barValues(),oldLevels);
+      assert.deepEqual(await bars(),oldBars);
+      assert.match(await $("#sim-inference").textContent(),/the simulated start/);
+      await activate('[data-trace-gene="TNMD"]');
+      assert.match(await $("#sim-trace").textContent(),/zero weight/);
+    }
     assert.deepEqual(problems,[]);
-    console.log(width+"px: glossary, cell labels, tour, reading levels, prediction steps, keyboard and "+(touch?"touch":"hover"));
+    console.log(width+"px: glossary, cell labels, tour, levels, prediction steps, comparisons, keyboard and "+(touch?"touch":"hover"));
   } finally {
     await page.close();
   }

@@ -507,6 +507,13 @@ body:has(.sheet[open]){overflow:hidden}
  #tour figcaption{font-size:12px;margin-top:10px}
 }
 
+/* The two upper bars stay fixed while the selected model run changes. */
+#jump-simulation{display:block;background:none;color:var(--rust);border:0;text-align:left;font-size:15px;padding:6px 0;margin-top:9px}
+#jump-simulation:hover{text-decoration:underline;text-underline-offset:4px}
+#sampling-heading:focus{outline:none}
+.input-choice{width:fit-content;margin:16px 0 9px;flex-wrap:wrap}
+#resampling [data-input="A"][aria-pressed=true]{color:var(--panel);background:var(--sea);border-color:var(--sea)}
+#resampling #resampled-levels .bar:nth-child(3){padding-top:12px;border-top:1px dashed var(--line)}
 /* Keep technical answers within reach at either reading level. */
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
 .sections{border-bottom:0;gap:clamp(18px,4vw,58px)}
@@ -760,6 +767,7 @@ body:has(.sheet[open]){overflow:hidden}
    <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
    <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
+   <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  </div>
  <div class="spread split">
   <div class="knobs">
@@ -809,7 +817,7 @@ body:has(.sheet[open]){overflow:hidden}
  <article id="resampling" aria-labelledby="sampling-heading" hidden>
   <div class="intro">
    <p class="kicker synthetic"><i></i>Simulated input · Real CellGemma run</p>
-   <h2 id="sampling-heading">Can we give the model simulated data?</h2>
+   <h2 id="sampling-heading" tabindex="-1">Can we give the model simulated data?</h2>
    <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this <button data-term="synthetic">synthetic profile</button> S.</p>
   </div>
   <p id="own-simulation" class="notice" hidden>This is your new result for S. The Prediction and Study pages use the original examples with measured starting profiles.</p>
@@ -826,11 +834,16 @@ body:has(.sheet[open]){overflow:hidden}
    </div>
    <div class="comparison">
     <div class="chart-head"><h2 id="sim-gene"></h2><span class="small">Processed RNA units</span></div>
+    <div class="choices input-choice" role="group" aria-label="Choose the input for the reference and prediction">
+     <button data-input="A" aria-pressed="false">Measured A</button>
+     <button data-input="S" aria-pressed="true">Simulated S</button>
+    </div>
+    <p class="small">Switch runs to update the last two bars. The scale stays fixed for this gene.</p>
     <div class="bars" role="list" aria-label="Measured and simulated levels for the selected gene" id="resampled-levels"></div>
-    <p id="sim-inference" class="small"></p>
+    <p id="sim-inference" class="small" aria-live="polite"></p>
    </div>
   </div>
-  <p class="prompt"><b>What this tests</b>We can follow one artificial input all the way through the model and its decoder. The simulated counts depend on the starting data. They provide no independent measurement of a drug response.</p>
+  <p class="prompt"><b>What this tests</b>Both predictions come from saved model runs. The starting data and the model’s sampling can both affect the result. The simulated counts come from A and provide no independent measurement of a drug response.</p>
   <details id="sim-files" class="notes">
    <summary>Reproduce the simulation <span>Recipe, code and all result files</span></summary>
    <div>
@@ -1515,7 +1528,7 @@ byId("lookup").addEventListener("submit", event => {
   }
   showGene(symbol);
   if (page === "simulate" && data.simulation) {
-    fill("search-status", "Showing " + gene + " in the synthetic profile.");
+    fill("search-status", "Comparing measured and simulated inputs for " + gene + ".");
     byId("resampling").scrollIntoView();
   } else if (page === "simulate" || page === "sources") location.hash = "model/" + symbol + "/" + focusProfile;
   else {
@@ -1762,6 +1775,18 @@ byId("sample-form").addEventListener("input", () => {
 byId("save-sample").addEventListener("click", () => saveFile("synthetic-counts.csv", csvPractice));
 
 let simulatedCounts, simulatedResults, samplingTotal;
+let sampleInput = "S";
+function focusComparison() {
+  byId("resampling").scrollIntoView();
+  byId("sampling-heading").focus({preventScroll:true});
+}
+byId("jump-simulation").addEventListener("click", focusComparison);
+for (const button of all("[data-input]")) {
+  button.addEventListener("click", () => {
+    sampleInput = button.dataset.input;
+    showResampling();
+  });
+}
 function showResampling() {
   if (page !== "simulate" || !data.simulation) return;
   const {info: record, downloads: files} = data.simulation;
@@ -1771,6 +1796,7 @@ function showResampling() {
     simulatedResults = table("predictions.csv", files);
     samplingTotal = Array.from(readings.values()).reduce((sum,r)=>sum + Math.expm1(+r.control_A),0);
     byId("resampling").hidden = false;
+    byId("jump-simulation").hidden = false;
     byId("own-simulation").hidden = !data.ownSimulation;
     for (const button of all("[data-sim-file]")) {
       const name = button.dataset.simFile;
@@ -1790,12 +1816,19 @@ function showResampling() {
       (settings.generated_tokens + settings.input_tokens > 16384 ? " It exceeded the training window." : "") +
       (record.reconstruction ? " The numerical table was recovered from saved tokens." : ""));
   }
-  const item = simulatedResults.get(gene);
+  const simulated = simulatedResults.get(gene);
+  const measured = predictionTable("A").get(gene);
+  const item = sampleInput === "S" ? simulated : measured;
+  const selectedRun = sampleInput === "S" ? record : runs.A.info;
+  for (const button of all("[data-input]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.input === sampleInput));
+  }
   const n = Number(simulatedCounts.get(gene).synthetic_count);
   const original = Number(readings.get(gene).control_A);
-  const levels = [["Measured A", original], ["Simulated S", +item.control],
-                  ["Reference S", +item.reference], ["Prediction S", +item.prediction]];
-  const bound = Math.max(...levels.map(x=>x[1])) || 1;
+  const levels = [["Measured A", original], ["Simulated S", +simulated.control],
+                  ["Reference " + sampleInput, +item.reference], ["Prediction " + sampleInput, +item.prediction]];
+  const bound = Math.max(original, +simulated.control, +measured.reference, +measured.prediction,
+                         +simulated.reference, +simulated.prediction) || 1;
   byId("resampled-levels").replaceChildren(...levels.map(([label, value]) => {
     const row = el("div", undefined, "bar");
     row.setAttribute("role", "listitem");
@@ -1816,9 +1849,10 @@ function showResampling() {
   fill("sim-trace", gene + " came up " + n + (n === 1 ? " time" : " times") + " in 30,000 draws. " +
     (original === 0 ? "A zero weight means this gene could never be drawn." :
      "For a new set of draws, the chance of missing this gene is " + chance + "."));
-  fill("sim-inference", "CellGemma’s prediction is " + preciseDifference(+item.net_change) +
-    " the simulated start." + (settings.stop_reason === "length" ? " The signed list hit its limit and may be incomplete." : "") +
-    (record.tags.roundoff_to_zero?.[gene] !== undefined ? " A one-step rounding error was set to zero." : ""));
+  fill("sim-inference", "CellGemma’s prediction for " + sampleInput + " is " + preciseDifference(+item.net_change) +
+    (sampleInput === "S" ? " the simulated start." : " the measured start.") +
+    (selectedRun.generation.stop_reason === "length" ? " The signed list hit its limit and may be incomplete." : "") +
+    (selectedRun.tags.roundoff_to_zero?.[gene] !== undefined ? " A one-step rounding error was set to zero." : ""));
 }
 
 let shortcuts;

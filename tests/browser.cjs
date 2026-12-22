@@ -192,7 +192,7 @@ async function check(browser, width) {
 
   await $("#page-simulate .next").click();
   await screen("model");
-  assert.equal(await $("#page-model [data-gene]").textContent(),"GAPDH");
+  assert.deepEqual(await $("#page-model [data-gene]").allTextContents(),["GAPDH","GAPDH"]);
   const meta = await page.evaluate(()=>info);
   const keys = await page.evaluate(()=>Object.keys(runs));
   assert([1,3].includes(keys.length));
@@ -227,7 +227,7 @@ async function check(browser, width) {
   } else {
     assert.equal(await $("#page-model [data-runs]").isVisible(),false);
     assert.equal(await $("#compare").isVisible(),false);
-    assert.equal(await $("#page-model [data-profile-run]").textContent(),meta.profile);
+    assert.deepEqual(await $("#page-model [data-profile-run]").allTextContents(),[meta.profile,meta.profile]);
   }
   assert.equal(await $("#truncated").isVisible(),meta.generation.stop_reason === "length");
   assert.equal(await $("#extended").isVisible(),meta.generation.max_new_tokens > 8192);
@@ -243,7 +243,7 @@ async function check(browser, width) {
   for (const button of await $("#genes button").all()) {
     await button.click();
     const id = await button.getAttribute("data-gene-name");
-    assert.equal(await $("#page-model [data-gene]").textContent(),id);
+    assert.deepEqual(await $("#page-model [data-gene]").allTextContents(),[id,id]);
     const expected = await page.evaluate(name => {
       const r = predictions.get(name);
       return [r.control,r.reference,r.prediction].map(v=>fmt(Number(v),4));

@@ -104,7 +104,7 @@ byId("lookup").addEventListener("submit", event => {
   }
   showGene(symbol);
   if (page === "simulate" && data.simulation) {
-    fill("search-status", "Showing " + gene + " in the synthetic profile.");
+    fill("search-status", "Comparing measured and simulated inputs for " + gene + ".");
     byId("resampling").scrollIntoView();
   } else if (page === "simulate" || page === "sources") location.hash = "model/" + symbol + "/" + focusProfile;
   else {
@@ -351,6 +351,18 @@ byId("sample-form").addEventListener("input", () => {
 byId("save-sample").addEventListener("click", () => saveFile("synthetic-counts.csv", csvPractice));
 
 let simulatedCounts, simulatedResults, samplingTotal;
+let sampleInput = "S";
+function focusComparison() {
+  byId("resampling").scrollIntoView();
+  byId("sampling-heading").focus({preventScroll:true});
+}
+byId("jump-simulation").addEventListener("click", focusComparison);
+for (const button of all("[data-input]")) {
+  button.addEventListener("click", () => {
+    sampleInput = button.dataset.input;
+    showResampling();
+  });
+}
 function showResampling() {
   if (page !== "simulate" || !data.simulation) return;
   const {info: record, downloads: files} = data.simulation;
@@ -360,6 +372,7 @@ function showResampling() {
     simulatedResults = table("predictions.csv", files);
     samplingTotal = Array.from(readings.values()).reduce((sum,r)=>sum + Math.expm1(+r.control_A),0);
     byId("resampling").hidden = false;
+    byId("jump-simulation").hidden = false;
     byId("own-simulation").hidden = !data.ownSimulation;
     for (const button of all("[data-sim-file]")) {
       const name = button.dataset.simFile;
@@ -379,12 +392,19 @@ function showResampling() {
       (settings.generated_tokens + settings.input_tokens > 16384 ? " It exceeded the training window." : "") +
       (record.reconstruction ? " The numerical table was recovered from saved tokens." : ""));
   }
-  const item = simulatedResults.get(gene);
+  const simulated = simulatedResults.get(gene);
+  const measured = predictionTable("A").get(gene);
+  const item = sampleInput === "S" ? simulated : measured;
+  const selectedRun = sampleInput === "S" ? record : runs.A.info;
+  for (const button of all("[data-input]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.input === sampleInput));
+  }
   const n = Number(simulatedCounts.get(gene).synthetic_count);
   const original = Number(readings.get(gene).control_A);
-  const levels = [["Measured A", original], ["Simulated S", +item.control],
-                  ["Reference S", +item.reference], ["Prediction S", +item.prediction]];
-  const bound = Math.max(...levels.map(x=>x[1])) || 1;
+  const levels = [["Measured A", original], ["Simulated S", +simulated.control],
+                  ["Reference " + sampleInput, +item.reference], ["Prediction " + sampleInput, +item.prediction]];
+  const bound = Math.max(original, +simulated.control, +measured.reference, +measured.prediction,
+                         +simulated.reference, +simulated.prediction) || 1;
   byId("resampled-levels").replaceChildren(...levels.map(([label, value]) => {
     const row = el("div", undefined, "bar");
     row.setAttribute("role", "listitem");
@@ -405,9 +425,10 @@ function showResampling() {
   fill("sim-trace", gene + " came up " + n + (n === 1 ? " time" : " times") + " in 30,000 draws. " +
     (original === 0 ? "A zero weight means this gene could never be drawn." :
      "For a new set of draws, the chance of missing this gene is " + chance + "."));
-  fill("sim-inference", "CellGemma’s prediction is " + preciseDifference(+item.net_change) +
-    " the simulated start." + (settings.stop_reason === "length" ? " The signed list hit its limit and may be incomplete." : "") +
-    (record.tags.roundoff_to_zero?.[gene] !== undefined ? " A one-step rounding error was set to zero." : ""));
+  fill("sim-inference", "CellGemma’s prediction for " + sampleInput + " is " + preciseDifference(+item.net_change) +
+    (sampleInput === "S" ? " the simulated start." : " the measured start.") +
+    (selectedRun.generation.stop_reason === "length" ? " The signed list hit its limit and may be incomplete." : "") +
+    (selectedRun.tags.roundoff_to_zero?.[gene] !== undefined ? " A one-step rounding error was set to zero." : ""));
 }
 
 let shortcuts;
