@@ -520,6 +520,7 @@ main{scroll-margin-top:var(--bar,0px)}
  #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }
 @media(max-width:360px){
+ .sections a{flex:1 1 auto;padding-inline:2px}
  .selector{gap:6px}
  #pick .choices button{min-width:38px;padding-inline:4px}
  #lookup button[type=submit]{width:44px}
@@ -709,7 +710,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 
 .walk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .walk .choices button{min-height:36px}
-#sim-figure>.walk{margin-top:14px}
+#sim-figure>.walk{container-type:inline-size;margin-top:14px}
 .play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:11.5em;padding:8px 15px;background:var(--accent);border-color:var(--accent);color:var(--panel);font-size:15.5px}
 .play:hover{background:var(--ink);border-color:var(--ink)}
 .play svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -741,8 +742,13 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .path-delta{font-size:14px;padding-inline:4px}
  .path-hint{left:auto;right:2%;padding-inline:6px}
 }
-@media(max-width:360px){
- .walk .choices button{padding-inline:2px;min-width:0}
+/* The controls can be narrower on a split screen than on a phone. */
+@container (max-width:42ch){
+ .walk .choices{width:100%;flex:1 1 100%;min-width:0}
+ .walk .choices button{flex:1 1 auto;min-width:0;padding-inline:3px;min-height:40px;font-size:14px}
+}
+@container (max-width:30ch){
+ .walk .choices{display:grid;grid-template-columns:1fr 1fr}
 }
 @media(forced-colors:active){
  .path-plot{border-color:Canvas;outline:1px solid CanvasText}

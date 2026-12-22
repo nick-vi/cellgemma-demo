@@ -77,6 +77,27 @@ async function checkBars({page, $, load, activate, width, settle, checkLayout}) 
   // A name that is cut short can look like another gene.
   await load("#profile/HSP90AA1/A");
   assert(await $("#symbol").evaluate(field => field.scrollWidth <= field.clientWidth), "The gene box shows all of HSP90AA1");
+  if (width === 320) {
+    await load("#simulate/MDM2/A");
+    await page.addStyleTag({content:":root{--display:Verdana,monospace;--text:Verdana,monospace}"});
+    for (const w of [320,701]) {
+      await page.setViewportSize({width:w,height:784});
+      assert(await $("#sim-figure .walk").evaluate(bar => {
+        const r = bar.getBoundingClientRect();
+        return Array.from(bar.querySelectorAll("button")).every(b =>
+          b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= r.right + 1);
+      }), "Simulation steps fit the panel at " + w);
+      assert(await $("nav.sections").evaluate(nav => {
+        const words = Array.from(nav.querySelectorAll("a"), link => {
+          const range = document.createRange();
+          range.selectNodeContents(link.lastChild);
+          return range.getBoundingClientRect();
+        });
+        return words.every((r,i) => !i || r.left > words[i-1].right);
+      }), "Chapter names are distinct at " + w);
+    }
+    await page.setViewportSize({width,height:784});
+  }
   const pressed = () => $('#pick [aria-pressed="true"]').getAttribute("data-pick");
   const many = await (async () => { await load("#model/MDM2/A"); return page.evaluate(() => runLetters.length === 3); })();
   await page.evaluate(() => scrollTo(0, 1000));
