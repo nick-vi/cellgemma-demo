@@ -61,7 +61,8 @@ async function checkBars({page, $, load, activate, width, settle, checkLayout}) 
   // The first keyboard action must appear above the sticky header. Using it
   // must keep the current chapter, including after a reload.
   await load("#study/TNMD/B");
-  const route = page.url();
+  const pressed = () => $('#pick [aria-pressed="true"]').getAttribute("data-pick");
+  const route = page.url(), profile = await pressed();
   await $(".skip").focus();
   assert(await $(".skip").evaluate(link => {
     const r = link.getBoundingClientRect();
@@ -73,6 +74,8 @@ async function checkBars({page, $, load, activate, width, settle, checkLayout}) 
   assert.equal(page.url(), route);
   await page.reload();
   await $("#page-study").waitFor();
+  assert.equal(page.url(), route);
+  assert.equal(await pressed(), profile);
   assert.equal(await $("#symbol").inputValue(), "TNMD");
 
   // A name that is cut short can look like another gene.
@@ -99,7 +102,6 @@ async function checkBars({page, $, load, activate, width, settle, checkLayout}) 
     }
     await page.setViewportSize({width,height:784});
   }
-  const pressed = () => $('#pick [aria-pressed="true"]').getAttribute("data-pick");
   const many = await (async () => { await load("#model/MDM2/A"); return page.evaluate(() => runLetters.length === 3); })();
   await page.evaluate(() => scrollTo(0, 1000));
   await settle(() => headerTucked());
