@@ -37,7 +37,7 @@
 
 .walk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
 .walk .choices button{min-height:36px}
-.chart-head+.walk{margin-top:18px}
+#sim-figure>.walk{margin-top:14px}
 .play{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:11.5em;padding:8px 15px;background:var(--accent);border-color:var(--accent);color:var(--panel);font-size:15.5px}
 .play:hover{background:var(--ink);border-color:var(--ink)}
 .play svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -73,10 +73,11 @@
  .walk .choices button{padding-inline:2px;min-width:0}
 }
 @media(forced-colors:active){
- .path-plot{outline:1px solid CanvasText}
+ .path-plot{border-color:Canvas;outline:1px solid CanvasText}
  .path-plot line{stroke:CanvasText}
  .path-plot line.correction{stroke:Highlight}
- .path-point>i,.path-bead,.path-net{forced-color-adjust:none;background:CanvasText;box-shadow:none}
+ .path-point>i,.path-bead{forced-color-adjust:none;background:CanvasText;box-shadow:none}
  [data-kind=simulated] .path-point>i{background:Canvas;border-color:CanvasText}
+ .path-net{forced-color-adjust:none;border-color:CanvasText;background:linear-gradient(CanvasText,CanvasText) center/3px 100% no-repeat}
  .path-start,.path-floor{border-color:CanvasText}
 }

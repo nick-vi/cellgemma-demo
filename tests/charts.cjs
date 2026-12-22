@@ -84,6 +84,13 @@ module.exports = async function checkCharts(page, html, width) {
       "#genes [aria-pressed=true]","nav [aria-current]","#compare-head .selected"]) {
     if (await $(selector).first().isVisible()) assert(await visible(selector), "Lost in a contrast theme: " + selector);
   }
+  // Transparent borders are painted in a contrast theme, which would leave solid blocks on the plot.
+  await $("#play-trace").scrollIntoViewIfNeeded();
+  const plot = await $("#trace-figure .path-plot").evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.borderTopColor, style.borderBottomColor, style.backgroundColor];
+  });
+  assert.deepEqual(plot, [plot[2], plot[2], plot[2]], "The step plot has no solid blocks");
   await page.emulateMedia({forcedColors:"none"});
 
   if (width === 320) {

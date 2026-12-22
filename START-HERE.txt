@@ -11,12 +11,17 @@ You can explore this example offline. No account, installation or GPU needed.
    plus signs on the cell. Tap a dotted term or open the book icon to
    look up a word. Use "In depth" when you want to see the calculations.
 4. Open Prediction and compare A and B. Both have a minus sign. Which
-   prediction is higher than its starting measurement? Select each step
-   under "How did we get this number?" to see how to read the answer.
+   prediction is higher than its starting measurement? Under "How did we
+   get this number?" choose "Play the steps" or select one at a time.
 5. Choose Simulate, then "Compare measured and simulated inputs".
    Try a missed gene and switch between Measured A and Simulated S.
 6. Open Study to see what researchers found. Under "What can go wrong?"
    compare a missing result with an uncertain one.
+
+The gene and profile controls stay at the top of the page as you scroll.
+Choose "Enlarge" beside a chart for a bigger view and press Esc to close
+it. If you prefer no animation, use the button next to the moon or sun.
+The guide also follows the reduced motion setting on your computer.
 
 To send someone a public result, choose Share (the link icon), check
 the selection and choose Copy link. If the browser blocks copying, press

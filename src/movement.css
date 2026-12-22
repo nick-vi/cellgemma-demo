@@ -43,6 +43,7 @@ tr.key{outline-offset:-2.5px}
 }
 @media(forced-colors:active){
  .lit .veil{fill:Canvas}
+ .definition{border:2px solid CanvasText}
  .spot,.key{outline-color:Highlight}
  #tour-chip{border:2px solid CanvasText}
 }

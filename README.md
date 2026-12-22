@@ -20,19 +20,25 @@ The practical question is **“Given these starting RNA measurements, which gene
 
 Choose **Basics** or **In depth** to change the explanations. Tap a dotted term or a **+** on the cell, hover with the mouse or focus it with the keyboard. Press **Esc** to dismiss the definition. The book icon opens the searchable glossary. The moon or sun switches the color scheme for the open page.
 
+The gene, the starting profile and the chapters stay on screen as you scroll. On a phone, the chapters sit at the bottom. Choose **Enlarge** beside a chart to see it on its own, and press **Esc** to go back. In the tour, reveal an answer to visit the chart it comes from, then return to the same question.
+
+**Movement follows your device’s reduced motion setting.** The button beside the color switch turns it on or off for the open page. Charts move only when you change something. The numbers change at once and never count through values in between. With motion off, you step through the calculations yourself.
+
 ## Explore the five chapters
 
 Color and shape name the kind of evidence throughout the guide. A green circle marks **measured** RNA, an amber dashed square **simulated** values, a violet diamond a **prediction** and a blue square a **published** estimate.
 
 1. **Read a profile.** Start with MDM2. Switch between A, B and C. Each column summarizes RNA from a different group of cells before the test drug. Even the controls differ.
-2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. The arrows under **How it moved from the start** show both facts at once. Then try **a missed gene** and switch between **Measured A** and **Simulated S**. Both use saved predictions. Only S starts with a simulated input.
-3. **Read the prediction.** The model estimates how gene activity might change with panobinostat. Search any of the 19,720 symbols. Follow the control, reference and prediction for your gene. The bars start at zero. The arrows measure the same numbers from the control, so a small change stays visible. The table below the chart compares all three profiles and lets you save the three rows as a CSV.
+2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. Choose **Play the steps** to see the sum one part at a time, or pick a step yourself. The arrows under **How it moved from the start** show both facts at once. Then try **a missed gene** and switch between **Measured A** and **Simulated S**. Both use saved predictions. Only S starts with a simulated input.
+3. **Read the prediction.** The model estimates how gene activity might change with panobinostat. Search any of the 19,720 symbols. Follow the control, reference and prediction for your gene. The bars start at zero. The arrows measure the same numbers from the control, so a small change stays visible. Under **How did we get this number?**, play or pick the five steps for that gene. The table below the chart compares all three profiles and lets you save the three rows as a CSV.
 4. **Look at the study.** Tahoe reports a comparison between 2,481 treated cells and 4,846 controls. The chart shows each estimate with one standard error either side. More than a quarter of the estimates are no larger than their standard error, and the guide says so when you open one. Try TMEM176A to see a missing result. Use **Print gene summary** for a one-page handout or download the row as CSV.
 5. **Run & data** gives you the files and the command to generate a new prediction.
 
 ### Share a result
 
 Choose **Share** (the link icon), review the public link and select **Copy link**. If the browser blocks copying, use **Ctrl+C**, **⌘C** or the device’s Copy action on the selected text. You can also share an individual prediction step, input comparison or study example from the controls beside it.
+
+After you save a file, the guide says what it handed to the browser. It can’t see whether the browser kept the file, so check your downloads.
 
 The link identifies the public chapter, gene, profile and selected teaching controls. Anyone who receives it can see those choices. It excludes local file paths, unsubmitted searches and generated practice tables. Guides built with a local run disable public links because the hosted guide uses the bundled results. Review any CSV or PDF before sharing it.
 

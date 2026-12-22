@@ -12,7 +12,7 @@
 #zoom-kind:not([class$=d],[class$=c]) i{display:none}
 #zoom-body{padding:6px var(--inset) 0}
 #zoom-note{padding:18px var(--inset) 26px;color:var(--body);max-width:52em}
-#zoom .walk{margin-top:0}
+#zoom #sim-figure>.walk{margin-top:0}
 #zoom .levels,#zoom .change{--size:25px;--names:9.4ch;--space:18px}
 #zoom .levels{gap:16px;margin-top:8px}
 #zoom .level-row .track{height:36px}
@@ -94,5 +94,6 @@
  #zoom .join{display:none}
 }
 @media(forced-colors:active){
+ .enlarge{margin-right:0!important}
  .toast{border:2px solid CanvasText}
 }
