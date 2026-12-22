@@ -7,6 +7,10 @@
 #resampling #resampled-levels .bar:nth-child(3){padding-top:12px;border-top:1px dashed var(--line)}
 /* Keep technical answers within reach at either reading level. */
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+#theme{display:grid;place-items:center;flex:none;min-width:38px;min-height:38px;margin:0 0 5px auto;padding:0;background:none;color:var(--ink);border-color:transparent;border-radius:50%}
+#theme:hover{background:var(--foam);color:var(--sea)}
+#theme svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child{display:none}
 .sections{border-bottom:0;gap:clamp(18px,4vw,58px)}
 .level{flex:none;margin-bottom:5px;background:var(--panel)}
 .level button{padding:5px 10px;font-size:13px}
@@ -30,16 +34,17 @@
 #stage-math{margin-top:10px;font:600 14px/1.5 var(--mono);overflow-wrap:anywhere}
 @media(max-width:900px){
  .sections{gap:0;flex:1}
- .chapter-row{gap:24px}
+ .chapter-row{gap:12px}
  #prediction-path strong{font-size:13px}
 }
-@media(max-width:760px){
+@media(max-width:835px){
  .sections a span{display:none}
  .level button{font-size:12px;padding-inline:8px}
 }
 @media(max-width:700px){
- .chapter-row{display:grid;gap:0;grid-template-columns:1fr;border-bottom:0}
- .sections{border-bottom:1px solid var(--line)}
+ .chapter-row{display:grid;gap:0;grid-template-columns:auto 1fr;border-bottom:0}
+ .sections{grid-column:1 / -1;border-bottom:1px solid var(--line)}
+ #theme{margin:10px 0 0 -7px}
  .level{justify-self:end;margin:10px 0 0}
  .level::before{content:"Explanation";margin:0 6px;color:var(--muted);font-size:12px}
  .level button{font-size:13px;padding:4px 10px}

@@ -1,3 +1,22 @@
+// A manual setting lasts for this page. Toggling back to the system palette
+// resumes following system changes. No preference or selection is persisted.
+const themeButton = byId("theme");
+let followSystem = true;
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeButton.setAttribute("aria-pressed",String(dark));
+  themeButton.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+setTheme(systemDark.matches);
+systemDark.addEventListener("change",event => {
+  if (followSystem) setTheme(event.matches);
+});
+themeButton.addEventListener("click",() => {
+  const dark = document.documentElement.dataset.theme!=="dark";
+  followSystem = dark===systemDark.matches;
+  setTheme(dark);
+});
+
 // The two reading levels share one selection and one set of measurements.
 // Essential warnings remain visible at both levels.
 const levelButtons = all("[data-level]");

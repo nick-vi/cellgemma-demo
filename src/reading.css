@@ -1,5 +1,4 @@
 /* Reading tools and dialogs. All definitions are part of the offline page. */
-:root{--panel:#fff;--veil:rgb(9 32 48 / .52);--button-line:#8096a3;--bubble:#12354a;--bubble-text:white}
 .mast{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:22px}
 .utilities{display:flex;align-items:center;gap:4px}
 .utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);border:0;background:none;min-height:40px;min-width:40px;padding:6px 9px;font-size:14px}
@@ -72,7 +71,7 @@ body:has(.sheet[open]){overflow:hidden}
 /* The colors match the measured, predicted and group-estimate sections. */
 #tour{--accent:var(--sea);--tint:var(--foam);width:min(632px,100% - 24px)}
 #tour[data-step="1"]{--accent:var(--iris);--tint:var(--lilac)}
-#tour[data-step="2"]{--accent:var(--study);--tint:#e7f1fb}
+#tour[data-step="2"]{--accent:var(--study);--tint:var(--study-tint)}
 #tour .sheet-top{padding-block:10px}
 #tour-count{color:var(--accent);font:600 13px/1.45 var(--mono)}
 .tour-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 var(--inset)}
