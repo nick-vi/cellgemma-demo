@@ -1,4 +1,6 @@
-/** Offline browser checks. Usage: npm test [-- path/to/index.html] */
+/** Offline browser checks. Usage: npm test [-- path/to/index.html]
+ *  Add --widths=1200,320 to check only some widths, for example to run several
+ *  processes side by side. The default checks every width. */
 const engines = require("playwright-core");
 const checkReading = require("./reading.cjs");
 const assert = require("node:assert/strict");
@@ -11,7 +13,10 @@ const argumentsList = process.argv.slice(2);
 const engine = argumentsList.find(arg=>arg.startsWith("--engine="))?.split("=")[1] || "chromium";
 assert(["chromium","firefox","webkit"].includes(engine), "Unknown browser engine");
 const html = pathToFileURL(resolve(argumentsList.find(arg=>!arg.startsWith("--")) || "index.html")).href;
-const widths = [1200, 768, 390, 320];
+const allWidths = [1200, 768, 390, 320];
+const chosenWidths = argumentsList.find(arg=>arg.startsWith("--widths="))?.split("=")[1].split(",").map(Number);
+const widths = chosenWidths || allWidths;
+assert(widths.length && widths.every(width=>allWidths.includes(width)), "Choose from "+allWidths.join(", "));
 const file = name => readFileSync(resolve("data", name), "utf8");
 
 async function capture(page, button) {
@@ -45,7 +50,7 @@ async function check(browser, width) {
   page.on("pageerror", e => problems.push(e.message));
   page.on("console", message => { if (message.type() === "error") problems.push(message.text()); });
   page.on("request", req => { if (/^https?:/.test(req.url())) problems.push(req.url()); });
-  const audit = width === widths[0] || width === widths.at(-1);
+  const audit = width === allWidths[0] || width === allWidths.at(-1);
   if (audit) await page.addInitScript({path:require.resolve("axe-core/axe.min.js")});
 
   const $ = selector => page.locator(selector);
@@ -409,6 +414,14 @@ async function check(browser, width) {
   await page.goto(html+"#study/NO-SUCH-SYMBOL/C");
   await screen("study");
   assert.match(await $("#search-status").textContent(),/Unknown gene/);
+  // Reloading after the skip link once left the guide without any data.
+  for (const jump of ["#lesson","#attribution"]) {
+    await page.goto("about:blank");
+    await page.goto(html+jump);
+    await screen("profile");
+    assert.equal(await $("#bars button").count(),8);
+    assert.equal(await $("#gene-values .bar").count(),3);
+  }
   assert.deepEqual(problems,[]);
   await page.close();
   console.log(width+"px: five chapters, "+trials+" slider cases, lookups, study gaps, exports, print, history, no HTTP"+

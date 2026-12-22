@@ -50,7 +50,9 @@ symbols.sort();
 function showPage(moveFocus) {
   const [route, query] = location.hash.slice(1).split("?");
   const [key, requested, letter] = route.split("/");
-  if (key === "lesson" || key === "attribution") return;
+  // In-page jumps keep the current chapter. On a fresh load there is no chapter
+  // to keep, so a bookmarked or reloaded jump opens the first one.
+  if (moveFocus && (key === "lesson" || key === "attribution")) return;
   const startSimulation = !key && data.ownSimulation;
   page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
   restoreView(new URLSearchParams(query));
