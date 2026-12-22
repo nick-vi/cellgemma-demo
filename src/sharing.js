@@ -105,6 +105,7 @@ shareLink.addEventListener("click",()=>shareLink.select());
 byId("copy-link").addEventListener("click",async ()=>{
   if (!data.publicEdition || !shareSheet.open) return;
   const value=shareLink.value;
+  fill("copy-status","");
   try {
     await navigator.clipboard.writeText(value);
     if (shareSheet.open && shareLink.value===value) fill("copy-status","Link copied.");

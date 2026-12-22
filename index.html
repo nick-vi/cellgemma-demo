@@ -51,11 +51,11 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   }
 }
 /* One chapter, one kind of evidence. */
-section,#tour{--accent:var(--ink);--mark:var(--rule);--tint:var(--shade);--band:var(--tools-band);--on-band:#fff;--on-band-soft:#dbe7ee;--button-text:var(--panel)}
-#page-profile,#tour{--accent:var(--measured-text);--mark:var(--mark-measured);--tint:var(--measured-tint);--band:var(--measured-band);--on-band-soft:#d3efe5}
-#page-simulate{--accent:var(--simulated-text);--mark:var(--mark-simulated);--tint:var(--simulated-tint);--band:var(--simulated-band);--on-band:#2c1a00;--on-band-soft:#472b00}
-#page-model,#tour[data-step="1"]{--accent:var(--predicted-text);--mark:var(--mark-predicted);--tint:var(--predicted-tint);--band:var(--predicted-band);--on-band-soft:#e2dbfb}
-#page-study,#tour[data-step="2"]{--accent:var(--published-text);--mark:var(--mark-published);--tint:var(--published-tint);--band:var(--published-band);--on-band:#06283d;--on-band-soft:#123c55}
+section,#tour,#zoom{--accent:var(--ink);--mark:var(--rule);--tint:var(--shade);--band:var(--tools-band);--on-band:#fff;--on-band-soft:#dbe7ee;--button-text:var(--panel)}
+#page-profile,#tour,#zoom[data-chapter=profile]{--accent:var(--measured-text);--mark:var(--mark-measured);--tint:var(--measured-tint);--band:var(--measured-band);--on-band-soft:#d3efe5}
+#page-simulate,#zoom[data-chapter=simulate]{--accent:var(--simulated-text);--mark:var(--mark-simulated);--tint:var(--simulated-tint);--band:var(--simulated-band);--on-band:#2c1a00;--on-band-soft:#472b00}
+#page-model,#tour[data-step="1"],#zoom[data-chapter=model]{--accent:var(--predicted-text);--mark:var(--mark-predicted);--tint:var(--predicted-tint);--band:var(--predicted-band);--on-band-soft:#e2dbfb}
+#page-study,#tour[data-step="2"],#zoom[data-chapter=study]{--accent:var(--published-text);--mark:var(--mark-published);--tint:var(--published-tint);--band:var(--published-band);--on-band:#06283d;--on-band-soft:#123c55}
 @media screen {
   [data-theme=dark] #page-simulate{--on-band:#fff3dc;--on-band-soft:#f6dfb5}
   [data-theme=dark] #page-study{--on-band:#fff;--on-band-soft:#d2e9f7}
@@ -903,6 +903,100 @@ tr.key{outline-offset:-2.5px}
  #tour-chip{border:2px solid CanvasText}
 }
 
+/* Enlarged charts. The same marks with more room for each. */
+.enlarge{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:5px 10px;border-color:transparent;background:none;color:var(--accent);font-size:15px}
+.enlarge svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chart-head>.enlarge,.walk>.enlarge{margin-right:-10px}
+.chart-head>h2{margin-right:auto}
+.follow>div:last-child>.enlarge{margin:10px 0 0 -10px}
+#zoom{width:min(1080px,100% - 24px);max-height:calc(100dvh - 24px);border-top:7px solid var(--mark)}
+#zoom .sheet-top{position:sticky;top:0;z-index:2;background:var(--panel);padding-bottom:12px}
+#zoom-title{font-size:clamp(22px,3.2vw,30px);line-height:1.1;outline:none;overflow-wrap:anywhere}
+#zoom-kind{font-size:15px;margin-bottom:5px}
+#zoom-kind:not([class$=d],[class$=c]) i{display:none}
+#zoom-body{padding:6px var(--inset) 0}
+#zoom-note{padding:18px var(--inset) 26px;color:var(--body);max-width:52em}
+#zoom .walk{margin-top:0}
+#zoom .levels,#zoom .change{--size:25px;--names:9.4ch;--space:18px}
+#zoom .levels{gap:16px;margin-top:8px}
+#zoom .level-row .track{height:36px}
+#zoom .level-label,#zoom .change-row>span:first-child,#zoom .path-point>span{font-size:17px}
+#zoom .change-row{min-height:58px}
+#zoom .change-sides>span,#zoom .change-scale>span{font-size:16px}
+#zoom .arrow{height:18px;margin-top:-9px}
+#zoom .net .arrow{height:26px;margin-top:-13px}
+#zoom .dot{width:15px;height:15px;margin:-7.5px}
+@media(min-width:900px){
+ #zoom #sim-figure{display:grid;grid-template:"walk walk" auto "path title" auto "path change" 1fr "sum sum" auto / 1.2fr 1fr;gap:0 34px}
+ #sim-figure .walk{grid-area:walk}
+ #sim-figure .path{grid-area:path}
+ #sim-figure .chart-title{grid-area:title}
+ #sim-figure .change{grid-area:change}
+ #sim-figure .sum{grid-area:sum}
+}
+#zoom .bars{gap:12px;margin:6px 0 0}
+#zoom .bars .bar{font-size:22px;gap:18px}
+#zoom .bars .track{height:28px}
+#zoom .path-plot{height:clamp(200px,44dvh,400px)}
+#zoom .path-point>strong{font-size:27px;top:calc(var(--y) - 46px)}
+#zoom .path-point>strong.below{top:calc(var(--y) + 16px)}
+#zoom .path-delta{font-size:20px}
+#zoom .path-plot line{stroke-width:6}
+#zoom .insight{padding-inline:0;background:none;border:0;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+#zoom .insight .path-plot{--shade:var(--tint)}
+#zoom .insight .path-delta{background:var(--panel)}
+#zoom .insight-chart .small,#zoom .share-part{display:none}
+#zoom .line{height:72px}
+#zoom #study-mark{width:22px;height:22px;margin:-11px}
+#zoom #study-error{height:36px;margin-top:-18px}
+#zoom #study-ticks{height:56px}
+#zoom #study-ticks>span{font-size:20px}
+#zoom #study-ticks small{font-size:16px}
+#zoom .axis-labels,#zoom .axis-key,#zoom #study-note{font-size:16px}
+#zoom .anatomy{max-width:min(760px,(100dvh - 210px) * 1.32);margin:0 auto}
+
+.toast{position:fixed;z-index:7;right:16px;bottom:calc(var(--tabs,0px) + 16px);display:flex;align-items:center;gap:8px;max-width:min(440px,100vw - 20px);padding:6px 6px 6px 18px;border-radius:8px;background:var(--bubble);color:var(--bubble-text);box-shadow:0 6px 24px rgb(9 28 42 / .34);font-size:15px;line-height:1.4;overflow-wrap:anywhere;animation:fade 150ms ease-out}
+.toast:not(.shown){visibility:hidden}
+.toast.failed{border:3px solid var(--mark-simulated)}
+#toast-close{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:400 26px/1 Arial,sans-serif}
+#toast-close:focus-visible{outline-color:currentColor;outline-offset:-4px}
+
+@media(max-width:700px){
+ .chart-head>.enlarge span,.walk>.enlarge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .enlarge{min-width:44px;min-height:44px}
+ .chart-head:has(.enlarge){gap:4px 6px}
+ .chart-head>.enlarge{padding:0}
+ .walk>.enlarge{margin:0;border-color:currentColor}
+ .walk>.play{flex:1 1 60%}
+ #zoom{width:100%;height:100dvh;max-height:none;margin:0;border-width:7px 0 0;border-radius:0}
+ /* A drawing cannot reflow, so it grows past the screen and scrolls sideways. */
+ #zoom[data-figure=anatomy] #zoom-body{overflow-x:auto;padding-inline:0}
+ #zoom .anatomy{width:max(165vw,600px);max-width:none}
+ #zoom .levels,#zoom .change{--size:21px}
+ #zoom .bars .bar{font-size:19px}
+ #zoom .path-point>strong{font-size:22px;top:calc(var(--y) - 40px)}
+ #zoom .path-delta{font-size:16px}
+ #zoom #study-ticks>span{font-size:17px}
+ #zoom #study-ticks small{font-size:14px}
+ .toast{left:10px;right:10px;bottom:calc(var(--tabs,0px) + 10px);max-width:none;justify-content:space-between}
+}
+/* With little width, words go above the plot and the plot gets all of it. */
+@media(max-width:560px){
+ #zoom .bars .bar{grid-template-columns:1fr auto;gap:4px 12px}
+ #zoom .bars .track{grid-area:2/1/3/3}
+ #zoom :is(.level-row,.change-row){grid-template-columns:1fr auto;row-gap:6px}
+ #zoom :is(.level-row .track,.change-plot){grid-area:2/1/3/3}
+ #zoom :is(.level-row strong,.change-row>span:last-child){grid-area:1/2;text-align:right}
+ #zoom .change-plot{min-height:40px}
+ #zoom :is(.change-sides,.change-scale){grid-template-columns:1fr}
+ #zoom :is(.change-sides,.change-scale)>span{grid-column:1}
+ #zoom .change-row{min-height:0;margin-bottom:8px}
+ #zoom .join{display:none}
+}
+@media(forced-colors:active){
+ .toast{border:2px solid CanvasText}
+}
+
 /* One A4 page for the selected gene. The screen layout is never printed. */
 #printout{display:none}
 @page{margin:16mm 17mm;size:A4}
@@ -1023,7 +1117,7 @@ tr.key{outline-offset:-2.5px}
  <p class="in-depth" id="profile-depth"></p>
  <div class="spread profile-grid">
   <figure class="plate">
-   <div class="anatomy">
+   <div class="anatomy" id="anatomy">
     <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cellTitle cellDesc" viewBox="0 0 460 348">
 <title id="cellTitle">A cell and a magnified piece of RNA</title>
 <desc id="cellDesc">An illustrated cell contains a nucleus and small folded strands of RNA. A circular inset enlarges one strand. The drawing is schematic and does not encode expression levels.</desc>
@@ -1116,6 +1210,7 @@ tr.key{outline-offset:-2.5px}
     <button class="pin" data-term="membrane" aria-label="What is the cell membrane?"><span aria-hidden="true">+</span></button>
    </div>
    <figcaption>Explore this illustration using the <b>+</b> marks.</figcaption>
+   <button class="enlarge" data-enlarge="anatomy" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the cell illustration" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button>
   </figure>
   <div class="measure">
       <div class="chart-head"><h2>Highest RNA levels</h2>
@@ -1124,6 +1219,7 @@ tr.key{outline-offset:-2.5px}
      <button data-profile="B" aria-pressed="false">B</button>
      <button data-profile="C" aria-pressed="false">C</button>
     </div>
+    <button class="enlarge" data-enlarge="bars" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the chart of highest RNA levels" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button>
    </div>
    <p class="chart-caption">Pick a gene or switch <button data-term="profile">profiles</button>. Values use <button data-term="units">processed RNA units</button>.</p>
    <div id="bars" class="bars" role="group" aria-label="Eight highest RNA readings"></div>
@@ -1135,7 +1231,8 @@ tr.key{outline-offset:-2.5px}
    <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of <button data-term="a549">A549 cells</button>, a human lung cancer cell line. All three groups received a <button data-term="control">control</button> solution without the drug.</p>
    <a href="#model">See the prediction for profile <span data-profile-run></span></a>
   </div>
-  <div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
+  <div><div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
+   <button class="enlarge" data-enlarge="gene-values" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the chart of three profiles" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
  </div>
  <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 <button data-term="symbol">gene symbols</button> to compare that gene across profiles.</p>
  <details class="notes">
@@ -1174,7 +1271,8 @@ tr.key{outline-offset:-2.5px}
    <div class="tools"><button id="reset">Reset</button><button id="save">Save this row ↓</button></div>
   </div>
   <div class="comparison">
-    <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span></div>
+    <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span><button class="enlarge" data-enlarge="sim-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the fictional example" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
+    <div id="sim-figure">
     <div class="walk">
      <div class="choices" role="group" aria-label="Steps in this calculation">
       <button data-sim-step="0">Start</button><button data-sim-step="1">Reference</button><button data-sim-step="2">Result</button><button data-sim-step="3">Net change</button>
@@ -1185,6 +1283,7 @@ tr.key{outline-offset:-2.5px}
     <p class="sum" id="sim-step"><strong></strong> <span></span></p>
     <h3 class="chart-title">How it moved from the start</h3>
     <div class="change" id="sim-change"></div>
+    </div>
     <p class="statement" id="sim-sentence" aria-live="polite"></p>
     <p class="small">You choose every value. This uses arithmetic only.</p>
   </div>
@@ -1236,13 +1335,15 @@ tr.key{outline-offset:-2.5px}
     <p class="small" id="sim-trace" aria-live="polite"></p>
    </div>
    <div class="comparison">
-    <div class="chart-head"><h2 id="sim-gene"></h2><span class="small">Processed RNA units</span></div>
+    <div class="chart-head"><h2 id="sim-gene"></h2><span class="small">Processed RNA units</span><button class="enlarge" data-enlarge="resampled-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the measured and simulated comparison" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
+    <div id="resampled-figure">
     <div class="choices input-choice" role="group" aria-label="Choose the input for the reference and prediction">
      <button data-input="A" aria-pressed="false">Measured A</button>
      <button data-input="S" aria-pressed="true">Simulated S</button>
     </div>
     <p class="small">Switch runs to update the last two bars. The scale stays fixed for this gene.</p>
     <div class="bars" role="list" aria-label="Measured and simulated levels for the selected gene" id="resampled-levels"></div>
+    </div>
     <p id="sim-inference" class="small" aria-live="polite"></p>
     <button class="share-part" data-share="comparison" aria-haspopup="dialog" hidden>Share this comparison</button>
    </div>
@@ -1295,10 +1396,12 @@ tr.key{outline-offset:-2.5px}
    <p class="small" id="tag-detail"></p>
   </div>
   <div class="comparison">
-   <div class="chart-head"><h2 data-gene></h2><span class="small">Processed RNA units</span></div>
+   <div class="chart-head"><h2 data-gene></h2><span class="small">Processed RNA units</span><button class="enlarge" data-enlarge="run-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the prediction chart" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
+   <div id="run-figure">
    <div class="levels" id="run-levels"></div>
    <h3 class="chart-title">How it moved from the start</h3>
    <div class="change" id="run-change"></div>
+   </div>
    <p class="statement" id="run-sentence" aria-live="polite"></p>
    <p class="small"><span data-many-runs>Bars start at zero and share one scale across the three profiles.</span> The arrows show the same numbers measured from the control. Their scale fits the selected gene and profile. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
   </div>
@@ -1307,8 +1410,10 @@ tr.key{outline-offset:-2.5px}
   <h2 id="trace-title" tabindex="-1">How did we get this number?</h2>
   <div class="walk">
    <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
+   <button class="enlarge" data-enlarge="trace-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the prediction steps" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button>
    <button class="play" id="play-trace"><svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span></button>
   </div>
+  <div id="trace-figure">
   <div id="prediction-path" role="group" aria-label="Steps from input to prediction">
    <button data-stage="control">Control<strong></strong></button>
    <button data-stage="reference">Reference<strong></strong></button>
@@ -1329,6 +1434,7 @@ tr.key{outline-offset:-2.5px}
     </div>
     <button class="share-part" data-share="step" aria-haspopup="dialog" hidden>Share this step</button>
    </div>
+  </div>
   </div>
  </article>
  <p class="prompt" id="model-tip"></p>
@@ -1464,7 +1570,8 @@ tr.key{outline-offset:-2.5px}
    <figcaption>Plate 11. Each dish represents a group. Icons are schematic.</figcaption>
   </figure>
   <div class="comparison">
-   <div class="chart-head"><h2 data-gene></h2><button class="scale-help" data-term="fold">How to read log₂</button></div>
+   <div class="chart-head"><h2 data-gene></h2><button class="scale-help" data-term="fold">How to read log₂</button><button class="enlarge" data-enlarge="study-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the study estimate" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
+   <div id="study-figure">
    <div id="study-result" aria-live="polite">
     <p id="study-value"></p><p id="study-reading"></p>
     <div id="study-axis" aria-hidden="true">
@@ -1475,6 +1582,7 @@ tr.key{outline-offset:-2.5px}
     </div>
    </div>
    <p class="small" id="study-note"></p>
+   </div>
   </div>
  </div>
  <div class="split-note distinction">
@@ -1871,6 +1979,15 @@ tr.key{outline-offset:-2.5px}
   <button class="next" id="tour-next" hidden></button>
  </div>
 </dialog>
+<dialog id="zoom" class="sheet" aria-labelledby="zoom-title" aria-describedby="zoom-note">
+ <div class="sheet-top">
+  <div><p id="zoom-kind"><i></i><span id="zoom-label"></span></p><h2 id="zoom-title" tabindex="-1" autofocus></h2></div>
+  <button class="close-sheet" aria-label="Close the enlarged chart">×</button>
+ </div>
+ <div id="zoom-body"></div>
+ <p id="zoom-note"></p>
+</dialog>
+<div class="toast" id="toast"><span id="toast-text" role="status"></span><button id="toast-close" aria-label="Dismiss this message">×</button></div>
 <div id="tour-chip" role="region" aria-label="Paused tour" hidden>
  <span id="tour-paused"></span>
  <div><button id="tour-stay">Stay here</button><button id="tour-return">Return to the tour</button></div>
@@ -2248,7 +2365,10 @@ for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("change", () => rememberPart(""));
 }
 byId("reset").addEventListener("click", () => {
+  const same = preset.value === "0";
   choosePreset(0);
+  notify(same ? "This is already the first example." :
+    "Back to the first example: start 8, typical change −3, correction +2.");
   rememberPart("");
 });
 byId("save").addEventListener("click", () => {
@@ -2274,14 +2394,22 @@ function encodeCsv(rows) {
 }
 function saveFile(name, csv) {
   const mime = name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : "text/plain";
-  const url = URL.createObjectURL(new Blob([csv], {type: mime + ";charset=utf-8"}));
   const a = el("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try {
+    if (!("download" in a)) throw Error("No downloads");
+    const file = new Blob([csv], {type: mime + ";charset=utf-8"});
+    const url = URL.createObjectURL(file);
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify("Sent " + name + " (" + fileSize(file.size) + ") to your browser. Look in its downloads.");
+  } catch {
+    a.remove();
+    notify("This browser could not save " + name + " from the page. Open the guide in Edge, Chrome, Firefox or Safari.", true);
+  }
 }
 
 // Identical integer arithmetic to examples/synthetic_counts.py.
@@ -2589,6 +2717,8 @@ function showStudy(row, r) {
   fill("study-value", measured ? signed(effect, 3) + " log₂ fold change" : "No estimate");
   fill("study-reading", stateOfStudy(row));
   byId("study-axis").hidden = !measured;
+  // There is nothing to enlarge without an estimate.
+  document.querySelector('[data-enlarge="study-figure"]').hidden = !measured;
   if (measured) {
     const small = drawEffect(effect, Number(row.standard_error), gene);
     fill("study-note", studyPrecision(row) + (small ? " That is too small to draw on this scale." : ""));
@@ -2666,7 +2796,10 @@ function studySummary() {
     cfg.generated_tokens.toLocaleString("en-US") + " tokens" + (cfg.max_new_tokens > 8192 ? " (extended budget)" : ""));
 }
 window.addEventListener("beforeprint", studySummary);
-byId("print-report").addEventListener("click", () => { studySummary(); window.print(); });
+byId("print-report").addEventListener("click", () => {
+  studySummary();
+  try { window.print(); } catch { notify("This browser cannot print from the page. Save the gene CSV instead.", true); }
+});
 byId("save-gene").addEventListener("click", () => {
   const r = predictions.get(gene), s = study.get(gene);
   const columns = ["gene","profile","control_processed","reference_processed","prediction_processed",
@@ -3310,6 +3443,8 @@ function showDefinition(trigger, sticky = false) {
   const tip = byId(trigger.getAttribute("aria-describedby"));
   currentDefinition = {trigger, tip, sticky};
   trigger.dataset.open = "";
+  // Everything outside an open dialog is behind it, including this text.
+  (trigger.closest("dialog") || document.body).append(tip);
   lightPart(trigger);
   tip.hidden = false;
   positionDefinition();
@@ -4001,6 +4136,7 @@ shareLink.addEventListener("click",()=>shareLink.select());
 byId("copy-link").addEventListener("click",async ()=>{
   if (!data.publicEdition || !shareSheet.open) return;
   const value=shareLink.value;
+  fill("copy-status","");
   try {
     await navigator.clipboard.writeText(value);
     if (shareSheet.open && shareLink.value===value) fill("copy-status","Link copied.");
@@ -4010,6 +4146,90 @@ byId("copy-link").addEventListener("click",async ()=>{
     shareLink.select();
     fill("copy-status","Link selected. Use Copy on your device or press Ctrl+C or ⌘C.");
   }
+});
+
+// Say what an action did, and no more than the page can know. A browser does
+// not report whether a download was saved, so the message says it was sent.
+const notice = byId("toast");
+let noticeTimer;
+function notify(text, failed = false) {
+  clearTimeout(noticeTimer);
+  notice.classList.toggle("failed", failed);
+  // Repeating the same action should be announced again.
+  fill("toast-text", "");
+  notice.classList.add("shown");
+  requestAnimationFrame(() => fill("toast-text", text));
+  if (!failed) noticeTimer = setTimeout(dismiss, 7000);
+}
+function dismiss() {
+  clearTimeout(noticeTimer);
+  notice.classList.remove("shown");
+  fill("toast-text", "");
+}
+byId("toast-close").addEventListener("click", dismiss);
+window.addEventListener("hashchange", dismiss);
+// Make way for a control that takes the focus underneath the message.
+document.addEventListener("focusin", event => {
+  if (!notice.classList.contains("shown") || notice.contains(event.target)) return;
+  const a = event.target.getBoundingClientRect(), b = notice.getBoundingClientRect();
+  if (a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right) dismiss();
+});
+function fileSize(bytes) {
+  return bytes < 1000 ? bytes + " bytes" : bytes < 1e6 ? Math.round(bytes / 1000) + " KB" : (bytes / 1e6).toFixed(1) + " MB";
+}
+
+// Enlarge a chart. The chart itself moves into the dialog and back, so there is
+// never a second copy to fall out of step, and its controls keep working.
+const zoom = byId("zoom");
+const processed = value => fmt(value, 4) + " processed RNA units";
+const figures = [
+  {id:"anatomy", kind:"", label:"Schematic drawing", title:() => "A cell and a magnified piece of RNA",
+    note:() => "The drawing does not show expression levels. Use the + marks to see what each part does."},
+  {id:"bars", kind:"observed", label:"Measured RNA", title:() => "Highest RNA levels in profile " + focusProfile,
+    note:() => "Bars start at zero, and a full bar is " + processed(maximum) + " in every profile. Pick a gene to follow it."},
+  {id:"gene-values", kind:"observed", label:"Measured RNA", title:() => gene + " in three measured profiles",
+    note:() => "Processed RNA units. Bars start at zero, and a full bar is the highest of the three."},
+  {id:"sim-figure", kind:"synthetic", label:"Simulated with made-up numbers", title:() => "One fictional gene",
+    note:() => "Made-up units. The arrows show the same steps, measured from the start."},
+  {id:"resampled-figure", kind:"synthetic", label:"Simulated input, real CellGemma run", title:() => gene + " with measured and simulated input",
+    note:() => "Processed RNA units. Hatched bars are simulated. The last two bars come from saved model runs."},
+  {id:"run-figure", kind:"recorded", label:"Predicted by CellGemma, saved output", title:() => gene + " from profile " + info.profile,
+    note:() => "Processed RNA units. Bars start at zero. The arrows measure from the control, on their own scale."},
+  {id:"trace-figure", kind:"recorded", label:"Predicted by CellGemma, saved output", title:() => "Steps to the prediction for " + gene + ", profile " + info.profile,
+    note:() => "Processed RNA units. The dashed line is the control level. The scale fits this gene."},
+  {id:"study-figure", kind:"published", label:"Published group estimate", title:() => gene + " in the Tahoe-100M study",
+    note:() => "A comparison of two groups on a log₂ scale. It does not use the model’s units."},
+];
+let zoomed;
+for (const figure of figures) {
+  const button = document.querySelector('[data-enlarge="' + figure.id + '"]');
+  button.addEventListener("click", () => {
+    const node = byId(figure.id), place = document.createComment(figure.id);
+    zoom.dataset.chapter = page;
+    zoom.dataset.figure = figure.id;
+    fill("zoom-title", figure.title());
+    fill("zoom-note", figure.note());
+    byId("zoom-kind").className = "kicker " + figure.kind;
+    fill("zoom-label", figure.label);
+    node.replaceWith(place);
+    byId("zoom-body").append(node);
+    zoomed = {node, place, button};
+    openSheet(zoom);
+    const body = byId("zoom-body");
+    if (body.scrollWidth > body.clientWidth + 1) {
+      body.scrollLeft = 0;
+      byId("zoom-note").append(" Scroll sideways to see all of it.");
+    }
+  });
+}
+zoom.addEventListener("close", () => {
+  if (!zoomed) return;
+  const {node, place, button} = zoomed;
+  zoomed = null;
+  closeDefinition();
+  place.replaceWith(node);
+  // Following a link closes the dialog too. Focus then belongs to the new page.
+  if (button.offsetParent) button.focus({preventScroll:true});
 });
 startGuide();</script>
 </body></html>

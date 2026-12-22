@@ -351,7 +351,10 @@ for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("change", () => rememberPart(""));
 }
 byId("reset").addEventListener("click", () => {
+  const same = preset.value === "0";
   choosePreset(0);
+  notify(same ? "This is already the first example." :
+    "Back to the first example: start 8, typical change −3, correction +2.");
   rememberPart("");
 });
 byId("save").addEventListener("click", () => {
@@ -377,14 +380,22 @@ function encodeCsv(rows) {
 }
 function saveFile(name, csv) {
   const mime = name.endsWith(".csv") ? "text/csv" : name.endsWith(".json") ? "application/json" : "text/plain";
-  const url = URL.createObjectURL(new Blob([csv], {type: mime + ";charset=utf-8"}));
   const a = el("a");
-  a.href = url;
-  a.download = name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  try {
+    if (!("download" in a)) throw Error("No downloads");
+    const file = new Blob([csv], {type: mime + ";charset=utf-8"});
+    const url = URL.createObjectURL(file);
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify("Sent " + name + " (" + fileSize(file.size) + ") to your browser. Look in its downloads.");
+  } catch {
+    a.remove();
+    notify("This browser could not save " + name + " from the page. Open the guide in Edge, Chrome, Firefox or Safari.", true);
+  }
 }
 
 // Identical integer arithmetic to examples/synthetic_counts.py.
@@ -692,6 +703,8 @@ function showStudy(row, r) {
   fill("study-value", measured ? signed(effect, 3) + " log₂ fold change" : "No estimate");
   fill("study-reading", stateOfStudy(row));
   byId("study-axis").hidden = !measured;
+  // There is nothing to enlarge without an estimate.
+  document.querySelector('[data-enlarge="study-figure"]').hidden = !measured;
   if (measured) {
     const small = drawEffect(effect, Number(row.standard_error), gene);
     fill("study-note", studyPrecision(row) + (small ? " That is too small to draw on this scale." : ""));
@@ -769,7 +782,10 @@ function studySummary() {
     cfg.generated_tokens.toLocaleString("en-US") + " tokens" + (cfg.max_new_tokens > 8192 ? " (extended budget)" : ""));
 }
 window.addEventListener("beforeprint", studySummary);
-byId("print-report").addEventListener("click", () => { studySummary(); window.print(); });
+byId("print-report").addEventListener("click", () => {
+  studySummary();
+  try { window.print(); } catch { notify("This browser cannot print from the page. Save the gene CSV instead.", true); }
+});
 byId("save-gene").addEventListener("click", () => {
   const r = predictions.get(gene), s = study.get(gene);
   const columns = ["gene","profile","control_processed","reference_processed","prediction_processed",

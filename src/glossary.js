@@ -153,6 +153,8 @@ function showDefinition(trigger, sticky = false) {
   const tip = byId(trigger.getAttribute("aria-describedby"));
   currentDefinition = {trigger, tip, sticky};
   trigger.dataset.open = "";
+  // Everything outside an open dialog is behind it, including this text.
+  (trigger.closest("dialog") || document.body).append(tip);
   lightPart(trigger);
   tip.hidden = false;
   positionDefinition();

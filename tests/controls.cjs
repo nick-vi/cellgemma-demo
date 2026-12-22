@@ -47,8 +47,10 @@ module.exports = async function checkControls(browser, engine, html, width) {
     await checkCell(context);
     await checkTour(context);
     await checkMovement(context);
+    await checkEnlarged(context);
+    await checkFeedback(context);
     assert.deepEqual(problems, []);
-    console.log(width + "px: fixed bars, focus, definitions on short screens, cell parts, tour in context, movement");
+    console.log(width + "px: fixed bars, focus, definitions on short screens, cell parts, tour in context, movement, enlarged charts, messages");
   } finally {
     await page.close();
   }
@@ -289,4 +291,112 @@ async function checkMovement({page, $, load, activate}) {
   assert.equal(await name("#glossary"), "none");
   await activate("#glossary .close-sheet");
   assert.equal(await name("#page-model .band .intro"), "none");
+}
+
+async function checkEnlarged({page, $, load, activate, width, checkLayout, settle}) {
+  const cases = [["profile","anatomy",/Schematic/,/does not show expression/], ["profile","bars",/Measured/,/full bar is 3\.0460/],
+    ["profile","gene-values",/Measured/,/start at zero/], ["simulate","sim-figure",/made-up/,/Made-up units/],
+    ["simulate","resampled-figure",/Simulated input/,/Hatched bars are simulated/], ["model","run-figure",/saved output/,/their own scale/],
+    ["model","trace-figure",/saved output/,/dashed line/], ["study","study-figure",/Published/,/log₂/]];
+  assert.deepEqual(await page.evaluate(() => figures.map(f => f.id).sort()), cases.map(c => c[1]).sort());
+  const plot = {"anatomy":"svg", "bars":".track", "gene-values":".track", "sim-figure":".path-plot",
+    "resampled-figure":".track", "run-figure":".level-row .track", "trace-figure":".path-plot", "study-figure":".line"};
+  let first = true;
+  for (const [chapter, id, kind, note] of cases) {
+    if (first || !page.url().includes("#" + chapter)) await load("#" + chapter + "/MDM2/A");
+    first = false;
+    const button = '[data-enlarge="' + id + '"]', mark = "#" + id + " " + plot[id];
+    if (!await $(button).isVisible()) continue;
+    const at = () => $("#" + id).evaluate(node => [node.parentElement.className || node.parentElement.id,
+      Array.from(node.parentElement.children).indexOf(node)].join());
+    const home = await at(), words = await $("#" + id).textContent(), small = await $(mark).first().boundingBox();
+    await activate(button);
+    assert(await $("#zoom").isVisible());
+    assert.equal(await page.evaluate(() => document.activeElement.id), "zoom-title");
+    assert.match(await $("#zoom-label").textContent(), kind);
+    assert.match(await $("#zoom-note").textContent(), note);
+    if (chapter !== "simulate" && id !== "anatomy" && id !== "bars") assert.match(await $("#zoom-title").textContent(), /MDM2/);
+    assert.equal(await $("#zoom #" + id).textContent(), words, "The enlarged chart shows the same values");
+    const large = await $(mark).first().boundingBox();
+    assert(large.width * large.height > small.width * small.height * 1.3, id + " should be larger at " + width);
+    await checkLayout();
+    if (id === "anatomy") {
+      const wide = await $("#zoom-body").evaluate(b => b.scrollWidth > b.clientWidth + 1);
+      assert.equal(wide, width <= 700);
+      assert.equal(/Scroll sideways/.test(await $("#zoom-note").textContent()), wide);
+      // Focusing the part furthest right has to bring it into view.
+      const last = $("#zoom .pin").last();
+      await last.focus();
+      await settle(() => { const r = document.activeElement.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; });
+      await page.keyboard.press("Escape");
+      // A definition opened from inside has to appear in front of the dialog.
+      await $("#zoom .pin").first().focus();
+      const seen = await $(".definition:visible").evaluate(tip => {
+        const r = tip.getBoundingClientRect();
+        return tip.contains(document.elementFromPoint(r.left + 20, r.top + 20));
+      });
+      assert(seen);
+      await page.keyboard.press("Escape");
+      assert.equal(await $(".definition:visible").count(), 0);
+      assert(await $("#zoom").isVisible(), "The first Escape closes only the definition");
+    }
+    if (id === "sim-figure") {
+      await activate('#zoom [data-sim-step="1"]');
+      assert.equal(await $("#sim-step strong").textContent(), "8 − 3 = 5");
+      await activate('#zoom [data-sim-step="3"]');
+    }
+    if (id === "run-figure") await activate("#zoom .close-sheet");
+    else await page.keyboard.press("Escape");
+    await settle(() => !zoom.open && !zoomed);
+    assert.equal(await at(), home, "The chart goes back to its place");
+    assert(await $(button).evaluate(b => b === document.activeElement), "Focus returns to the button for " + id);
+  }
+  await load("#study/TMEM176A/A");
+  assert(await $('[data-enlarge="study-figure"]').isHidden(), "Nothing to enlarge without an estimate");
+  // Leaving through the browser's history also puts the chart back.
+  await load("#profile/MDM2/A");
+  await activate('nav a[href^="#model"]');
+  await $("#page-model").waitFor();
+  await activate('[data-enlarge="run-figure"]');
+  await page.goBack();
+  await $("#page-profile").waitFor();
+  await settle(() => !zoom.open && !zoomed);
+  assert.equal(await $("#page-model #run-figure").count(), 1);
+}
+
+async function checkFeedback({page, $, load, activate, settle, checkLayout}) {
+  const said = async pattern => {
+    await settle(() => byId("toast-text").textContent);
+    assert.match(await $("#toast-text").textContent(), pattern);
+    assert(await $("#toast").isVisible());
+  };
+  await load("#simulate/MDM2/A");
+  const [download] = await Promise.all([page.waitForEvent("download"), activate("#save")]);
+  assert.equal(download.suggestedFilename(), "synthetic-example.csv");
+  await said(/^Sent synthetic-example\.csv \(\d+ bytes\) to your browser/);
+  await checkLayout();
+  const box = await $("#toast").boundingBox();
+  assert(box.y + box.height <= await page.evaluate(() => clearArea()[1] + 1), "The message stays clear of the chapters");
+  await activate("#toast-close");
+  assert(await $("#toast").isHidden());
+  await activate("#reset");
+  await said(/already the first example/);
+  await $("#adjust").focus();
+  await page.keyboard.press("ArrowRight");
+  await activate("#toast-close");
+  await activate("#reset");
+  await said(/start 8, typical change −3, correction \+2/);
+  assert.equal(await $("#adjust").inputValue(), "2");
+  // A failure the page can detect is reported, and stays until dismissed.
+  await page.evaluate(() => { URL.createObjectURL = () => { throw Error("Blocked"); }; });
+  await activate("#save");
+  await settle(() => /could not save synthetic-example\.csv/.test(byId("toast-text").textContent));
+  assert(await $("#toast").evaluate(node => node.classList.contains("failed")));
+  assert.equal(await $("a[download]").count(), 0);
+  await activate('nav a[href^="#study"]');
+  await $("#page-study").waitFor();
+  assert(await $("#toast").isHidden());
+  await page.evaluate(() => { window.print = () => { throw Error("Unavailable"); }; });
+  await activate("#print-report");
+  await said(/cannot print/);
 }

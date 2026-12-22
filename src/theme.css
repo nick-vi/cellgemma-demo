@@ -36,11 +36,11 @@
   }
 }
 /* One chapter, one kind of evidence. */
-section,#tour{--accent:var(--ink);--mark:var(--rule);--tint:var(--shade);--band:var(--tools-band);--on-band:#fff;--on-band-soft:#dbe7ee;--button-text:var(--panel)}
-#page-profile,#tour{--accent:var(--measured-text);--mark:var(--mark-measured);--tint:var(--measured-tint);--band:var(--measured-band);--on-band-soft:#d3efe5}
-#page-simulate{--accent:var(--simulated-text);--mark:var(--mark-simulated);--tint:var(--simulated-tint);--band:var(--simulated-band);--on-band:#2c1a00;--on-band-soft:#472b00}
-#page-model,#tour[data-step="1"]{--accent:var(--predicted-text);--mark:var(--mark-predicted);--tint:var(--predicted-tint);--band:var(--predicted-band);--on-band-soft:#e2dbfb}
-#page-study,#tour[data-step="2"]{--accent:var(--published-text);--mark:var(--mark-published);--tint:var(--published-tint);--band:var(--published-band);--on-band:#06283d;--on-band-soft:#123c55}
+section,#tour,#zoom{--accent:var(--ink);--mark:var(--rule);--tint:var(--shade);--band:var(--tools-band);--on-band:#fff;--on-band-soft:#dbe7ee;--button-text:var(--panel)}
+#page-profile,#tour,#zoom[data-chapter=profile]{--accent:var(--measured-text);--mark:var(--mark-measured);--tint:var(--measured-tint);--band:var(--measured-band);--on-band-soft:#d3efe5}
+#page-simulate,#zoom[data-chapter=simulate]{--accent:var(--simulated-text);--mark:var(--mark-simulated);--tint:var(--simulated-tint);--band:var(--simulated-band);--on-band:#2c1a00;--on-band-soft:#472b00}
+#page-model,#tour[data-step="1"],#zoom[data-chapter=model]{--accent:var(--predicted-text);--mark:var(--mark-predicted);--tint:var(--predicted-tint);--band:var(--predicted-band);--on-band-soft:#e2dbfb}
+#page-study,#tour[data-step="2"],#zoom[data-chapter=study]{--accent:var(--published-text);--mark:var(--mark-published);--tint:var(--published-tint);--band:var(--published-band);--on-band:#06283d;--on-band-soft:#123c55}
 @media screen {
   [data-theme=dark] #page-simulate{--on-band:#fff3dc;--on-band-soft:#f6dfb5}
   [data-theme=dark] #page-study{--on-band:#fff;--on-band-soft:#d2e9f7}
