@@ -156,7 +156,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  </div>
  <div class="spread split">
-  <div class="knobs">
+  <div class="knobs"><div class="beside">
    <h2>Adjust the example</h2>
    <label class="picker" for="preset">Example</label>
    <select id="preset"></select>
@@ -165,7 +165,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    <div class="slider"><label for="adjust">Extra correction</label><output id="adjust-out" for="adjust"></output><input id="adjust" type="range" min="-5" max="5" step="1" value="2" aria-describedby="adjust-note"></div>
    <p class="small" id="adjust-note" hidden></p>
    <div class="tools"><button id="reset">Reset</button><button id="save">Save this row ↓</button></div>
-  </div>
+  </div></div>
   <div class="comparison">
     <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span><button class="enlarge" data-enlarge="sim-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the fictional example" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
     <div id="sim-figure">

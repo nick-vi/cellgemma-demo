@@ -152,7 +152,7 @@ main>section{--pad:max(4cqw,(100cqw - 1120px) / 2);padding:0 var(--pad)}
 .band .project-links{margin:20px 0 0}
 
 /* The main figure in each chapter: controls or picture beside the reading. */
-.spread{display:grid;grid-template-columns:43% 57%;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.spread{display:grid;grid-template-columns:43% 57%;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;overflow:clip}
 .split,.result-grid{grid-template-columns:37% 63%}
 .measure,.comparison,.knobs{padding:clamp(20px,3vw,36px);min-width:0}
 .measure,.comparison{display:flex;flex-direction:column;justify-content:center}
@@ -160,6 +160,8 @@ main>section{--pad:max(4cqw,(100cqw - 1120px) / 2);padding:0 var(--pad)}
 .plate svg{width:100%;max-width:465px;display:block}
 figcaption{text-align:center;padding:0 14px;color:var(--body)}
 .knobs{background:var(--tint)}
+/* The sliders stay next to the taller chart that they change. */
+@media(min-width:701px) and (min-height:680px){.beside{position:sticky;top:calc(var(--bar,0px) + 24px)}}
 .knobs .small{color:var(--body)}
 .knobs h2+.small{margin-top:7px}
 .chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
@@ -907,7 +909,8 @@ tr.key{outline-offset:-2.5px}
 .enlarge{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:5px 10px;border-color:transparent;background:none;color:var(--accent);font-size:15px}
 .enlarge svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .chart-head>.enlarge,.walk>.enlarge{margin-right:-10px}
-.chart-head>h2{margin-right:auto}
+.chart-head>h2,.walk>p{flex:1 1 0;min-width:min-content}
+.chart-head:has(.enlarge){flex-wrap:nowrap}
 .follow>div:last-child>.enlarge{margin:10px 0 0 -10px}
 #zoom{width:min(1080px,100% - 24px);max-height:calc(100dvh - 24px);border-top:7px solid var(--mark)}
 #zoom .sheet-top{position:sticky;top:0;z-index:2;background:var(--panel);padding-bottom:12px}
@@ -961,11 +964,15 @@ tr.key{outline-offset:-2.5px}
 #toast-close{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;font:400 26px/1 Arial,sans-serif}
 #toast-close:focus-visible{outline-color:currentColor;outline-offset:-4px}
 
-@media(max-width:700px){
- .chart-head>.enlarge span,.walk>.enlarge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:900px){
+ .chart-head>.enlarge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .enlarge{min-width:44px;min-height:44px}
- .chart-head:has(.enlarge){gap:4px 6px}
+ .chart-head:has(.enlarge){gap:6px}
  .chart-head>.enlarge{padding:0}
+}
+@media(max-width:700px){
+ .walk>.enlarge span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .walk>p{flex-basis:100%}
  .walk>.enlarge{margin:0;border-color:currentColor}
  .walk>.play{flex:1 1 60%}
  #zoom{width:100%;height:100dvh;max-height:none;margin:0;border-width:7px 0 0;border-radius:0}
@@ -1260,7 +1267,7 @@ tr.key{outline-offset:-2.5px}
  <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
  </div>
  <div class="spread split">
-  <div class="knobs">
+  <div class="knobs"><div class="beside">
    <h2>Adjust the example</h2>
    <label class="picker" for="preset">Example</label>
    <select id="preset"></select>
@@ -1269,7 +1276,7 @@ tr.key{outline-offset:-2.5px}
    <div class="slider"><label for="adjust">Extra correction</label><output id="adjust-out" for="adjust"></output><input id="adjust" type="range" min="-5" max="5" step="1" value="2" aria-describedby="adjust-note"></div>
    <p class="small" id="adjust-note" hidden></p>
    <div class="tools"><button id="reset">Reset</button><button id="save">Save this row ↓</button></div>
-  </div>
+  </div></div>
   <div class="comparison">
     <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span><button class="enlarge" data-enlarge="sim-figure" aria-haspopup="dialog" aria-controls="zoom" aria-label="Enlarge the fictional example" title="Enlarge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg><span>Enlarge</span></button></div>
     <div id="sim-figure">

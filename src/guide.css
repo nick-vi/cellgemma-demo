@@ -72,7 +72,7 @@ main>section{--pad:max(4cqw,(100cqw - 1120px) / 2);padding:0 var(--pad)}
 .band .project-links{margin:20px 0 0}
 
 /* The main figure in each chapter: controls or picture beside the reading. */
-.spread{display:grid;grid-template-columns:43% 57%;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.spread{display:grid;grid-template-columns:43% 57%;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;overflow:clip}
 .split,.result-grid{grid-template-columns:37% 63%}
 .measure,.comparison,.knobs{padding:clamp(20px,3vw,36px);min-width:0}
 .measure,.comparison{display:flex;flex-direction:column;justify-content:center}
@@ -80,6 +80,8 @@ main>section{--pad:max(4cqw,(100cqw - 1120px) / 2);padding:0 var(--pad)}
 .plate svg{width:100%;max-width:465px;display:block}
 figcaption{text-align:center;padding:0 14px;color:var(--body)}
 .knobs{background:var(--tint)}
+/* The sliders stay next to the taller chart that they change. */
+@media(min-width:701px) and (min-height:680px){.beside{position:sticky;top:calc(var(--bar,0px) + 24px)}}
 .knobs .small{color:var(--body)}
 .knobs h2+.small{margin-top:7px}
 .chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
