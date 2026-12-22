@@ -1,0 +1,64 @@
+/* Color names the kind of evidence, everywhere in the guide:
+   green is measured, amber is simulated, violet is predicted, blue is published.
+   Shape repeats the message (circle, dashed square, diamond, square), and
+   simulated values are hatched, so nothing depends on color alone.
+   --mark-* fill charts and were checked against each other for color-vision
+   differences on both backgrounds. --*-text and --*-band carry words. */
+:root {
+  color-scheme:light;
+  --paper:#f3f6f7; --panel:#fff; --ink:#13293a; --body:#304a5c; --muted:#4d6576;
+  --line:#d3dee4; --rule:#8ea3b0; --rail:#e6edf0; --shade:#e9eff2;
+  --veil:rgb(9 28 42 / .56); --bubble:#13293a; --bubble-text:#fff; --focus:#5636b8;
+
+  --mark-measured:#007a5e; --mark-simulated:#b86200; --mark-predicted:#5636b8; --mark-published:#0a84c9; --mark-reference:#647b8b;
+  --measured-text:#006a52; --simulated-text:#854300; --predicted-text:#5030b0; --published-text:#07608f; --reference-text:#4d6576;
+  --measured-tint:#dcf3ea; --simulated-tint:#ffefd2; --predicted-tint:#ebe7fc; --published-tint:#def0fb;
+  --measured-band:#00594a; --simulated-band:#f9bd48; --predicted-band:#40278f; --published-band:#a5d8f6; --tools-band:#1c3547;
+  --hatch-band:#efac2f;
+
+  --display:"DIN Alternate",Bahnschrift,"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;
+  --text:"Avenir Next","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+/* The printed summary always uses the light palette. */
+@media screen {
+  :root[data-theme=dark] {
+    color-scheme:dark;
+    --paper:#0f1f2a; --panel:#182b38; --ink:#eef6fa; --body:#cbdde7; --muted:#a9c0cd;
+    --line:#33495a; --rule:#7791a2; --rail:#2b4151; --shade:#223745;
+    --veil:rgb(2 9 14 / .74); --bubble:#e6f1f7; --bubble-text:#10293a; --focus:#ffd37a;
+
+    --mark-measured:#12a070; --mark-simulated:#c98a10; --mark-predicted:#7d5cec; --mark-published:#48a6ea; --mark-reference:#8ba2b2;
+    --measured-text:#62dcb1; --simulated-text:#f5bd58; --predicted-text:#c2b1ff; --published-text:#8fcdf8; --reference-text:#b3c7d3;
+    --measured-tint:#14382f; --simulated-tint:#3d2e14; --predicted-tint:#2b2750; --published-tint:#163a52;
+    --measured-band:#004a3d; --simulated-band:#5a3c05; --predicted-band:#362180; --published-band:#0f4463; --tools-band:#22394a;
+    --hatch-band:#664609;
+  }
+}
+/* One chapter, one kind of evidence. */
+section,#tour{--accent:var(--ink);--mark:var(--rule);--tint:var(--shade);--band:var(--tools-band);--on-band:#fff;--on-band-soft:#dbe7ee;--button-text:var(--panel)}
+#page-profile,#tour{--accent:var(--measured-text);--mark:var(--mark-measured);--tint:var(--measured-tint);--band:var(--measured-band);--on-band-soft:#d3efe5}
+#page-simulate{--accent:var(--simulated-text);--mark:var(--mark-simulated);--tint:var(--simulated-tint);--band:var(--simulated-band);--on-band:#2c1a00;--on-band-soft:#472b00}
+#page-model,#tour[data-step="1"]{--accent:var(--predicted-text);--mark:var(--mark-predicted);--tint:var(--predicted-tint);--band:var(--predicted-band);--on-band-soft:#e2dbfb}
+#page-study,#tour[data-step="2"]{--accent:var(--published-text);--mark:var(--mark-published);--tint:var(--published-tint);--band:var(--published-band);--on-band:#06283d;--on-band-soft:#123c55}
+@media screen {
+  [data-theme=dark] #page-simulate{--on-band:#fff3dc;--on-band-soft:#f6dfb5}
+  [data-theme=dark] #page-study{--on-band:#fff;--on-band-soft:#d2e9f7}
+
+  /* The illustrations stay portable SVG files. Restyle only their labels. */
+  [data-theme=dark] .anatomy svg text:last-child,
+  [data-theme=dark] .study-grid svg text{fill:var(--ink)}
+  [data-theme=dark] .anatomy svg g[font-family] path,
+  [data-theme=dark] .anatomy svg [stroke-dasharray="3 4"]{stroke:var(--ink)}
+  [data-theme=dark] .study-grid svg text[fill="#075d57"]{fill:var(--measured-text)}
+  [data-theme=dark] .study-grid svg text[fill="#204e7e"]{fill:var(--published-text)}
+  [data-theme=dark] .model-graphic svg>rect{fill:var(--panel)}
+  [data-theme=dark] .model-graphic svg>g>text:not([fill]),
+  [data-theme=dark] .model-graphic svg [fill="#405972"]{fill:var(--ink)}
+  [data-theme=dark] .model-graphic svg [stroke="#405972"]{stroke:var(--muted)}
+  [data-theme=dark] .model-graphic svg [fill="#cbefe7"]{fill:var(--measured-tint)}
+  [data-theme=dark] .model-graphic svg [fill="#dfe9f1"],
+  [data-theme=dark] .model-graphic svg [fill="#16394e"]{fill:var(--rail)}
+  [data-theme=dark] .model-graphic svg rect[fill="#fff"]{fill:var(--shade)}
+  [data-theme=dark] .model-graphic svg [fill="#6454bd"]{fill:var(--mark-predicted)}
+}

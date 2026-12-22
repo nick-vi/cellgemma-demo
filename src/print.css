@@ -1,0 +1,35 @@
+/* One A4 page for the selected gene. The screen layout is never printed. */
+#printout{display:none}
+@page{margin:16mm 17mm;size:A4}
+@media print{
+ body>*{display:none!important}
+ body{background:#fff;color:var(--ink);font-size:11pt;line-height:1.46}
+ #printout{display:block!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printout p{margin:0 0 6pt}
+ .paper-mast{display:flex;align-items:baseline;justify-content:space-between;border-bottom:4pt solid var(--mark-measured);padding-bottom:7pt}
+ .paper-mast b{font:700 14pt/1.2 var(--display)}
+ .paper-mast span,.paper-credits{color:var(--muted);font-size:9.5pt}
+ #printout h1{font-size:29pt;margin:14pt 0 6pt;overflow-wrap:anywhere}
+ #printout h2{font-size:15.5pt;margin:15pt 0 5pt;display:flex;align-items:center;gap:8pt}
+ #printout h2 b{--mark:var(--mark-measured);position:relative;display:grid;place-items:center;width:18pt;height:18pt;font-size:10.5pt;line-height:1}
+ #printout h2 b::before{content:"";position:absolute;inset:0;border:1.5pt solid var(--mark);border-radius:50%}
+ #printout h2:nth-of-type(2) b{--mark:var(--mark-predicted)}
+ #printout h2:nth-of-type(2) b::before{inset:1.5pt;border-radius:1pt;transform:rotate(45deg)}
+ #printout h2:nth-of-type(3) b{--mark:var(--mark-published)}
+ #printout h2:nth-of-type(3) b::before{border-radius:2pt}
+ #paper-levels{margin:9pt 0;display:grid;gap:5pt}
+ #paper-levels>div{--mark:var(--mark-reference);display:grid;grid-template-columns:66pt 1fr 62pt;align-items:center;gap:8pt;font-weight:600;font-size:10.5pt}
+ #paper-levels>div:first-child{--mark:var(--mark-measured)}
+ #paper-levels>div:last-child{--mark:var(--mark-predicted)}
+ #paper-levels .track{height:10pt}
+ /* A border prints even when the browser leaves out background colors. */
+ #paper-levels .track i{height:0;border-top:10pt solid var(--mark);border-radius:0;background:none}
+ #paper-levels>div>span:last-child{font:700 11.5pt var(--display);text-align:right}
+ #paper-numbers{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin:9pt 0;padding:6pt 0}
+ #paper-numbers span{font-size:9.5pt;color:var(--muted)}
+ #paper-numbers span+span{border-left:1px solid var(--line);padding-left:12pt}
+ #paper-numbers strong{display:block;font:700 13pt/1.3 var(--display);color:var(--ink)}
+ #paper-limits{border-top:1px solid var(--line);padding-top:8pt;margin-top:10pt!important;font-weight:600}
+ .paper-credits{border-top:1px solid var(--line);padding-top:8pt;margin-top:10pt}
+ .paper-credits a{color:inherit;margin:0;display:inline;font-size:inherit}
+}

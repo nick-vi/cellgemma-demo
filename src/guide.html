@@ -36,29 +36,29 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M6.5 10 5 11.5a5 5 0 0 0 7.5 7.5l2.3-2.3m-5.6-9.4L11.5 5a5 5 0 0 1 7.5 7.5L17.5 14"/></svg>
     <span>Share</span>
    </button>
+   <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 14.2a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/><path d="M18 3v6m-3-3h6"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
+   </button>
   </div>
   <form id="lookup" role="search" aria-label="Look up a gene">
    <label for="symbol">Follow a gene</label>
    <div class="search-box">
     <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
     <datalist id="suggestions"></datalist>
-    <button type="submit">Look up <span aria-hidden="true">→</span></button>
+    <button type="submit">Look up</button>
    </div>
   </form>
  </div>
  <p id="search-status" role="status" aria-atomic="true"></p>
  <div class="chapter-row">
  <nav class="sections" aria-label="Guide chapters">
-  <a href="#profile"><span>01</span>Profile</a>
-  <a href="#simulate"><span>02</span>Simulate</a>
-  <a href="#model"><span>03</span>Prediction</a>
-  <a href="#study"><span>04</span>Study</a>
-  <a href="#sources"><span>05</span>Run &amp; data</a>
+  <a href="#profile"><span class="mark" data-kind="profile">1</span>Profile</a>
+  <a href="#simulate"><span class="mark" data-kind="simulate">2</span>Simulate</a>
+  <a href="#model"><span class="mark" data-kind="model">3</span>Prediction</a>
+  <a href="#study"><span class="mark" data-kind="study">4</span>Study</a>
+  <a href="#sources"><span class="mark" data-kind="sources">5</span>Run &amp; data</a>
  </nav>
- <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
-  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 14.2a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/><path d="M18 3v6m-3-3h6"/></svg>
-  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
- </button>
  <div class="level choices" role="group" aria-label="Explanation level">
   <button data-level="basics" aria-pressed="true">Basics</button>
   <button data-level="depth" aria-pressed="false">In depth</button>
@@ -66,26 +66,26 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  </div>
 </header>
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>
-<main class="shell" id="lesson" tabindex="-1">
+<main id="lesson" tabindex="-1">
 <section id="page-profile" aria-labelledby="profile-heading">
- <div class="welcome">
+ <div class="band welcome">
   <div class="intro">
-   <p class="kicker observed"><i></i>Interactive guide · No coding required</p>
+   <p class="kicker observed"><i></i>Measured RNA from lab-grown cells</p>
    <h1 id="profile-heading">What does CellGemma do?</h1>
-   <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
+   <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab. No coding needed.</p>
   </div>
   <div class="paths" role="group" aria-label="Choose where to start">
    <button id="open-tour" type="button" aria-haspopup="dialog" aria-controls="tour">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
-    <span>New here? <b>3-minute tour</b></span><span aria-hidden="true">→</span>
+    <span>New here? <b>3-minute tour</b></span>
    </button>
    <a id="research-path" href="#model">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
-    <span>Research <b>View results</b></span><span aria-hidden="true">→</span>
+    <span>Research <b>View results</b></span>
    </a>
    <a id="code-path" href="#sources">
     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>
-    <span>Code <b>Run locally</b></span><span aria-hidden="true">→</span>
+    <span>Code <b>Run locally</b></span>
    </a>
   </div>
  </div>
@@ -101,8 +101,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    <figcaption>Explore this illustration using the <b>+</b> marks.</figcaption>
   </figure>
   <div class="measure">
-   <p class="kicker observed"><i></i>Measured · A549 controls</p>
-   <div class="chart-head"><h2>Highest RNA levels</h2>
+      <div class="chart-head"><h2>Highest RNA levels</h2>
     <div class="choices" role="group" aria-label="Choose a control profile">
      <button data-profile="A" aria-pressed="true">A</button>
      <button data-profile="B" aria-pressed="false">B</button>
@@ -117,7 +116,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  <div class="follow split-note">
   <div><h2><span data-gene></span> across three profiles</h2>
    <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of <button data-term="a549">A549 cells</button>, a human lung cancer cell line. All three groups received a <button data-term="control">control</button> solution without the drug.</p>
-   <a href="#model">See the prediction for profile <span data-profile-run></span> →</a>
+   <a href="#model">See the prediction for profile <span data-profile-run></span></a>
   </div>
   <div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
  </div>
@@ -134,16 +133,18 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  </details>
  <p class="reading"><a data-gene-search target="_blank" rel="noreferrer"></a><a href="https://www.genome.gov/genetics-glossary/Gene-Expression" target="_blank" rel="noreferrer">Gene expression at NIH ↗</a></p>
  <p class="recap"><b>Takeaway</b> Even before treatment, groups of the same cell line can have different starting levels.</p>
- <div class="steps"><span>Source · Google DeepMind’s Tahoe sample</span><a class="next" href="#simulate">Try the arithmetic <span>→</span></a></div>
+ <div class="steps"><span>Source: Google DeepMind’s Tahoe sample</span><a class="next" href="#simulate">Try the arithmetic <span>→</span></a></div>
 </section>
 
 <section id="page-simulate" aria-labelledby="sim-heading" hidden>
+ <div class="band">
  <div class="intro">
-   <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
+   <p class="kicker synthetic"><i></i>Simulated with made-up numbers</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
    <p>Start at 8 and imagine the usual response is a drop of 3. That gives a <button data-term="reference">reference</button> of 5. A positive <button data-term="correction">correction</button> puts the result above that reference. Could it still be below 8?</p>
  </div>
  <button id="jump-simulation" hidden>Compare measured and simulated inputs <span aria-hidden="true">↓</span></button>
+ </div>
  <div class="spread split">
   <div class="knobs">
    <h2>Adjust the example</h2>
@@ -157,6 +158,8 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <div class="comparison">
     <div class="chart-head"><h2>One fictional gene</h2><span class="small">Made-up units</span></div>
     <div class="levels" id="sim-levels"></div>
+    <h3 class="chart-title">How it moved from the start</h3>
+    <div class="change" id="sim-change"></div>
     <p class="statement" id="sim-sentence" aria-live="polite"></p>
     <p class="small">You choose every value. This uses arithmetic only.</p>
   </div>
@@ -191,7 +194,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  </details>
  <article id="resampling" aria-labelledby="sampling-heading" hidden>
   <div class="intro">
-   <p class="kicker synthetic"><i></i>Simulated input · Real CellGemma run</p>
+   <p class="kicker synthetic"><i></i>Simulated input, real CellGemma run</p>
    <h2 id="sampling-heading" tabindex="-1">Can we give the model simulated data?</h2>
    <p>Yes. We used the RNA levels in profile A as weights for 30,000 draws with replacement. We kept all 19,720 real gene names and converted the counts to the model’s scale. We call this <button data-term="synthetic">synthetic profile</button> S.</p>
   </div>
@@ -219,7 +222,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
     <button class="share-part" data-share="comparison" aria-haspopup="dialog" hidden>Share this comparison</button>
    </div>
   </div>
-  <p class="prompt"><b>What this tests</b>Both predictions come from saved model runs. The starting data and the model’s sampling can both affect the result. The simulated counts come from A and provide no independent measurement of a drug response.</p>
+  <p class="prompt"><b>What this tests</b> Both predictions come from saved model runs. The starting data and the model’s sampling can both affect the result. The simulated counts come from A and provide no independent measurement of a drug response.</p>
   <details id="sim-files" class="notes">
    <summary>Reproduce the simulation <span>Recipe, code and all result files</span></summary>
    <div>
@@ -247,12 +250,14 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
 </section>
 
 <section id="page-model" aria-labelledby="model-heading" hidden>
+ <div class="band">
  <div class="intro">
-  <p class="kicker recorded"><i></i>CellGemma E4B · Saved model output</p>
+  <p class="kicker recorded"><i></i>Predicted by CellGemma E4B, saved output</p>
   <h1 id="model-heading">What did CellGemma predict?</h1>
   <p>This run asks how RNA levels might change after exposure to the drug panobinostat. It starts from <button data-term="control">control</button> profile <b data-profile-run></b>. The <button data-term="reference">reference</button> represents a typical response across many treatments. CellGemma predicts a <button data-term="correction">correction</button> to it.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for this prediction" data-runs></div><p>Switch starting profiles to see separate model runs. Each uses the same question.</p></div>
+ </div>
  <p class="in-depth" id="prediction-depth"></p>
  <p id="extended" class="notice" hidden>This diagnostic run allows up to 16,384 new tokens, twice the limit in Google’s example. The input and output together can exceed the model’s 16,384-token training window.</p>
  <p id="truncated" class="notice" hidden>This run reached its <button data-term="limit">output limit</button>. The list may be incomplete. A missing <button data-term="tag">tag</button> gives no proof that the gene would be unaffected.</p>
@@ -267,8 +272,10 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <div class="comparison">
    <div class="chart-head"><h2 data-gene></h2><span class="small">Processed RNA units</span></div>
    <div class="levels" id="run-levels"></div>
+   <h3 class="chart-title">How it moved from the start</h3>
+   <div class="change" id="run-change"></div>
    <p class="statement" id="run-sentence" aria-live="polite"></p>
-   <p class="small">Bars start at zero. The scale adjusts to the selected gene. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
+   <p class="small">Bars start at zero. The arrows show the same numbers measured from the control, on their own scale. Both scales adjust to the selected gene. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
   </div>
  </div>
  <article class="trace" aria-labelledby="trace-title">
@@ -327,24 +334,28 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
 </section>
 
 <section id="page-study" aria-labelledby="study-heading" hidden>
+ <div class="band">
  <div class="intro">
-  <p class="kicker observed"><i></i>Tahoe-100M · Published group estimates</p>
- <h1 id="study-heading">What did the lab observe?</h1>
+  <p class="kicker published"><i></i>Published group estimates from Tahoe-100M</p>
+  <h1 id="study-heading">What did the lab observe?</h1>
   <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
+ </div>
  <p class="in-depth" id="study-depth"></p>
  <div class="spread study-grid">
   <figure class="plate">@@STUDY@@
-   <figcaption>Plate 11 · Each dish represents a group. Icons are schematic.</figcaption>
+   <figcaption>Plate 11. Each dish represents a group. Icons are schematic.</figcaption>
   </figure>
   <div class="comparison">
    <div class="chart-head"><h2 data-gene></h2><button class="scale-help" data-term="fold">How to read log₂</button></div>
    <div id="study-result" aria-live="polite">
     <p id="study-value"></p><p id="study-reading"></p>
     <div id="study-axis" aria-hidden="true">
-     <div class="line"><i id="study-mark"></i></div>
-     <div class="axis-labels"><span>Lower</span><span>No change</span><span>Higher</span></div>
+     <div class="axis-labels"><span>Lower with the drug</span><span>Higher with the drug</span></div>
+     <div class="line"><i id="study-error"></i><i id="study-mark"></i></div>
+     <div id="study-ticks"></div>
+     <p class="axis-key"><span class="key-mark"></span>Estimate <span class="key-error"></span>One standard error each way</p>
     </div>
    </div>
    <p class="small" id="study-note"></p>
@@ -391,14 +402,16 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  <div class="steps"><a href="#model">← Prediction</a><a class="next" href="#sources">Run it yourself <span>→</span></a></div>
 </section>
 <section id="page-sources" aria-labelledby="source-heading" hidden>
+ <div class="band">
  <div class="intro">
-  <p class="kicker"><i></i>Local tools &amp; data</p>
+  <p class="kicker">Files and commands</p>
   <h1 id="source-heading">Try it on your computer</h1>
   <p>You can explore, print and save every example offline. To run the code, download the project and extract the ZIP. The large model download is optional.</p>
  </div>
  <p class="reading project-links"><a href="https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip" target="_blank" rel="noreferrer">Download project ZIP ↓</a><a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/walkthrough.ipynb" target="_blank" rel="noreferrer">Python notebook ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/runtime.md" target="_blank" rel="noreferrer">Setup guide ↗</a></p>
+ </div>
  <p class="in-depth">The builder checks the input, model revision and saved file hashes. For the equations and cross-platform checks, see the <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/technical.md" target="_blank" rel="noreferrer">technical notes ↗</a> and <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/verification.md" target="_blank" rel="noreferrer">run records ↗</a>.</p>
- <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
+ <div class="run-switch run-files"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
  <div class="runbook">
   <div class="device-choice">
    <h2>Run CellGemma locally</h2>
@@ -429,7 +442,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <h3>2. Recalculate the saved results</h3>
   <p>Use the small decoder on the included files. You can stop here without downloading the large model.</p>
   <pre id="verify-command" class="command"></pre>
-  <h3>3. Generate a new prediction <span>Optional · 15.5 GB model download</span></h3>
+  <h3>3. Generate a new prediction <span>Optional, 15.5 GB model download</span></h3>
   <p>Allow about 25 GB of free disk for a CPU setup. We suggest 32 GB of RAM as a planning estimate. A standard run took 42 minutes on eight CPU threads of a 64 GiB Apple M4 Max. Your computer may take longer.</p>
   <pre id="run-command" class="command"></pre>
   <p>Open <code>index.html</code> in the new results folder printed at the end. Your original examples stay unchanged.</p>
@@ -471,7 +484,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   </article>
  </div>
  <p class="recap"><b>Takeaway</b> Reading the tables, recalculating saved results and generating a fresh prediction are three separate tasks. Only the last needs the full model.</p>
- <div class="steps"><a href="#study">← Study</a><a class="next" href="#profile">Start again <span>↺</span></a></div>
+ <div class="steps"><a href="#study">← Study</a><a class="next" href="#profile">Start again</a></div>
 </section>
 </main>
 <footer class="shell">
@@ -481,7 +494,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
   <p>The study data come from Zhang and colleagues’ <a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Tahoe-100M ↗</a> under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0 ↗</a>. The study table selects the A549 group comparison on plate 11 and aligns symbols with the model vocabulary. The illustrations and practice examples are original teaching material.</p>
   <details><summary>Apache License 2.0</summary><pre tabindex="0" role="region" aria-label="Full Apache License 2.0">@@APACHE@@</pre></details>
  </details>
- <p>Independent teaching guide · No clinical use · <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
+ <p>Independent teaching guide, not for clinical use. <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
 </footer>
 <dialog id="share-view" class="sheet" aria-labelledby="share-title">
  <div class="sheet-top">
@@ -540,17 +553,17 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
  </div>
 </dialog>
 <article id="printout">
- <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>
- <h1><span data-gene></span> &nbsp; / &nbsp; Gene summary</h1>
+ <div class="paper-mast"><b>Reading CellGemma</b><span>RNA levels in A549 cells</span></div>
+ <h1><span data-gene></span> gene summary</h1>
  <p>How might RNA levels change after exposure to panobinostat? This example uses A549, a human lung cancer cell line grown in a lab.</p>
- <h2><b>01</b>Starting profile</h2>
+ <h2><b>1</b>Starting profile</h2>
  <p id="paper-start"></p>
- <h2><b>02</b>CellGemma’s prediction</h2>
+ <h2><b>2</b>CellGemma’s prediction</h2>
  <p>The reference represents a typical response. The model supplies a correction to that reference. All three levels below use the same processed RNA units.</p>
  <div id="paper-levels"></div>
  <div id="paper-numbers"></div>
  <p id="paper-model"></p>
- <h2><b>03</b>Published group comparison</h2>
+ <h2><b>3</b>Published group comparison</h2>
  <p id="paper-study"></p>
  <p id="paper-limits"></p>
  <div class="paper-credits">

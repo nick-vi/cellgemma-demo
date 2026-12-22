@@ -1,0 +1,114 @@
+/* Charts. Fills use --mark-* and labels keep text colors. */
+.bars{display:grid;gap:5px;margin:14px 0}
+.bar{display:grid;align-items:center;grid-template-columns:86px 1fr 44px;gap:12px;font:700 17px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.bar>span:last-child{text-align:right;color:var(--body)}
+.track{display:block;height:14px;border-radius:0 3px 3px 0;background:var(--rail)}
+.track :is(i,b){display:block;height:100%;border-radius:0 3px 3px 0;background:var(--mark-measured)}
+#bars{margin-inline:-8px;gap:1px}
+button.bar{background:none;border:0;padding:5px 8px;text-align:left;border-radius:4px;min-height:32px}
+button.bar[aria-pressed=true]{background:var(--measured-tint);color:var(--measured-text)}
+button.bar[aria-pressed=true]>span:last-child{color:inherit}
+button.bar:hover{background:var(--shade)}
+button.bar:hover>span:first-child{text-decoration:underline;text-underline-offset:3px}
+#gene-values{gap:14px}
+#gene-values .bar{grid-template-columns:78px 1fr 78px}
+#gene-values .chosen{color:var(--measured-text)}
+#gene-values .chosen>span:last-child{color:inherit}
+#gene-values .bar:not(.chosen) i{opacity:.55}
+#resampled-levels{gap:10px;margin:18px 0 14px}
+#resampled-levels .bar{grid-template-columns:104px minmax(0,1fr) 78px;gap:10px}
+#resampled-levels .bar:nth-child(2) i{--hatch:var(--mark-simulated)}
+#resampled-levels .bar:nth-child(2) i,#sim-levels .track b{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
+#resampled-levels .bar:nth-child(3) i{background:var(--mark-reference)}
+#resampled-levels .bar:nth-child(4) i{background:var(--mark-predicted)}
+#resampled-levels .bar:nth-child(3){padding-top:13px;border-top:1px solid var(--line)}
+
+.levels{display:grid;gap:11px;margin:20px 0 0}
+.level-row,.change-row,.change-sides,.change-scale{display:grid;grid-template-columns:116px minmax(0,1fr) 88px;gap:14px;align-items:center}
+.level-row .track{height:22px}
+.level-row strong{font:700 21px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.level-label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px}
+.level-label i{background:var(--level)}
+.level-row{--level:var(--mark-measured)}
+.level-row:first-child .level-label i{border-radius:50%}
+.level-row:nth-child(2){--level:var(--mark-reference)}
+.level-row:nth-child(3){--level:var(--mark)}
+.level-row:nth-child(3) .level-label i{transform:rotate(45deg)}
+.level-row .track b{background:var(--level)}
+#sim-levels .level-row{--hatch:var(--level)}
+
+/* Change from the start. The center line runs through all three rows. */
+.chart-title{margin:28px 0 2px;font-size:19px}
+.change{font-size:15.5px}
+.change-row{min-height:36px}
+.change-row>span:first-child{font-weight:600}
+.change-row>span:last-child{font:700 19px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.change-plot{position:relative;align-self:stretch;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,var(--shade)}
+.change-row.net .change-plot{border-top:1px solid var(--panel)}
+.arrow,.dot,.join{position:absolute;display:block}
+.arrow{top:50%;height:12px;margin-top:-6px;min-width:3px;background:var(--step);
+ --head:min(13px,70%);clip-path:polygon(0 28%,calc(100% - var(--head)) 28%,calc(100% - var(--head)) 0,100% 50%,calc(100% - var(--head)) 100%,calc(100% - var(--head)) 72%,0 72%)}
+.arrow.down{transform:scaleX(-1)}
+.net .arrow{height:18px;margin-top:-9px}
+.dot{top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:var(--step);box-shadow:0 0 0 2px var(--panel)}
+.join{top:50%;height:100%;width:0;margin-left:-1px;border-left:2px dotted var(--muted)}
+.change-row{--step:var(--mark-reference)}
+.change-row.correction{--step:var(--mark)}
+.change-row.net{--step:var(--ink)}
+.change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.change-sides{padding-bottom:3px}
+.change-scale{padding-top:4px;font-variant-numeric:tabular-nums}
+
+/* Study estimate with one standard error on either side */
+#study-value{font:700 clamp(28px,3.6vw,42px)/1.08 var(--display);color:var(--accent);margin:12px 0 8px}
+#study-axis{padding:22px 24px 0}
+.axis-labels{display:flex;justify-content:space-between;margin:0 -24px;font-size:14px;color:var(--muted)}
+.line{position:relative;height:44px;margin-top:6px;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
+#study-mark,#study-error{position:absolute;top:50%}
+#study-mark{width:14px;height:14px;margin:-7px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 2px var(--panel)}
+#study-error{height:24px;margin-top:-12px;min-width:2px;border:solid var(--accent);border-width:0 2px;background:linear-gradient(var(--accent),var(--accent)) center/100% 3px no-repeat}
+#study-ticks{position:relative;height:42px}
+#study-ticks>span{position:absolute;top:4px;transform:translateX(-50%);text-align:center;font:700 16px/1.15 var(--display);white-space:nowrap}
+#study-ticks small{display:block;font:500 13.5px/1.35 var(--text);color:var(--muted)}
+.axis-key{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:14px -24px 0;font-size:14px;color:var(--muted)}
+.key-mark{width:11px;height:11px;border-radius:2px;background:var(--mark)}
+.key-error{width:22px;height:11px;margin-left:12px;border:solid var(--accent);border-width:0 2px;background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat}
+#study-note{margin-top:10px}
+
+.footprint .chart-head{margin:12px 0 7px;color:var(--muted);font:700 18px/1.2 var(--display)}
+.footprint .chart-head b{color:var(--accent)}
+.footprint .track{height:20px;border-radius:3px;background:var(--rail)}
+.footprint .track i{background:var(--mark);border-radius:3px 0 0 3px;border-right:2px solid var(--paper)}
+.footprint .small{margin-top:10px;max-width:880px}
+.model-graphic{margin:15px 0;overflow-x:auto}
+.model-graphic svg{display:block;width:100%;min-width:650px}
+
+@media(max-width:700px){
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:98px minmax(0,1fr) 68px;gap:9px}
+ .level-label,.change{font-size:14.5px}
+ .level-label{gap:8px}
+ .level-row strong{font-size:18px}
+ .change-row>span:last-child{font-size:17px}
+}
+@media(max-width:360px){
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:88px minmax(0,1fr) 62px;gap:7px}
+ .level-label,.change{font-size:13.5px}
+ .level-label i{display:none}
+ .bar{grid-template-columns:78px 1fr 42px;gap:8px;font-size:16px}
+ #resampled-levels .bar{grid-template-columns:92px minmax(0,1fr) 70px;gap:7px}
+}
+/* Windows contrast themes remove backgrounds. Keep the data marks and the
+   selected state visible with the reader's own system colors. */
+@media(forced-colors:active){
+ .track,.change-plot{outline:1px solid CanvasText}
+ .track :is(i,b),.dot,.arrow,#study-mark,.key-mark,.kicker i:not(.synthetic i),.level-label i,.tour-progress .filled{forced-color-adjust:none;background:CanvasText!important}
+ .change-plot,.line{forced-color-adjust:none;background:linear-gradient(CanvasText,CanvasText) center/2px 100% no-repeat,Canvas}
+ .change-row.net .arrow{background:Highlight!important}
+ #study-error,.key-error{forced-color-adjust:none;border-color:CanvasText;background:linear-gradient(CanvasText,CanvasText) center/100% 3px no-repeat}
+ .join{border-color:CanvasText}
+ [aria-pressed=true]:not(#theme),.sections a[aria-current],.answer{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}
+ [aria-pressed=true] :is(span,strong,small){color:inherit!important}
+ .sections a[aria-current] .mark::before{border-color:HighlightText}
+ #compare .selected{forced-color-adjust:none;background:Highlight;color:HighlightText}
+ .pin span,.notice::before{border:2px solid CanvasText}
+}

@@ -414,6 +414,7 @@ async function check(browser, width) {
   await page.goto(html+"#study/NO-SUCH-SYMBOL/C");
   await screen("study");
   assert.match(await $("#search-status").textContent(),/Unknown gene/);
+  await require("./charts.cjs")(page,html,width);
   // Reloading after the skip link once left the guide without any data.
   for (const jump of ["#lesson","#attribution"]) {
     await page.goto("about:blank");

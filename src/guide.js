@@ -198,21 +198,6 @@ function relative(n, places) {
   if (n === 0) return "equal to";
   return fmt(Math.abs(n), places) + (n > 0 ? " above" : " below");
 }
-function drawLevels(id, items, places, limit) {
-  byId(id).replaceChildren(...items.map(([label, value]) => {
-    const column = el("div", undefined, "column");
-    const well = el("div", undefined, "well");
-    const bar = el("b");
-    bar.style.height = (value / limit * 76) + "%";
-    if (value === 0) bar.style.border = "0";
-    well.append(el("strong", fmt(value, places)), bar);
-    const caption = el("div", label, "level-label");
-    caption.prepend(el("i"));
-    column.append(well, caption);
-    return column;
-  }));
-}
-
 const preset = byId("preset");
 data.synthetic.forEach((row, index) => preset.add(new Option(row.label, String(index))));
 const custom = new Option("Custom values", "custom");
@@ -230,6 +215,7 @@ function showSimulation() {
   fill("shift-out", signed(shift));
   fill("adjust-out", signed(extra));
   drawLevels("sim-levels", [["Start", start], ["Reference", ref], ["Result", result]], 0, Math.max(10, start, ref, result));
+  drawChange("sim-change", start, ref, extra, result - start, 0);
   fill("sim-sentence", "The result is " + relative(extra, 0) + " the reference and " +
     relative(result - start, 0) + " the starting level." +
     (start + shift < 0 ? " The reference stops at zero." : ""));
@@ -478,6 +464,7 @@ function showModel(r) {
   }
   drawLevels("run-levels", [["Control", x], ["Reference", base], ["Prediction", estimated]],
              4, Math.max(x, base, estimated) || 1);
+  drawChange("run-change", x, base, +r.correction, +r.net_change, 4);
   byId("tiny-note").hidden = ![x,base,estimated,+r.mean_shift,+r.correction,+r.net_change].some(
     n => n !== 0 && Math.abs(n) < 0.00005);
   const count = Number(r.occurrences);
@@ -509,7 +496,8 @@ function showModel(r) {
 }
 function preciseDifference(delta) {
   if (delta === 0) return "equal to";
-  if (Math.abs(delta) < 0.0001) return "less than 0.0001 " + (delta < 0 ? "below" : "above");
+  // Agree with the four decimal places printed beside the charts.
+  if (Math.abs(delta) < 0.00005) return "less than 0.0001 " + (delta < 0 ? "below" : "above");
   return relative(delta, 4);
 }
 function showComparison() {
@@ -587,6 +575,17 @@ function stateOfStudy(row) {
   }
   return "The estimated ratio of RNA levels in the treated and control groups was " + Number(factor.toPrecision(4)) + ".";
 }
+// More than a quarter of the published estimates are no larger than their
+// standard error. Say so wherever the estimate is put into words.
+function studyPrecision(row) {
+  if (row.status !== "estimated") return "";
+  if (row.standard_error === "") return "The study gives no standard error, so the precision is unknown.";
+  const effect = Math.abs(Number(row.log2_fold_change)), error = Number(row.standard_error);
+  const size = "The standard error is " + fmt(error, 3);
+  if (error >= effect) return size + ", at least as large as the estimate. Even the direction is uncertain.";
+  if (error * 2 > effect) return size + ", more than half the estimate. Treat the direction with caution.";
+  return size + ".";
+}
 function showStudy(row, r) {
   if (page === "study") showPitfall();
   const measured = row.status === "estimated";
@@ -595,9 +594,8 @@ function showStudy(row, r) {
   fill("study-reading", stateOfStudy(row));
   byId("study-axis").hidden = !measured;
   if (measured) {
-    const end = Math.max(2, Math.ceil(Math.abs(effect)));
-    byId("study-mark").style.left = (50 + (effect * 48 / end)) + "%";
-    fill("study-note", "Scale from −" + end + " to +" + end + " in log₂ units. The center means equal levels in the two groups.");
+    const small = drawEffect(effect, Number(row.standard_error));
+    fill("study-note", studyPrecision(row) + (small ? " On this scale it is about as short as the marker is wide." : ""));
   } else fill("study-note", "The study has a row for this gene, but its fold-change field is blank. Missing and zero mean different things.");
   fill("study-model", "For " + gene + ", CellGemma predicts a change of " + signed(+r.net_change, 6) +
        " processed RNA units from profile " + info.profile + ".");
@@ -663,7 +661,7 @@ function studySummary() {
   }));
   const observed = s.status === "estimated" ?
     "Tahoe estimates a log₂ fold change of " + signed(+s.log2_fold_change,3) + " for " +
-    s.study_gene + ". " + stateOfStudy(s) :
+    s.study_gene + ". " + stateOfStudy(s) + " " + studyPrecision(s) :
     "The published row for " + s.study_gene + " has no estimate. A missing value and a measured zero mean different things.";
   fill("paper-study", "Tahoe-100M compared 2,481 treated cells with 4,846 controls on plate 11 (panobinostat, 0.5 µM). " + observed);
   fill("paper-limits", "The model predicts a level for one profile. The study compares groups using a different scale. Tahoe also contributed to training. This comparison cannot independently establish accuracy.");
