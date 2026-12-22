@@ -10,9 +10,11 @@ function setDepth(enabled) {
   for (const note of advancedNotes) note.open=enabled;
 }
 for (const button of levelButtons) {
-  button.addEventListener("click",()=>setDepth(button.dataset.level==="depth"));
+  button.addEventListener("click",()=>{
+    setDepth(button.dataset.level==="depth");
+    saveChoice();
+  });
 }
-byId("research-path").addEventListener("click", () => setDepth(true));
 
 // Locate the gene in the exact lists the run received. Sorting the table again
 // would lose the original tie order. Position in the prompt is one-based.
@@ -35,6 +37,7 @@ let activeStage="control";
 function chooseStage(name) {
   activeStage=name;
   showTrace(predictions.get(gene));
+  rememberPart("step");
 }
 stages.forEach((button,i) => {
   button.addEventListener("click", () => chooseStage(button.dataset.stage));
@@ -112,6 +115,7 @@ for (const button of caseButtons) {
   button.addEventListener("click", () => {
     activeCase = button.dataset.case;
     showPitfall();
+    rememberPart("case");
   });
 }
 function missingTagExample() {
@@ -165,9 +169,9 @@ function showPitfall() {
   inspect.textContent="Load " + symbol + (isPrediction ? " in Prediction →" : " in the study chart ↑");
   inspect.onclick = () => {
     if (isPrediction) {
-      activeStage="tag";
-      location.hash="model/" + symbol + "/" + info.profile;
+      location.hash=fragmentFor("model", "step", symbol, info.profile, "tag");
     } else {
+      sharedPart="";
       showGene(symbol);
       const chart = byId("study-result");
       chart.tabIndex=-1;

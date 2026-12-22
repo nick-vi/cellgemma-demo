@@ -23,9 +23,13 @@
    <span>Reading CellGemma</span>
   </a>
   <div class="utilities">
-   <button id="open-glossary" aria-haspopup="dialog" aria-controls="glossary">
+   <button id="open-glossary" aria-label="Glossary" aria-haspopup="dialog" aria-controls="glossary" title="Glossary">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-3-1-7 0-10 2Zm0 0v15"/></svg>
-    Glossary
+    <span>Glossary</span>
+   </button>
+   <button id="open-share" aria-label="Share this view" aria-haspopup="dialog" aria-controls="share-view" title="Share this view">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M6.5 10 5 11.5a5 5 0 0 0 7.5 7.5l2.3-2.3m-5.6-9.4L11.5 5a5 5 0 0 1 7.5 7.5L17.5 14"/></svg>
+    <span>Share</span>
    </button>
   </div>
   <form id="lookup" role="search" aria-label="Look up a gene">
@@ -203,6 +207,7 @@
     <p class="small">Switch runs to update the last two bars. The scale stays fixed for this gene.</p>
     <div class="bars" role="list" aria-label="Measured and simulated levels for the selected gene" id="resampled-levels"></div>
     <p id="sim-inference" class="small" aria-live="polite"></p>
+    <button class="share-part" data-share="comparison" aria-haspopup="dialog" hidden>Share this comparison</button>
    </div>
   </div>
   <p class="prompt"><b>What this tests</b>Both predictions come from saved model runs. The starting data and the model’s sampling can both affect the result. The simulated counts come from A and provide no independent measurement of a drug response.</p>
@@ -258,7 +263,7 @@
   </div>
  </div>
  <article class="trace" aria-labelledby="trace-title">
-  <h2 id="trace-title">How did we get this number?</h2>
+  <h2 id="trace-title" tabindex="-1">How did we get this number?</h2>
   <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
   <div id="prediction-path" role="group" aria-label="Steps from input to prediction">
    <button data-stage="control">Control<strong></strong></button>
@@ -271,6 +276,7 @@
    <h3 id="stage-title"></h3>
    <p id="stage-reading"></p>
    <p id="stage-math"></p>
+   <button class="share-part" data-share="step" aria-haspopup="dialog" hidden>Share this step</button>
   </div>
  </article>
  <p class="prompt" id="model-tip"></p>
@@ -341,7 +347,7 @@
  </div>
  <div class="study-tools"><button id="print-report">Print gene summary</button><button id="save-gene">Save selected gene CSV ↓</button></div>
  <article class="pitfalls" aria-labelledby="pitfall-heading">
-  <h2 id="pitfall-heading">What can go wrong?</h2>
+  <h2 id="pitfall-heading" tabindex="-1">What can go wrong?</h2>
   <p class="small">Explore a common mistake. Your chart stays as it is until you choose to load an example.</p>
   <div class="case-layout">
    <div role="group" aria-label="Interpretation examples" class="case-list">
@@ -357,6 +363,7 @@
      <p id="case-explanation"></p>
     </div>
     <button id="inspect-case"></button>
+    <button class="share-part" data-share="case" aria-haspopup="dialog" hidden>Share this example</button>
    </div>
   </div>
  </article>
@@ -466,6 +473,25 @@
  </details>
  <p>Independent teaching guide · No clinical use · <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
 </footer>
+<dialog id="share-view" class="sheet" aria-labelledby="share-title">
+ <div class="sheet-top">
+  <h2 id="share-title">Share this view</h2>
+  <button class="close-sheet" aria-label="Close sharing">×</button>
+ </div>
+ <div class="share-body">
+  <p id="private-run" hidden>This guide includes a local model run. A link to the public guide would show different results. You can review and share a CSV from this guide instead.</p>
+  <div id="public-view" hidden>
+   <p id="share-context"></p>
+   <label for="share-link">Public guide link</label>
+   <textarea id="share-link" rows="3" readonly spellcheck="false" autocomplete="off"></textarea>
+   <p class="small">Anyone with the link can see this selection. The link leaves out file paths, unsubmitted searches and practice spreadsheets.</p>
+   <div class="copy-line">
+    <button id="copy-link">Copy link</button>
+    <span role="status" id="copy-status"></span>
+   </div>
+  </div>
+ </div>
+</dialog>
 <dialog id="glossary" class="sheet" aria-labelledby="glossary-title">
  <div class="sheet-top">
   <h2 id="glossary-title">Guide glossary</h2>

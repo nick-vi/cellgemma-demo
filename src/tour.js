@@ -168,7 +168,7 @@
   byId("tour-next").addEventListener("click",()=>{
     if (step===2) {
       tour.close();
-      location.hash = "model/MDM2/" + target;
+      location.hash = fragmentFor("model", "", "MDM2", target);
     } else {
       step++;
       drawStep();

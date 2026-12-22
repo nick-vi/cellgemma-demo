@@ -124,3 +124,27 @@ body:has(.sheet[open]){overflow:hidden}
  .tour-table td:nth-child(3){font-size:14px}
  #tour figcaption{font-size:12px;margin-top:10px}
 }
+/* Links are optional. The guide also runs from an extracted offline copy. */
+.share-body{padding:0 var(--inset) var(--inset)}
+#share-context{font-weight:600;overflow-wrap:anywhere}
+.share-body label{display:block;margin:19px 0 6px;font-size:14px}
+#share-link{width:100%;padding:11px 12px;cursor:text;border:1px solid var(--button-line);border-radius:10px;font:15px/1.5 var(--mono);background:var(--paper);color:var(--ink);overflow-wrap:anywhere;resize:vertical}
+.share-body .small{margin-top:10px}
+.copy-line{display:flex;align-items:center;gap:14px;margin-top:23px;flex-wrap:wrap}
+#copy-link{white-space:nowrap;padding:9px 15px;background:var(--sea);color:var(--panel);border:1px solid var(--sea)}
+#copy-link:hover{background:var(--ink);border-color:var(--ink)}
+#copy-status{font-size:14px;flex:1 0 145px}
+.share-part{display:inline-flex;align-items:center;gap:7px;padding:3px 0;background:none;border:0;color:var(--accent);margin:14px 0 0;font-size:14px;text-underline-offset:4px;text-decoration:underline}
+.share-part:hover,#inspect-case:hover{text-decoration-thickness:2px;background:none}
+#inspect-case{margin-right:18px}
+#trace-title,#pitfall-heading,#resampling{scroll-margin-top:16px}
+@media(max-width:990px) and (min-width:701px){
+ .utilities button span{display:none}
+ .mast{gap:8px}
+}
+@media(max-width:493px){
+ #share-link{height:9em;font-size:14px}
+ .utilities button span{display:none}
+ .utilities{gap:0}
+ .mast{gap:8px}
+}

@@ -47,19 +47,13 @@ const study = table("study.csv");
 symbols.push(...readings.keys());
 symbols.sort();
 
-function saveChoice() {
-  const state = "/" + gene + "/" + focusProfile;
-  try { history.replaceState(null, "", "#" + page + state); } catch {}
-  for (const a of all('a[href^="#"]')) {
-    if (!a.dataset.chapter) a.dataset.chapter = a.getAttribute("href").slice(1).split("/")[0];
-    if (byId("page-" + a.dataset.chapter)) a.setAttribute("href", "#" + a.dataset.chapter + state);
-  }
-}
 function showPage(moveFocus) {
-  const [key, requested, letter] = location.hash.slice(1).split("/");
+  const [route, query] = location.hash.slice(1).split("?");
+  const [key, requested, letter] = route.split("/");
   if (key === "lesson" || key === "attribution") return;
   const startSimulation = !key && data.ownSimulation;
-  page = startSimulation ? "simulate" : byId("page-" + key) ? key : "profile";
+  page = startSimulation ? "simulate" : chapterNames.has(key) ? key : "profile";
+  restoreView(new URLSearchParams(query));
   for (const section of all("main>section")) section.hidden = section.id !== "page-" + page;
   for (const link of nav) {
     if (link.getAttribute("href").split("/")[0] === "#" + page) link.setAttribute("aria-current","page");
@@ -72,7 +66,9 @@ function showPage(moveFocus) {
   if (requested && !known) fill("search-status", "Unknown gene in this link. Showing " + gene + ".");
   if (moveFocus) byId("lesson").focus({preventScroll:true});
   window.scrollTo(0, 0);
-  if (startSimulation) byId("resampling").scrollIntoView();
+  if (startSimulation || sharedPart==="comparison") focusComparison();
+  if (sharedPart==="step") focusExample("trace-title");
+  if (sharedPart==="case") focusExample("pitfall-heading");
   if (page === "simulate" && openPractice) {
     byId("practice").open = true;
     byId("practice").scrollIntoView();
@@ -105,9 +101,11 @@ byId("lookup").addEventListener("submit", event => {
   showGene(symbol);
   if (page === "simulate" && data.simulation) {
     fill("search-status", "Comparing measured and simulated inputs for " + gene + ".");
-    byId("resampling").scrollIntoView();
-  } else if (page === "simulate" || page === "sources") location.hash = "model/" + symbol + "/" + focusProfile;
+    rememberPart("comparison");
+    focusComparison();
+  } else if (page === "simulate" || page === "sources") location.hash = fragmentFor("model");
   else {
+    rememberPart("");
     fill("search-status", "Showing " + gene + " in the profile, prediction and study.");
     byId("page-" + page).querySelector(page === "profile" ? ".follow" : ".spread").scrollIntoView({block:"nearest"});
   }
@@ -252,14 +250,22 @@ function choosePreset(index) {
   byId("adjust").value = row.correction;
   showSimulation();
 }
-preset.addEventListener("change", () => choosePreset(Number(preset.value)));
+preset.addEventListener("change", () => {
+  choosePreset(Number(preset.value));
+  rememberPart("");
+});
 for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("input", () => {
     preset.value = "custom";
     showSimulation();
+    sharedPart="";
   });
+  byId(id).addEventListener("change", () => rememberPart(""));
 }
-byId("reset").addEventListener("click", () => choosePreset(0));
+byId("reset").addEventListener("click", () => {
+  choosePreset(0);
+  rememberPart("");
+});
 byId("save").addEventListener("click", () => {
   const columns = Object.keys(data.synthetic[0]);
   const row = ["synthetic", preset.selectedOptions[0].text, ...showSimulation()];
@@ -356,11 +362,15 @@ function focusComparison() {
   byId("resampling").scrollIntoView();
   byId("sampling-heading").focus({preventScroll:true});
 }
-byId("jump-simulation").addEventListener("click", focusComparison);
+byId("jump-simulation").addEventListener("click", () => {
+  rememberPart("comparison");
+  focusComparison();
+});
 for (const button of all("[data-input]")) {
   button.addEventListener("click", () => {
     sampleInput = button.dataset.input;
     showResampling();
+    rememberPart("comparison");
   });
 }
 function showResampling() {
@@ -382,7 +392,10 @@ function showResampling() {
       });
     }
     for (const button of all("[data-trace-gene]")) {
-      button.addEventListener("click", () => showGene(button.dataset.traceGene));
+      button.addEventListener("click", () => {
+        sharedPart = "comparison";
+        showGene(button.dataset.traceGene);
+      });
     }
     const end = settings.stop_reason === "length" ? "the output limit" : "an end token";
     fill("sim-run-note", "CellGemma read the ranked lists from S and generated " +

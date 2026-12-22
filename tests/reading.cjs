@@ -214,8 +214,9 @@ module.exports = async function checkReading(browser, engine, html, width) {
     assert.equal(await $("#symbol").inputValue(),outputGene.split(" ")[0]);
     assert.equal(await $('[data-stage="tag"] strong').textContent(),"No tag");
     assert.equal(await $('[data-stage="tag"]').getAttribute("aria-pressed"),"true");
+    await require("./links.cjs")(page,html,activate,checkLayout);
     assert.deepEqual(problems,[]);
-    console.log(width+"px: glossary, cell labels, tour, levels, prediction steps, comparisons, study examples, keyboard and "+(touch?"touch":"hover"));
+    console.log(width+"px: definitions, tour, levels, prediction steps, comparisons, study examples, sharing, keyboard and "+(touch?"touch":"hover"));
   } finally {
     await page.close();
   }

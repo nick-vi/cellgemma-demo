@@ -286,6 +286,7 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(body.encode("utf-8"), (DATA / name).read_bytes())
         self.assertEqual(list(bundle["runs"]), list("ABC"))
         self.assertFalse(bundle["ownSimulation"])
+        self.assertTrue(bundle["publicEdition"])
         self.assertEqual(bundle["simulation"]["info"]["synthetic_input"], SPEC)
         for name, body in bundle["simulation"]["downloads"].items():
             path = DATA / name if name == RESAMPLED else PACKAGED / "S" / name
@@ -304,6 +305,7 @@ class GuideTests(unittest.TestCase):
     def test_standalone_guide_contains_only_its_own_prediction(self):
         single = content(PACKAGED / "C")
         self.assertEqual(list(single["runs"]), ["C"])
+        self.assertFalse(single["publicEdition"])
         self.assertIsNone(single["simulation"])
         self.assertEqual(
             single["runs"]["C"]["info"]["profile_id"], MODEL["example"]["profiles"]["C"]
@@ -312,6 +314,7 @@ class GuideTests(unittest.TestCase):
     def test_simulated_result_stays_separate_from_observed_examples(self):
         simulated = content(PACKAGED / "S")
         self.assertTrue(simulated["ownSimulation"])
+        self.assertFalse(simulated["publicEdition"])
         self.assertEqual(list(simulated["runs"]), list("ABC"))
         self.assertEqual(simulated["simulation"]["info"]["profile"], "S")
 

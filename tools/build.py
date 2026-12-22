@@ -73,6 +73,7 @@ def content(run_dir=None):
         "synthetic": list(csv.DictReader(downloads["synthetic.csv"].splitlines())),
         "simulation": simulation,
         "ownSimulation": own_simulation,
+        "publicEdition": run_dir is None,
         "runs": runs,
     }
 
@@ -80,7 +81,7 @@ def content(run_dir=None):
 def render(lesson):
     data = json.dumps(lesson, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
     html = text("src/guide.html")
-    scripts = ("guide.js", "glossary.js", "tour.js", "explore.js")
+    scripts = ("guide.js", "glossary.js", "tour.js", "explore.js", "sharing.js")
     styles = ("guide.css", "reading.css", "explore.css")
     parts = {
         "STYLES": "\n".join(text("src/" + name) for name in styles),
