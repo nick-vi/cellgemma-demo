@@ -46,7 +46,7 @@ body:has(.sheet[open]){overflow:hidden}
 #tour figure{margin:18px 0 20px;padding:18px;background:var(--paper);border-radius:5px}
 #tour figcaption{font-size:14px;padding:0;margin-top:13px;text-align:left}
 #tour-chart{display:grid;gap:12px}
-#tour-chart .bar{grid-template-columns:84px 1fr 62px}
+#tour-chart .bar{grid-template-columns:9.4ch minmax(0,1fr) 6.8ch}
 #tour-chart .track{height:20px}
 #tour-chart .track i{background:var(--mark)}
 #tour-chart .bar>span:last-child{color:var(--ink)}
@@ -90,7 +90,6 @@ body:has(.sheet[open]){overflow:hidden}
  #tour-count{font-size:14px}
  #tour-body{padding-top:15px}
  #tour figure{margin:13px 0;padding:12px}
- #tour-chart .bar{grid-template-columns:78px 1fr 58px}
  #tour-intro,#tour-feedback{font-size:15px;line-height:1.48}
  #tour-choices{gap:6px}
  #tour-choices:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}

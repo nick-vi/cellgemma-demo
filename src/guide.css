@@ -33,14 +33,15 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 #lookup,.search-box{display:flex;align-items:center;gap:10px}
 .search-box{gap:0}
 #lookup label{font-size:15px;font-weight:600}
-#symbol{width:150px;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
+#symbol{width:9.5em;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
 #symbol[aria-invalid=true]{border-color:var(--simulated-text)}
 #lookup button{min-height:42px;padding:8px 14px;font-size:15px;white-space:nowrap;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #lookup button:hover{background:var(--body);border-color:var(--body)}
 #symbol:focus-visible,#lookup button:focus-visible{position:relative;z-index:1}
 #search-status:not(:empty){text-align:right;color:var(--measured-text);margin:-6px 0 10px;font-size:15px;font-weight:600}
 .mast:has(input[aria-invalid])+#search-status{color:var(--simulated-text)}
-.chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+/* The reading level moves above the chapters if both cannot fit on one line. */
+.chapter-row{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:flex-start;gap:0 16px}
 .sections{display:flex;gap:4px;margin-left:-14px}
 .sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:10px 16px 12px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;text-decoration:none;white-space:nowrap}
 .sections a:hover{background:var(--shade);color:var(--ink)}
@@ -62,7 +63,7 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 .choices button{border:0;padding:5px 11px;border-radius:3px;font-size:15px;background:transparent;white-space:nowrap;min-width:38px;min-height:30px}
 .choices button:hover{background:var(--shade)}
 .choices button[aria-pressed=true]{background:var(--accent,var(--ink));color:var(--panel)}
-.level{flex:none;margin-bottom:8px}
+.level{flex:none;margin:0 0 8px auto}
 .level button{font-size:14px}
 @media screen{
  [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
@@ -296,7 +297,7 @@ footer summary{padding:3px 0}
 @media(max-width:700px){
  h1{font-size:clamp(34px,10.4vw,44px)}
  .mast{grid-template-columns:1fr auto;gap:10px;padding:10px 0}
- .identity{font-size:clamp(15.5px,5vw,21px);gap:8px;white-space:nowrap}
+ .identity{font-size:clamp(15.5px,5vw,21px);gap:8px}
  .utilities{gap:0}
  .utilities button{min-width:40px;padding-inline:6px}
  .identity svg{width:32px;height:32px}
@@ -305,12 +306,12 @@ footer summary{padding:3px 0}
  .search-box{flex:1}
  #symbol{flex:1;min-width:70px;width:100%}
  #search-status:not(:empty){text-align:left;margin:0 0 8px}
- .chapter-row{display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}
+ .chapter-row{display:flex;flex-flow:column-reverse nowrap;align-items:stretch;gap:8px}
  .level{align-self:stretch;margin:0}
  .level button{flex:1}
  .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
  .sections{margin:0 -2vw;justify-content:space-between}
- .sections a{flex:1 1 auto;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
+ .sections a{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
  .sections .mark{display:grid}
  .band{padding-block:24px 26px;margin-bottom:22px}
  .band .intro{max-width:none}

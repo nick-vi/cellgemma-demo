@@ -113,14 +113,15 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 #lookup,.search-box{display:flex;align-items:center;gap:10px}
 .search-box{gap:0}
 #lookup label{font-size:15px;font-weight:600}
-#symbol{width:150px;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
+#symbol{width:9.5em;padding:8px 12px;min-height:42px;border-radius:5px 0 0 5px;font:700 18px/1 var(--display);letter-spacing:.01em;text-transform:uppercase;cursor:text}
 #symbol[aria-invalid=true]{border-color:var(--simulated-text)}
 #lookup button{min-height:42px;padding:8px 14px;font-size:15px;white-space:nowrap;border-radius:0 5px 5px 0;background:var(--ink);border-color:var(--ink);color:var(--paper)}
 #lookup button:hover{background:var(--body);border-color:var(--body)}
 #symbol:focus-visible,#lookup button:focus-visible{position:relative;z-index:1}
 #search-status:not(:empty){text-align:right;color:var(--measured-text);margin:-6px 0 10px;font-size:15px;font-weight:600}
 .mast:has(input[aria-invalid])+#search-status{color:var(--simulated-text)}
-.chapter-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+/* The reading level moves above the chapters if both cannot fit on one line. */
+.chapter-row{display:flex;flex-wrap:wrap-reverse;justify-content:space-between;align-items:flex-start;gap:0 16px}
 .sections{display:flex;gap:4px;margin-left:-14px}
 .sections a{--mark:var(--ink);display:flex;align-items:center;gap:9px;padding:10px 16px 12px 14px;border-radius:6px 6px 0 0;color:var(--body);font-size:16px;text-decoration:none;white-space:nowrap}
 .sections a:hover{background:var(--shade);color:var(--ink)}
@@ -142,7 +143,7 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 .choices button{border:0;padding:5px 11px;border-radius:3px;font-size:15px;background:transparent;white-space:nowrap;min-width:38px;min-height:30px}
 .choices button:hover{background:var(--shade)}
 .choices button[aria-pressed=true]{background:var(--accent,var(--ink));color:var(--panel)}
-.level{flex:none;margin-bottom:8px}
+.level{flex:none;margin:0 0 8px auto}
 .level button{font-size:14px}
 @media screen{
  [data-theme=dark] .sections a:nth-child(2){--on-tab:#fff3dc}
@@ -376,7 +377,7 @@ footer summary{padding:3px 0}
 @media(max-width:700px){
  h1{font-size:clamp(34px,10.4vw,44px)}
  .mast{grid-template-columns:1fr auto;gap:10px;padding:10px 0}
- .identity{font-size:clamp(15.5px,5vw,21px);gap:8px;white-space:nowrap}
+ .identity{font-size:clamp(15.5px,5vw,21px);gap:8px}
  .utilities{gap:0}
  .utilities button{min-width:40px;padding-inline:6px}
  .identity svg{width:32px;height:32px}
@@ -385,12 +386,12 @@ footer summary{padding:3px 0}
  .search-box{flex:1}
  #symbol{flex:1;min-width:70px;width:100%}
  #search-status:not(:empty){text-align:left;margin:0 0 8px}
- .chapter-row{display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}
+ .chapter-row{display:flex;flex-flow:column-reverse nowrap;align-items:stretch;gap:8px}
  .level{align-self:stretch;margin:0}
  .level button{flex:1}
  .level::before{content:"Explanation";margin:0 8px 0 7px;color:var(--muted);font-size:14px}
  .sections{margin:0 -2vw;justify-content:space-between}
- .sections a{flex:1 1 auto;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
+ .sections a{flex:1 1 auto;min-width:0;white-space:normal;text-align:center;line-height:1.15;flex-direction:column;gap:5px;padding:9px 3px 9px;font-size:clamp(12px,3.5vw,14.5px)}
  .sections .mark{display:grid}
  .band{padding-block:24px 26px;margin-bottom:22px}
  .band .intro{max-width:none}
@@ -450,9 +451,11 @@ footer summary{padding:3px 0}
  .paths>a svg{display:none}
 }
 
-/* Charts. Fills use --mark-* and labels keep text colors. */
+/* Charts. Fills use --mark-* and labels keep text colors. Columns that hold
+   numbers are sized in ch, the width of a digit, because the available fonts
+   differ between Windows, macOS, Linux and phones. */
 .bars{display:grid;gap:5px;margin:14px 0}
-.bar{display:grid;align-items:center;grid-template-columns:86px 1fr 44px;gap:12px;font:700 17px/1.2 var(--display);font-variant-numeric:tabular-nums}
+.bar{display:grid;align-items:center;grid-template-columns:9.6ch minmax(0,1fr) 4.6ch;gap:12px;font:700 17px/1.2 var(--display);font-variant-numeric:tabular-nums}
 .bar>span:last-child{text-align:right;color:var(--body)}
 .track{display:block;height:14px;border-radius:0 3px 3px 0;background:var(--rail)}
 .track :is(i,b){display:block;height:100%;border-radius:0 3px 3px 0;background:var(--mark-measured)}
@@ -463,12 +466,12 @@ button.bar[aria-pressed=true]>span:last-child{color:inherit}
 button.bar:hover{background:var(--shade)}
 button.bar:hover>span:first-child{text-decoration:underline;text-underline-offset:3px}
 #gene-values{gap:14px}
-#gene-values .bar{grid-template-columns:78px 1fr 78px}
+#gene-values .bar{grid-template-columns:8.8ch minmax(0,1fr) 8.8ch}
 #gene-values .chosen{color:var(--measured-text)}
 #gene-values .chosen>span:last-child{color:inherit}
 #gene-values .bar:not(.chosen) i{opacity:.55}
 #resampled-levels{gap:10px;margin:18px 0 14px}
-#resampled-levels .bar{grid-template-columns:104px minmax(0,1fr) 78px;gap:10px}
+#resampled-levels .bar{grid-template-columns:11.6ch minmax(0,1fr) 8.8ch;gap:10px}
 #resampled-levels .bar:nth-child(2) i{--hatch:var(--mark-simulated)}
 #resampled-levels .bar:nth-child(2) i,#sim-levels .track b{background:repeating-linear-gradient(135deg,var(--hatch) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--hatch)}
 #resampled-levels .bar:nth-child(3) i{background:var(--mark-reference)}
@@ -476,10 +479,11 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 #resampled-levels .bar:nth-child(3){padding-top:13px;border-top:1px solid var(--line)}
 
 .levels{display:grid;gap:11px;margin:20px 0 0}
-.level-row,.change-row,.change-sides,.change-scale{display:grid;grid-template-columns:116px minmax(0,1fr) 88px;gap:14px;align-items:center}
+.level-row,.change-row,.change-sides,.change-scale{display:grid;grid-template-columns:var(--names) minmax(0,1fr) var(--numbers);gap:var(--space);align-items:center;font:700 var(--size)/1 var(--display)}
+.levels,.change{--size:20px;--names:11.4ch;--numbers:8ch;--space:14px}
 .level-row .track{height:22px}
-.level-row strong{font:700 21px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
-.level-label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px}
+.level-row strong{font-variant-numeric:tabular-nums;text-align:right}
+.level-label{display:flex;align-items:center;gap:10px;font:600 15.5px/1.3 var(--text)}
 .level-label i{background:var(--level)}
 .level-row{--level:var(--mark-measured)}
 .level-row:first-child .level-label i{border-radius:50%}
@@ -491,10 +495,9 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 
 /* Change from the start. The center line runs through all three rows. */
 .chart-title{margin:28px 0 2px;font-size:19px}
-.change{font-size:15.5px}
 .change-row{min-height:36px}
-.change-row>span:first-child{font-weight:600}
-.change-row>span:last-child{font:700 19px/1 var(--display);font-variant-numeric:tabular-nums;text-align:right}
+.change-row>span:first-child{font:600 15.5px/1.3 var(--text)}
+.change-row>span:last-child{font-variant-numeric:tabular-nums;text-align:right}
 .change-plot{position:relative;align-self:stretch;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,var(--shade)}
 .change-row.net .change-plot{border-top:1px solid var(--panel)}
 .arrow,.dot,.join{position:absolute;display:block}
@@ -507,7 +510,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .change-row{--step:var(--mark-reference)}
 .change-row.correction{--step:var(--mark)}
 .change-row.net{--step:var(--ink)}
-.change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font:500 14px/1.5 var(--text);color:var(--muted)}
 .change-sides{padding-bottom:3px}
 .change-scale{padding-top:4px;font-variant-numeric:tabular-nums}
 
@@ -537,21 +540,18 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .model-graphic svg{display:block;width:100%;min-width:650px}
 
 @media(max-width:1000px){
- .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:108px minmax(0,1fr) 74px;gap:11px}
+ .levels,.change{--size:18px;--names:11.4ch;--space:11px}
 }
 @media(max-width:700px){
- .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:98px minmax(0,1fr) 68px;gap:9px}
- .level-label,.change{font-size:14.5px}
+ .levels,.change{--size:17px;--space:9px}
+ .level-label,.change-row>span:first-child{font-size:14.5px}
  .level-label{gap:8px}
- .level-row strong{font-size:18px}
- .change-row>span:last-child{font-size:17px}
 }
 @media(max-width:360px){
- .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:80px minmax(0,1fr) 58px;gap:6px}
- .level-label,.change{font-size:13.5px}
+ .levels,.change{--size:16px;--names:10.6ch;--numbers:7.4ch;--space:6px}
+ .level-label,.change-row>span:first-child{font-size:13.5px}
  .level-label i{display:none}
- .bar{grid-template-columns:78px 1fr 42px;gap:8px;font-size:16px}
- #resampled-levels .bar{grid-template-columns:92px minmax(0,1fr) 70px;gap:7px}
+ .bar,#resampled-levels .bar{gap:7px;font-size:15.5px}
 }
 /* Windows contrast themes remove backgrounds. Keep the data marks and the
    selected state visible with the reader's own system colors. */
@@ -617,7 +617,7 @@ body:has(.sheet[open]){overflow:hidden}
 #tour figure{margin:18px 0 20px;padding:18px;background:var(--paper);border-radius:5px}
 #tour figcaption{font-size:14px;padding:0;margin-top:13px;text-align:left}
 #tour-chart{display:grid;gap:12px}
-#tour-chart .bar{grid-template-columns:84px 1fr 62px}
+#tour-chart .bar{grid-template-columns:9.4ch minmax(0,1fr) 6.8ch}
 #tour-chart .track{height:20px}
 #tour-chart .track i{background:var(--mark)}
 #tour-chart .bar>span:last-child{color:var(--ink)}
@@ -661,7 +661,6 @@ body:has(.sheet[open]){overflow:hidden}
  #tour-count{font-size:14px}
  #tour-body{padding-top:15px}
  #tour figure{margin:13px 0;padding:12px}
- #tour-chart .bar{grid-template-columns:78px 1fr 58px}
  #tour-intro,#tour-feedback{font-size:15px;line-height:1.48}
  #tour-choices{gap:6px}
  #tour-choices:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
