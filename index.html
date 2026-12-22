@@ -97,7 +97,7 @@ h3{font-size:18px;line-height:1.3}
 pre,code{font:14px/1.62 var(--mono);color:var(--ink)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:5px;margin:10px 0}
 .shell{width:min(1120px,92%);margin:0 auto}
-.skip{position:absolute;top:6px;left:12px;padding:10px;background:var(--panel);z-index:3}
+.skip{position:fixed;top:6px;left:12px;padding:10px;background:var(--panel);z-index:8}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
 noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 
@@ -406,6 +406,7 @@ html{scrollbar-gutter:stable}
 /* A margin on the content, rather than padding on the page. With padding, a tap
    on the gene field would scroll it clear of the very header it sits in. */
 :is(main,footer) *{scroll-margin:calc(var(--bar,0px) + 14px) 0 calc(var(--tabs,0px) + 14px)}
+main{scroll-margin-top:var(--bar,0px)}
 #top{--here:var(--measured-band);position:sticky;top:calc(-1 * var(--tuck,0px));z-index:5;background:var(--paper);border-bottom:4px solid var(--here)}
 [data-page=simulate] #top{--here:var(--simulated-band)}
 [data-page=model] #top{--here:var(--predicted-band)}
@@ -529,6 +530,7 @@ html{scrollbar-gutter:stable}
 /* A very short window has no room to spare. */
 @media(max-height:299px){
  #top{position:static}
+ main{scroll-margin-top:0}
  :is(main,footer) *{scroll-margin:14px 0}
 }
 
@@ -3545,6 +3547,14 @@ function measureHeader() {
 }
 const headerSize = new ResizeObserver(measureHeader);
 for (const part of [header, chapterNav, selector, byId("search-status"), byId("tour-chip")]) headerSize.observe(part);
+// Jump past navigation without replacing the chapter, gene and profile in the URL.
+document.querySelector(".skip").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  const lesson = byId("lesson");
+  lesson.focus({preventScroll:true});
+  lesson.scrollIntoView({block:"start"});
+});
 // The part of the window that no bar covers, with a small margin.
 function clearArea() {
   const top = getComputedStyle(header).position === "sticky" && scrollY > 0 ? header.getBoundingClientRect().bottom : 0;

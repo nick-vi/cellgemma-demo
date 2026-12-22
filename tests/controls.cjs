@@ -57,6 +57,23 @@ module.exports = async function checkControls(browser, engine, html, width) {
 };
 
 async function checkBars({page, $, load, activate, width, settle, checkLayout}) {
+  // The first keyboard action must appear above the sticky header. Using it
+  // must keep the current chapter, including after a reload.
+  await load("#study/TNMD/B");
+  const route = page.url();
+  await $(".skip").focus();
+  assert(await $(".skip").evaluate(link => {
+    const r = link.getBoundingClientRect();
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === link;
+  }), "Skip link is visible above the header");
+  await page.keyboard.press("Enter");
+  await settle(() => document.activeElement === document.querySelector("main") &&
+    document.querySelector("main").getBoundingClientRect().top >= document.querySelector("#top").getBoundingClientRect().bottom - 1);
+  assert.equal(page.url(), route);
+  await page.reload();
+  await $("#page-study").waitFor();
+  assert.equal(await $("#symbol").inputValue(), "TNMD");
+
   // A name that is cut short can look like another gene.
   await load("#profile/HSP90AA1/A");
   assert(await $("#symbol").evaluate(field => field.scrollWidth <= field.clientWidth), "The gene box shows all of HSP90AA1");
@@ -130,7 +147,7 @@ async function checkBars({page, $, load, activate, width, settle, checkLayout}) 
           await page.keyboard.press(key);
           const covered = await page.evaluate(() => {
             const node = document.activeElement;
-            if (node === document.body || node.closest(".skip")) return "";
+            if (node === document.body) return "";
             const r = node.getBoundingClientRect();
             const points = [[.5,.5],[.08,.5],[.92,.5]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y));
             return points.some(hit => hit && (node.contains(hit) || hit.contains(node) && !hit.matches("header,nav,.definition"))) ? "" :

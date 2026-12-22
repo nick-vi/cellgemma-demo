@@ -19,6 +19,14 @@ function measureHeader() {
 }
 const headerSize = new ResizeObserver(measureHeader);
 for (const part of [header, chapterNav, selector, byId("search-status"), byId("tour-chip")]) headerSize.observe(part);
+// Jump past navigation without replacing the chapter, gene and profile in the URL.
+document.querySelector(".skip").addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  const lesson = byId("lesson");
+  lesson.focus({preventScroll:true});
+  lesson.scrollIntoView({block:"start"});
+});
 // The part of the window that no bar covers, with a small margin.
 function clearArea() {
   const top = getComputedStyle(header).position === "sticky" && scrollY > 0 ? header.getBoundingClientRect().bottom : 0;

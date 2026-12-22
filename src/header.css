@@ -6,6 +6,7 @@ html{scrollbar-gutter:stable}
 /* A margin on the content, rather than padding on the page. With padding, a tap
    on the gene field would scroll it clear of the very header it sits in. */
 :is(main,footer) *{scroll-margin:calc(var(--bar,0px) + 14px) 0 calc(var(--tabs,0px) + 14px)}
+main{scroll-margin-top:var(--bar,0px)}
 #top{--here:var(--measured-band);position:sticky;top:calc(-1 * var(--tuck,0px));z-index:5;background:var(--paper);border-bottom:4px solid var(--here)}
 [data-page=simulate] #top{--here:var(--simulated-band)}
 [data-page=model] #top{--here:var(--predicted-band)}
@@ -129,5 +130,6 @@ html{scrollbar-gutter:stable}
 /* A very short window has no room to spare. */
 @media(max-height:299px){
  #top{position:static}
+ main{scroll-margin-top:0}
  :is(main,footer) *{scroll-margin:14px 0}
 }
