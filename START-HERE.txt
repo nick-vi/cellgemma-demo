@@ -4,14 +4,24 @@ READING CELLGEMMA
 You can explore this example offline. No account, installation or GPU needed.
 
 1. If this is a ZIP on Windows, right-click the ZIP in File Explorer and
-   choose Extract All. Open the extracted cellgemma-demo folder.
+   choose Extract All. Open the extracted folder containing index.html.
 2. Double-click index.html. Windows may show it as "index" with a browser
    icon. If asked which app to use, choose Microsoft Edge or Chrome.
-3. Leave MDM2 in the search box. Open Prediction and compare A and B.
-   Both have a minus sign. Which prediction is higher than its starting
-   measurement? Compare the numbers in the "Net change" row.
-4. Open Simulate to see what happens when a gene is missed in a sample.
-   Open Study to compare the example with a published group result.
+3. Choose "3-minute tour" to answer three questions about MDM2. Try the
+   plus signs on the cell. Tap a dotted term or open the book icon to
+   look up a word. Use "In depth" when you want to see the calculations.
+4. Open Prediction and compare A and B. Both have a minus sign. Which
+   prediction is higher than its starting measurement? Select each step
+   under "How did we get this number?" to see how to read the answer.
+5. Choose Simulate, then "Compare measured and simulated inputs".
+   Try a missed gene and switch between Measured A and Simulated S.
+6. Open Study to see what researchers found. Under "What can go wrong?"
+   compare a missing result with an uncertain one.
+
+To send someone a public result, choose Share (the link icon), check
+the selection and choose Copy link. If the browser blocks copying, press
+Ctrl+C on the selected link. The link opens the online guide. A guide
+made from your own local run cannot create a public link to that run.
 
 For a paper copy, choose Study > Print gene summary. A one-page example
 is already in output > pdf > cellgemma-mdm2.pdf. If your computer blocks

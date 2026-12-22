@@ -2,23 +2,37 @@
 
 **[Open the interactive guide](https://nick-vi.github.io/cellgemma-demo/)** · [Download the offline ZIP](https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip)
 
-**What does a model prediction tell you about a cell?** Follow one gene through real starting measurements, a simulation, a local CellGemma prediction and a published experiment. The example uses A549, a human lung cancer cell line grown in a lab.
+**Can a minus sign mean an increase?** This independent guide explains how to read Google DeepMind’s CellGemma predictions. Follow one gene from measured RNA levels to a prediction, then see what a published study found. The example uses A549, a human lung cancer cell line grown in a lab.
 
 The practical question is **“Given these starting RNA measurements, which genes might become more or less active after this change?”** A researcher can use the answer to frame a hypothesis and compare it with published observations. The input is a table of gene activity. A microscope image or a DNA sequence alone will not work.
 
-**To use the guide offline**, extract the ZIP and open [index.html](index.html) in a browser. You can share the HTML file by itself. Everything in the guide, including gene lookup, practice tables, data exports and printing, works offline. It requires no installation or account.
+**To use the guide offline**, extract the ZIP and open [index.html](index.html) in a browser. You can share this HTML file by itself. The tour, glossary, gene lookup, simulations, exports and printing work without a network, installation or account. The page uses saved model runs. Visiting outside references and opening public links requires an internet connection.
 
 **On Windows**, right-click the ZIP in File Explorer, choose **Extract All**, then double-click **index.html** in the extracted folder. If extensions are hidden, look for **index** with a browser icon. Choose Edge or Chrome if prompted. [Start here](START-HERE.txt) gives a short tour, and [Windows setup](docs/runtime.md#windows-setup) covers the optional Python workflow.
 
 [Printable example](output/pdf/cellgemma-mdm2.pdf) · [Python notebook](walkthrough.ipynb) · [Run the model](docs/runtime.md) · [How it works](docs/technical.md) · [Data and credits](docs/sources.md)
 
-## Take a three-minute tour
+## Choose a starting point
+
+- **New to the topic?** Open the [guide](https://nick-vi.github.io/cellgemma-demo/) and choose **3-minute tour**. Try three questions about MDM2. You can reveal each answer and see the numbers behind it.
+- **Exploring results?** Start with [the correction for MDM2 in B](https://nick-vi.github.io/cellgemma-demo/#model/MDM2/B?depth=1&step=correction). Switch profiles or enter another gene. Try [an uncertain estimate](https://nick-vi.github.io/cellgemma-demo/#study/TNMD/A?case=uncertain) and [a missing estimate](https://nick-vi.github.io/cellgemma-demo/#study/TMEM176A/A?case=missing).
+- **Working with code?** [Run & data](https://nick-vi.github.io/cellgemma-demo/#sources/MDM2/A?depth=1) explains the files and local commands. Start with the saved data before deciding whether to download the model.
+
+Choose **Basics** or **In depth** to change the explanations. Tap a dotted term or a **+** on the cell, hover with the mouse or focus it with the keyboard. Press **Esc** to dismiss the definition. The book icon opens the searchable glossary. The moon or sun switches the color scheme for the open page.
+
+## Explore the five chapters
 
 1. **Read a profile.** Start with MDM2. Switch between A, B and C. Each column summarizes RNA from a different group of cells before the test drug. Even the controls differ.
-2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. Make a practice spreadsheet, then try **a missed gene** in the synthetic CellGemma example.
+2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. Then try **a missed gene** and switch between **Measured A** and **Simulated S**. Both use saved predictions. Only S starts with a simulated input.
 3. **Read the prediction.** The model estimates how gene activity might change with panobinostat. Search any of the 19,720 symbols. Follow the control, reference and prediction for your gene. The table below the chart compares all three profiles and lets you save the three rows as a CSV.
 4. **Look at the study.** Tahoe reports a comparison between 2,481 treated cells and 4,846 controls. Try TMEM176A to see a missing result. Use **Print gene summary** for a one-page handout or download the row as CSV.
 5. **Run & data** gives you the files and the command to generate a new prediction.
+
+### Share a result
+
+Choose **Share** (the link icon), review the public link and select **Copy link**. If the browser blocks copying, use **Ctrl+C**, **⌘C** or the device’s Copy action on the selected text. You can also share an individual prediction step, input comparison or study example from the controls beside it.
+
+The link identifies the public chapter, gene, profile and selected teaching controls. Anyone who receives it can see those choices. It excludes local file paths, unsubmitted searches and generated practice tables. Guides built with a local run disable public links because the hosted guide uses the bundled results. Review any CSV or PDF before sharing it.
 
 <img src="assets/cell.svg" width="390" alt="Schematic cell with a nucleus and an enlarged RNA strand">
 
@@ -54,7 +68,7 @@ Google’s sample contains 100 Tahoe and 100 K562 profiles. For other tissues, b
 
 ## Can I make my own data?
 
-**Yes.** For a first look, make fictional counts in the [Simulation chapter](https://nick-vi.github.io/cellgemma-demo/#simulate/MDM2/A). To test the complete software path, we went further. We drew 30,000 gene names using profile A as a set of weights, converted the counts to the model’s scale and ran CellGemma on that artificial profile. Its name is **S**. The [generator](examples/resample.py) reproduces the exact input. For a concrete example, [follow LAS1L](https://nick-vi.github.io/cellgemma-demo/#simulate/LAS1L/A).
+**Yes.** For a first look, make fictional counts in the [Simulation chapter](https://nick-vi.github.io/cellgemma-demo/#simulate/MDM2/A). We also drew 30,000 gene names using profile A as a set of weights, converted the counts to the model’s scale and ran CellGemma on that artificial profile. Its name is **S**. The [generator](examples/resample.py) reproduces the exact input. For a concrete example, [compare LAS1L in A and S](https://nick-vi.github.io/cellgemma-demo/#simulate/LAS1L/A?input=S).
 
 ![Of 7,723 genes with a positive reading, 6,220 were sampled and 1,503 were missed. LAS1L had a chance of being drawn. TNMD had none.](assets/resampling.svg)
 
