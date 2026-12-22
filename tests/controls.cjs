@@ -49,6 +49,7 @@ module.exports = async function checkControls(browser, engine, html, width) {
     await checkMovement(context);
     await checkEnlarged(context);
     await checkFeedback(context);
+    if (width === 320 || width === 1200) await checkPredictionLabels(context);
     assert.deepEqual(problems, []);
     console.log(width + "px: fixed bars, focus, definitions on short screens, cell parts, tour in context, movement, enlarged charts, messages");
   } finally {
@@ -403,6 +404,46 @@ async function checkEnlarged({page, $, load, activate, width, checkLayout, settl
   await $("#page-profile").waitFor();
   await settle(() => !zoom.open && !zoomed);
   assert.equal(await $("#page-model #run-figure").count(), 1);
+}
+
+// Test the text itself. A centered label can cover the adjacent diamond or
+// another reading without making the page any wider.
+async function checkPredictionLabels({page, $, load, activate, width}) {
+  const profile = await page.evaluate(() => runLetters.includes("B") ? "B" : runLetters[0]);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  for (const [symbol, step] of [["HSP90AA1","tag"], ["MDM2","result"]]) {
+    await load("#model/" + symbol + "/" + profile + "?step=" + step);
+    assert.equal(await $("#trace-path .path-hint").count(), step === "tag" ? 1 : 0);
+    for (const enlarged of [false,true]) {
+      if (enlarged) await activate('[data-enlarge="trace-figure"]');
+      const problems = await $("#trace-path").evaluate(plot => {
+        const issues = [];
+        const box = plot.getBoundingClientRect();
+        for (const font of ["","Verdana,monospace"]) {
+          for (const name of ["--text","--display"]) plot.style.setProperty(name, font);
+          const seen = [];
+          for (const node of plot.querySelectorAll(".path-point > *, .path-end, .path-delta, .path-hint")) {
+            if (getComputedStyle(node).visibility !== "visible") continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const label = node.textContent || "marker";
+            const rect = node.textContent ? range.getBoundingClientRect() : node.getBoundingClientRect();
+            if (rect.left < box.left - 1 || rect.right > box.right + 1) issues.push(label + " outside plot");
+            for (const other of seen) {
+              if (Math.min(rect.bottom,other.rect.bottom) - Math.max(rect.top,other.rect.top) > 1 &&
+                  Math.min(rect.right,other.rect.right) - Math.max(rect.left,other.rect.left) > 1) {
+                issues.push(label + " covers " + other.label);
+              }
+            }
+            seen.push({label,rect});
+          }
+        }
+        for (const name of ["--text","--display"]) plot.style.removeProperty(name);
+        return issues;
+      });
+      assert.deepEqual(problems, [], [symbol,step,width,enlarged ? "enlarged" : "inline"].join(" "));
+    }
+  }
 }
 
 async function checkFeedback({page, $, load, activate, settle, checkLayout}) {

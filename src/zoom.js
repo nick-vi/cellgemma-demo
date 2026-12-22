@@ -16,7 +16,7 @@ const figures = [
   {id:"run-figure", kind:"recorded", label:"Predicted by CellGemma, saved output", title:() => gene + " from profile " + info.profile,
     note:() => "Processed RNA units. Bars start at zero. The arrows measure from the control, on their own scale."},
   {id:"trace-figure", kind:"recorded", label:"Predicted by CellGemma, saved output", title:() => "Steps to the prediction for " + gene + ", profile " + info.profile,
-    note:() => "Processed RNA units. The dashed line is the control level. The scale fits this gene."},
+    note:() => "The points show levels in processed RNA units. The scale on the left shows change from the control, marked by the dashed line."},
   {id:"study-figure", kind:"published", label:"Published group estimate", title:() => gene + " in the Tahoe-100M study",
     note:() => "A comparison of two groups on a log₂ scale. It does not use the model’s units."},
 ];

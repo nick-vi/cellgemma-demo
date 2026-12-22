@@ -1,6 +1,6 @@
 /* The calculation as a path, and the controls that step through it. */
 .path{container-type:inline-size;margin-top:14px}
-.path-plot{position:relative;height:216px;margin:0 0 30px;border-block:34px solid transparent;background:var(--shade)}
+.path-plot{position:relative;--edge:46px;height:calc(148px + 2 * var(--edge));margin:0 0 30px;border-block:var(--edge) solid transparent;background:var(--shade)}
 .path-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .path-plot line{stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke:var(--mark-reference)}
 .path-plot line.correction{stroke:var(--mark)}
@@ -10,27 +10,27 @@
 .path-end{left:8px;transform:translateY(-50%);font:500 14px/1 var(--text);color:var(--muted);font-variant-numeric:tabular-nums}
 .path-end.high{top:0}
 .path-end.low{top:100%}
-.path-end:is(.zero,[data-floor]){transform:translateY(-135%)}
+.path-end[data-floor]{transform:translateY(-135%)}
 .path-point{position:absolute;inset-block:0;width:0;display:grid;justify-items:center;--color:var(--mark-measured)}
 .path-point>*{position:absolute;white-space:nowrap}
-.path-point>span{top:calc(100% + 40px);font:600 15px/1.3 var(--text)}
+.path-point>span{top:calc(100% + var(--edge) + 6px);font:600 15px/1.3 var(--text)}
 .path-point>i{top:var(--y);width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--color);box-shadow:0 0 0 3px var(--shade)}
 .path-point:nth-of-type(2)>i{border-radius:3px}
 .path-point:nth-of-type(2){--color:var(--mark-reference)}
 .path-point:nth-of-type(3){--color:var(--mark)}
 .path-point:nth-of-type(3)>i{border-radius:2px;transform:rotate(45deg)}
-.path-point>strong{top:calc(var(--y) - 36px);padding:0 4px;border-radius:3px;background:var(--shade);font:700 21px/1.15 var(--display);font-variant-numeric:tabular-nums}
-.path-point>strong.below{top:calc(var(--y) + 12px)}
+.path-point>strong{bottom:calc(100% - var(--y) + 16px);padding:0 4px;border-radius:3px;background:var(--shade);font:700 21px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.path-point>strong.below{bottom:auto;top:calc(var(--y) + 16px)}
 [data-kind=simulated] .path-point>i{border:2.5px dashed var(--color);background:var(--panel)}
 .path-delta{transform:translate(-50%,-50%);padding:3px 7px;border-radius:4px;background:var(--panel);color:var(--reference-text);font:700 16px/1.1 var(--display);white-space:nowrap;transition:opacity 160ms}
 .path-delta.correction{color:var(--accent)}
 .path-net{left:93%;width:11px;margin-left:-6px;border:solid var(--ink);border-width:2px 0;background:linear-gradient(var(--ink),var(--ink)) center/3px 100% no-repeat}
 .path-bead{width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--ink)}
-.path-hint{left:58%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:4px 9px;border:2px dashed var(--accent);border-radius:5px;background:var(--panel);color:var(--accent);font:600 14.5px/1.2 var(--text)}
+.path-hint{left:61%;width:max-content;max-width:37%;top:clamp(0%,calc(var(--level) + var(--offset,0px)),100%);transform:translateY(-50%);display:flex;align-items:center;gap:7px;padding:4px 9px;border:2px dashed var(--accent);border-radius:5px;background:var(--panel);color:var(--accent);font:600 14.5px/1.15 var(--text)}
 .path-hint.up::before{content:"↗"}
 .path-hint.down::before{content:"↘"}
-.path-hint.up{margin-top:-24px}
-.path-hint.down{margin-top:24px}
+.path-hint.up{--offset:-24px}
+.path-hint.down{--offset:24px}
 .later>:is(i,strong,.change-plot>i,span:last-child),.path-delta.later,.change-row.later .change-plot>i{visibility:hidden}
 .path-delta.later{opacity:0}
 .path-point>:is(i,strong){transition:none}
@@ -56,7 +56,7 @@
 [data-adjusting=adjust] #sim-levels .path-delta.correction{box-shadow:0 0 0 3px var(--mark)}
 
 @media(max-width:700px){
- .path-plot{height:196px}
+ .path-plot{height:calc(128px + 2 * var(--edge))}
  .insight{display:block}
  .insight-chart{margin-bottom:16px}
  .walk .choices{flex:1 1 100%}
@@ -67,7 +67,19 @@
  .path-point>strong{font-size:18px}
  .path-point>span{font-size:14px}
  .path-delta{font-size:14px;padding-inline:4px}
- .path-hint{left:auto;right:2%;padding-inline:6px}
+}
+/* On short segments, a number beside its point can hide the change label.
+   Put all three readings under their names when the plot is narrow. */
+@container (max-width:50ch){
+ #trace-path .path-plot{--edge:34px;margin-bottom:62px}
+ #trace-path .path-point>strong{bottom:auto;top:calc(100% + var(--edge) + 28px);background:none;padding:0}
+}
+@container (max-width:36ch){
+ #trace-path .path-plot .path-point>span{font-size:clamp(13px,4.85cqi,15px)}
+ #trace-path .path-plot .path-delta{font:700 clamp(13px,5cqi,16px)/1.2 var(--mono);padding:2px 3px}
+ #trace-path .path-plot .path-point>strong{font-size:clamp(16px,6.5cqi,22px)}
+ #trace-path .path-point>i{width:15px;height:15px;margin-top:-7.5px;box-shadow:0 0 0 2px var(--shade)}
+ #trace-path .path-hint{font-size:13.5px;padding:4px;gap:3px}
 }
 /* The controls can be narrower on a split screen than on a phone. */
 @container (max-width:42ch){

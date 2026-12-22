@@ -210,6 +210,7 @@ async function checkSteps({page, $, load, pass, activate, width}) {
   assert.match(await play.textContent(), /Play the steps/);
   assert.equal(await sum(), "8 − 3 + 2 = 7");
   const whole = await path($, "sim-levels");
+  assert.equal(await $("#sim-levels .path-floor").count(), 1, "Simulated levels have a floor at zero");
   assert.deepEqual([whole.text, whole.shown, whole.reach, whole.net], [["8","5","7"], [true,true,true], [1,1], true]);
   [20, 50, 30].forEach((y, i) => near(whole.y[i], y, "Height on a scale from 0 to 10"));
 
@@ -306,6 +307,9 @@ async function checkSteps({page, $, load, pass, activate, width}) {
     return [0, first, +r.net_change].map(v => 50 - v * 50 / limit);
   });
   end.y.forEach((y, i) => near(y, height[i]));
+  assert.equal(await $("#trace-path .path-floor").count(), 0, "The prediction axis measures change");
+  const zero = await $("#trace-path .path-end.zero").evaluate(tick => parseFloat(tick.style.top));
+  near(zero, end.y[0], "A change of zero is at the control level");
   // A new gene or a step key takes over from the playback.
   await activate("#play-trace");
   await page.evaluate(() => showGene("TNMD"));

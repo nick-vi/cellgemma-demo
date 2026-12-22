@@ -23,6 +23,8 @@
 #zoom .net .arrow{height:26px;margin-top:-13px}
 #zoom .dot{width:15px;height:15px;margin:-7.5px}
 @media(min-width:900px){
+ #zoom[data-figure=sim-figure]{width:min(1200px,100% - 24px)}
+ #zoom #sim-figure .path-plot{min-height:354px}
  #zoom #sim-figure{display:grid;grid-template:"walk walk" auto "path title" auto "path change" 1fr "sum sum" auto / 1.2fr 1fr;gap:0 34px}
  #sim-figure .walk{grid-area:walk}
  #sim-figure .path{grid-area:path}
@@ -33,9 +35,8 @@
 #zoom .bars{gap:12px;margin:6px 0 0}
 #zoom .bars .bar{font-size:22px;gap:18px}
 #zoom .bars .track{height:28px}
-#zoom .path-plot{height:clamp(200px,44dvh,400px)}
-#zoom .path-point>strong{font-size:27px;top:calc(var(--y) - 46px)}
-#zoom .path-point>strong.below{top:calc(var(--y) + 16px)}
+#zoom .path-plot{--edge:54px;height:clamp(280px,47dvh,400px)}
+#zoom .path-point>strong{font-size:27px}
 #zoom .path-delta{font-size:20px}
 #zoom .path-plot line{stroke-width:6}
 #zoom .insight{padding-inline:0;background:none;border:0;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
@@ -50,6 +51,11 @@
 #zoom #study-ticks small{font-size:16px}
 #zoom .axis-labels,#zoom .axis-key,#zoom #study-note{font-size:16px}
 #zoom .anatomy{max-width:min(760px,(100dvh - 210px) * 1.32);margin:0 auto}
+/* The enlarged figure uses larger labels and needs the extra row sooner. */
+@container (max-width:66ch){
+ #zoom #trace-path .path-plot{--edge:34px;margin-bottom:68px}
+ #zoom #trace-path .path-point>strong{bottom:auto;top:calc(100% + var(--edge) + 32px);background:none;padding:0}
+}
 
 .toast{position:fixed;z-index:7;right:16px;bottom:calc(var(--tabs,0px) + 16px);display:flex;align-items:center;gap:8px;max-width:min(440px,100vw - 20px);padding:6px 6px 6px 18px;border-radius:8px;background:var(--bubble);color:var(--bubble-text);box-shadow:0 6px 24px rgb(9 28 42 / .34);font-size:15px;line-height:1.4;overflow-wrap:anywhere;animation:fade 150ms ease-out}
 .toast:not(.shown){visibility:hidden}
@@ -74,7 +80,7 @@
  #zoom .anatomy{width:max(165vw,600px);max-width:none}
  #zoom .levels,#zoom .change{--size:21px}
  #zoom .bars .bar{font-size:19px}
- #zoom .path-point>strong{font-size:22px;top:calc(var(--y) - 40px)}
+ #zoom .path-point>strong{font-size:22px}
  #zoom .path-delta{font-size:16px}
  #zoom #study-ticks>span{font-size:17px}
  #zoom #study-ticks small{font-size:14px}

@@ -17,10 +17,14 @@ function drawPath(id, {names, values, moves, places, low, high, ends, stage, pla
   };
   part("path-end high", ends[1]);
   const base = part("path-end low", ends[0]);
-  const floor = low <= 0 ? part("path-floor") : null;
-  if (floor) floor.style.top = at(0) + "%";
-  if (low === 0) base.dataset.floor = "";
-  if (floor && at(0) > 62 && at(0) < 86) part("path-end zero", "0").style.top = at(0) + "%";
+  // The slider plot shows levels. The prediction axis shows change from the
+  // control, so zero on that axis belongs on the dashed control line.
+  if (kind === "simulated") {
+    part("path-floor").style.top = at(0) + "%";
+    base.dataset.floor = "";
+  } else {
+    part("path-end zero", "0").style.top = at(values[0]) + "%";
+  }
   const start = part("path-start");
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 100 100");
@@ -79,7 +83,7 @@ function drawPath(id, {names, values, moves, places, low, high, ends, stage, pla
     net.hidden = !done[2];
     net.style.top = Math.min(y[0], tip) + "%";
     net.style.height = Math.abs(tip - y[0]) + "%";
-    if (tag) tag.style.top = y[1] + "%";
+    if (tag) tag.style.setProperty("--level", y[1] + "%");
   };
   const drawn = [1, 2, 3].map(step => stage >= step ? 1 : 0);
   const state = [...values, ...drawn];
