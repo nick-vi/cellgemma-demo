@@ -80,9 +80,11 @@ def content(run_dir=None):
 def render(lesson):
     data = json.dumps(lesson, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c")
     html = text("src/guide.html")
+    scripts = ("guide.js", "glossary.js", "tour.js", "explore.js")
+    styles = ("guide.css", "reading.css", "explore.css")
     parts = {
-        "STYLES": "\n".join(text("src/" + name) for name in ("guide.css", "reading.css")),
-        "SCRIPT": "\n".join(text("src/" + name) for name in ("guide.js", "glossary.js", "tour.js")),
+        "STYLES": "\n".join(text("src/" + name) for name in styles),
+        "SCRIPT": "\n".join(text("src/" + name) for name in scripts),
         "CELL": text("assets/cell.svg"),
         "MODEL": text("assets/model.svg"),
         "STUDY": text("assets/study.svg"),

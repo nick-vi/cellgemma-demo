@@ -1,0 +1,105 @@
+// The two reading levels share one selection and one set of measurements.
+// Essential warnings remain visible at both levels.
+const levelButtons = all("[data-level]");
+const advancedNotes = all("main>section>details.notes:not(#practice),#about-run,#sim-files");
+function setDepth(enabled) {
+  document.documentElement.classList.toggle("in-depth-mode",enabled);
+  for (const button of levelButtons) {
+    button.setAttribute("aria-pressed",String((button.dataset.level==="depth")===enabled));
+  }
+  for (const note of advancedNotes) note.open=enabled;
+}
+for (const button of levelButtons) {
+  button.addEventListener("click",()=>setDepth(button.dataset.level==="depth"));
+}
+byId("research-path").addEventListener("click", () => setDepth(true));
+
+// Locate the gene in the exact lists the run received. Sorting the table again
+// would lose the original tie order. Position in the prompt is one-based.
+const inputRanks = new Map();
+function promptPositions(label) {
+  if (!inputRanks.has(label)) {
+    const lines = runs[label].downloads["prompt.txt"].split("\n");
+    const lists=["Source: ", "Mean Global prediction: "].map(prefix => {
+      const line=lines.find(s=>s.startsWith(prefix));
+      const names=line ? line.slice(prefix.length).trim().split(/\s+/).filter(Boolean) : [];
+      return new Map(names.map((name,i)=>[name,i+1]));
+    });
+    inputRanks.set(label,lists);
+  }
+  return inputRanks.get(label);
+}
+
+const stages=all("#prediction-path button");
+let activeStage="control";
+function chooseStage(name) {
+  activeStage=name;
+  showTrace(predictions.get(gene));
+}
+stages.forEach((button,i) => {
+  button.addEventListener("click", () => chooseStage(button.dataset.stage));
+  button.addEventListener("keydown", event => {
+    const next = {ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+1,ArrowUp:i-1,Home:0,End:stages.length-1}[event.key];
+    if (next===undefined) return;
+    event.preventDefault();
+    const target=stages[(next+stages.length)%stages.length];
+    target.focus();
+    chooseStage(target.dataset.stage);
+  });
+});
+function showTrace(r) {
+  const [source, reference] = promptPositions(info.profile);
+  const place = list => list.has(gene) ? "position " + list.get(gene) + " of " + list.size : "outside the list";
+  const start = fmt(+r.control,6), base = fmt(+r.reference,6), result = fmt(+r.prediction,6);
+  const shift = signed(+r.mean_shift,6), change = signed(+r.net_change,6), correction = signed(+r.correction,6);
+  const tag = r.tag ? (r.tag==="-" ? "−" : "+") + gene : "No tag";
+  const signal = r.tag ? "retained tag " + tag + " at output position " + r.position : "no retained tag";
+  fill("prediction-depth",gene + " · Source " + place(source) + " · Reference " + place(reference) +
+       " · " + signal + ". Net change from the control is " + change + " processed RNA units.");
+  const trace = {
+    control:[
+      start, "Start with the measured profile",
+      "In profile " + info.profile + ", " + gene + " starts at " + start +
+      ". CellGemma reads a ranked list of genes and a description of the treatment. An input list can omit a gene that still has a measured value.",
+      "Input list · " + gene + " · " + place(source)
+    ],
+    reference:[
+      base, "Build a first estimate",
+      "Add the typical change across treatments to the starting level. The reference stops at zero. Its ranked list also goes into the model.",
+      "max(0, " + start + " + (" + shift + ")) ≈ " + base + " · " + place(reference)
+    ],
+    tag:[
+      tag, "Read the signed list",
+      r.tag ? "CellGemma returned " + tag + ". This suggests a correction " +
+        (r.tag==="+" ? "above" : "below") + " the reference. The sign alone cannot tell us the change from the start." :
+        "The list contains no tag for " + gene + ". The saved result keeps the reference." +
+        (cfg.stop_reason==="length" ? " The output limit may have cut the list short." : ""),
+      r.tag ? "Retained position " + r.position + " · " + r.occurrences +
+        (+r.occurrences===1 ? " occurrence" : " occurrences") + " · rank " + r.rank + " within sign (from 0)" :
+        "No tag → zero correction"
+    ],
+    correction:[
+      correction, "Turn the tag into a number",
+      r.tag ? "The Tahoe decoder uses the reference, sign, rank and list lengths to estimate a correction." +
+        (Number(r.correction)*(r.tag==="+" ? 1 : -1)<0 ? " Here the numerical correction and the tag point in opposite directions." : "") :
+        "With no tag the decoder makes no adjustment for this gene. The reference itself may already differ from the control.",
+      base + " + (" + correction + ") ≈ " + result
+    ],
+    result:[
+      result, "Compare with the starting point",
+      "The predicted RNA level is " + preciseDifference(+r.net_change) + " the control for " + gene +
+        ". This is a model estimate. The study reports a separate comparison between groups.",
+      "Net change · " + result + " − " + start + " ≈ " + change
+    ]
+  };
+  for (const button of stages) {
+    button.setAttribute("aria-pressed",String(button.dataset.stage===activeStage));
+    const value = trace[button.dataset.stage][0];
+    button.querySelector("strong").textContent=value;
+    button.setAttribute("aria-label",button.firstChild.textContent + " " + value);
+  }
+  const [, title, reading, math] = trace[activeStage];
+  fill("stage-title",title);
+  fill("stage-reading",reading);
+  fill("stage-math",math);
+}

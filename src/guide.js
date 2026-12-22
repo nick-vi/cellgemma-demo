@@ -151,6 +151,8 @@ function selectProfile(letter) {
   fill("cell-note", "Profile " + letter + " has its highest reading at " + profile.top[0][0] + ".");
   fill("cell-stats", "Profile " + letter + " (" + profile.id + ") has " +
     profile.positive.toLocaleString("en-US") + " positive readings across 19,720 genes. The model run uses profile " + info.profile + ".");
+  fill("profile-depth", "Profile " + letter + " · " + profile.id + " · " +
+    profile.positive.toLocaleString("en-US") + " positive readings. Google combined similar cells, scaled the total to 1,543 and applied ln(1 + x). The readings are already normalized.");
   fill("gene-list", profile.top.map(([name]) => name).join(" "));
   showGene(gene);
 }
@@ -236,6 +238,8 @@ function showSimulation() {
     "Result = " + ref + " + (" + signed(extra) + ") = " + result,
     "Net change = " + result + " − " + start + " = " + signed(result - start)
   ].join("\n"));
+  fill("arithmetic-depth", "The reference is max(0, " + start + " + (" + signed(shift) + ")) = " + ref +
+    ". Adding " + signed(extra) + " gives " + result + ". Net change from the start is " + signed(result-start) + ".");
   return [start, shift, extra, ref, result, result - start];
 }
 
@@ -450,13 +454,7 @@ function showModel(r) {
   fill("tag-detail", explanation);
   fill("run-sentence", "The prediction is " + preciseDifference(+r.correction) + " the reference and " +
        preciseDifference(+r.net_change) + " the control.");
-  const steps = [["Typical change", +r.mean_shift], ["Correction to reference", +r.correction],
-                 ["Net change from control", +r.net_change]];
-  byId("prediction-path").replaceChildren(...steps.map(([label, value]) => {
-    const block = el("div");
-    block.append(el("span", label), el("strong", signed(value, 6)));
-    return block;
-  }));
+  showTrace(r);
   let note = "The tag describes a direction relative to the reference. The net change compares the final prediction with the control.";
   if (!r.tag) note = "The decoder leaves this gene at its reference. The typical change can still move it away from the starting level.";
   else if (Number(r.correction) * (r.tag === "+" ? 1 : -1) < 0) {
@@ -571,6 +569,10 @@ function showStudy(row, r) {
        "The result for " + row.study_gene + " is unavailable. We still have the model prediction.");
   const p = row.adjusted_p;
   const adj = p === "" ? "unavailable" : Number(p) === 0 ? "0 at file precision" : Number(p).toPrecision(4);
+  fill("study-depth", "Plate " + design.plate + " · " + row.study_gene + " · " +
+    (measured ? "log₂ fold change " + signed(effect,6) + ". Standard error " +
+      (row.standard_error === "" ? "unavailable" : fmt(+row.standard_error,6)) + ". Adjusted p-value " + adj + "." :
+      "No fold change was estimated. The standard error and adjusted p-value are also missing."));
   fill("study-math", [
     "Reported symbol    " + row.study_gene,
     "Model symbol       " + gene,
@@ -719,7 +721,9 @@ function showRunDetails() {
   ].join("\n"));
   all("[data-profile-run]").forEach(node => { node.textContent = info.profile; });
 }
-choosePreset(0);
-makeCounts();
-showPage(false);
-window.addEventListener("hashchange", () => showPage(true));
+function startGuide() {
+  choosePreset(0);
+  makeCounts();
+  showPage(false);
+  window.addEventListener("hashchange", () => showPage(true));
+}

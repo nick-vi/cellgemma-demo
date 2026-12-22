@@ -227,12 +227,6 @@ thead th,thead th:first-child{background:#dce6eb;padding-block:10px}
 .knobs h2+.small{margin-top:9px}
 #genes{grid-template-columns:repeat(2,minmax(0,1fr))}
 .notice{padding:15px 17px;border-left:3px solid var(--rust);margin:16px 0;background:var(--apricot);font-size:15px}
-.working{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:26px 0}
-.working div{display:grid;gap:6px;text-align:center}
-.working div+div{border-left:1px solid #c7d2de}
-.working span{font-size:14px;color:var(--muted)}
-.working strong{font:600 clamp(16px,2.1vw,23px) var(--mono);color:var(--ink)}
-.working div:nth-child(2) strong{color:var(--iris)}
 #run-sentence{min-height:76px}
 .study-grid .plate{background:var(--tint);padding:20px 4px 23px}
 .study-grid figcaption{color:#3b5974}
@@ -295,7 +289,6 @@ noscript{display:block;max-width:800px;margin:20px auto}
  .downloads{grid-template-columns:repeat(2,1fr)}
  .split-note{gap:22px}
  .sections{gap:0;justify-content:space-between}
- .working{gap:4px}
  #lookup label{font-size:13px}
 }
 @media(max-width:700px){
@@ -331,10 +324,6 @@ noscript{display:block;max-width:800px;margin:20px auto}
  .next{padding:11px 13px;gap:8px}
  .split-note{margin:21px 0}.split-note div+div{margin-top:16px}
  .notes summary span{margin:4px 0 0 19px;display:block}
- .working{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0}
- .working div{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
- .working div+div{border:none}
- .working strong{font-size:15px;white-space:nowrap}
  .downloads{gap:9px}.downloads button{padding:13px 10px}
  .downloads b{font-size:14px}.downloads span{margin-top:3px}
  #sample-form{gap:10px}
@@ -516,6 +505,54 @@ body:has(.sheet[open]){overflow:hidden}
  .tour-table td,.tour-table th{font-size:12px;padding:7px 3px}
  .tour-table td:nth-child(3){font-size:14px}
  #tour figcaption{font-size:12px;margin-top:10px}
+}
+
+/* Keep technical answers within reach at either reading level. */
+.chapter-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.sections{border-bottom:0;gap:clamp(18px,4vw,58px)}
+.level{flex:none;margin-bottom:5px;background:var(--panel)}
+.level button{padding:5px 10px;font-size:13px}
+.level button[aria-pressed="true"]{color:var(--panel);background:var(--ink)}
+.in-depth{display:none}
+.in-depth-mode .in-depth{display:block;background:var(--tint);border-left:3px solid var(--accent);margin:14px 0 19px;padding:12px 16px;overflow-wrap:anywhere;font-size:15px}
+.trace{margin:30px 0 22px}
+.trace>.small{margin-top:7px}
+#prediction-path{--spacing:clamp(16px,2vw,30px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--spacing);margin:18px 0 0}
+#prediction-path button{position:relative;color:var(--muted);font-size:14px;border-color:var(--line);padding:15px 5px;line-height:1.3}
+#prediction-path button+button::before{content:"";position:absolute;left:calc(-1 * var(--spacing) - 1px);top:50%;background:var(--button-line);height:1px;width:var(--spacing)}
+#prediction-path button+button::after{content:"";position:absolute;left:-9px;top:calc(50% - 3px);width:6px;height:6px;border-right:1px solid var(--button-line);border-top:1px solid var(--button-line);transform:rotate(45deg)}
+#prediction-path strong{display:block;font:600 clamp(14px,1.45vw,18px)/1.25 var(--mono);color:var(--ink);margin-top:6px;overflow-wrap:anywhere}
+#prediction-path button:first-child strong{color:var(--sea)}
+#prediction-path button:last-child strong{color:var(--iris)}
+#prediction-path button:is(:hover,[aria-pressed=true]){color:var(--iris);background:var(--lilac);border-color:var(--iris)}
+#prediction-path button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--iris)}
+.insight{background:var(--lilac);margin-top:12px;padding:18px 22px;border-radius:14px}
+.insight h3{font-size:17px;margin:0 0 4px;letter-spacing:-.015em;color:var(--iris)}
+.insight p{font-size:15px;text-wrap:pretty}
+#stage-math{margin-top:10px;font:600 14px/1.5 var(--mono);overflow-wrap:anywhere}
+@media(max-width:900px){
+ .sections{gap:0;flex:1}
+ .chapter-row{gap:24px}
+ #prediction-path strong{font-size:13px}
+}
+@media(max-width:760px){
+ .sections a span{display:none}
+ .level button{font-size:12px;padding-inline:8px}
+}
+@media(max-width:700px){
+ .chapter-row{display:grid;gap:0;grid-template-columns:1fr;border-bottom:0}
+ .sections{border-bottom:1px solid var(--line)}
+ .level{justify-self:end;margin:10px 0 0}
+ .level::before{content:"Explanation";margin:0 6px;color:var(--muted);font-size:12px}
+ .level button{font-size:13px;padding:4px 10px}
+ .welcome,section>.intro{margin-top:14px}
+ .insight{padding:15px}
+ #prediction-path{grid-template-columns:1fr;gap:12px}
+ #prediction-path button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:10px 12px}
+ #prediction-path strong{margin:0;text-align:right}
+ #prediction-path button+button::before{top:-13px;left:20px;width:1px;height:12px}
+ #prediction-path button+button::after{left:17px;top:-10px;transform:rotate(135deg)}
+ #stage-math{font-size:13px}
 }</style>
 </head>
 <body>
@@ -546,6 +583,7 @@ body:has(.sheet[open]){overflow:hidden}
   </form>
  </div>
  <p id="search-status" role="status" aria-atomic="true"></p>
+ <div class="chapter-row">
  <nav class="sections" aria-label="Guide chapters">
   <a href="#profile"><span>01</span>Profile</a>
   <a href="#simulate"><span>02</span>Simulate</a>
@@ -553,6 +591,11 @@ body:has(.sheet[open]){overflow:hidden}
   <a href="#study"><span>04</span>Study</a>
   <a href="#sources"><span>05</span>Run &amp; data</a>
  </nav>
+ <div class="level choices" role="group" aria-label="Explanation level">
+  <button data-level="basics" aria-pressed="true">Basics</button>
+  <button data-level="depth" aria-pressed="false">In depth</button>
+ </div>
+ </div>
 </header>
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>
 <main class="shell" id="lesson" tabindex="-1">
@@ -568,16 +611,17 @@ body:has(.sheet[open]){overflow:hidden}
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
     <span>New here? <b>3-minute tour</b></span><span aria-hidden="true">→</span>
    </button>
-   <a href="#model">
+   <a id="research-path" href="#model">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
     <span>Research <b>View results</b></span><span aria-hidden="true">→</span>
    </a>
-   <a href="#sources">
+   <a id="code-path" href="#sources">
     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>
     <span>Code <b>Run locally</b></span><span aria-hidden="true">→</span>
    </a>
   </div>
  </div>
+ <p class="in-depth" id="profile-depth"></p>
  <div class="spread profile-grid">
   <figure class="plate">
    <div class="anatomy">
@@ -734,6 +778,7 @@ body:has(.sheet[open]){overflow:hidden}
     <p class="small">You choose every value. This uses arithmetic only.</p>
   </div>
  </div>
+ <p class="in-depth" id="arithmetic-depth"></p>
  <p class="prompt"><b>Try this</b> Leave the starting level at 8 and the typical change at −3. Move the correction from +2 to +3. What happens to the total change?</p>
  <details class="notes">
    <summary>Under the hood <span>The three calculations</span></summary>
@@ -819,6 +864,7 @@ body:has(.sheet[open]){overflow:hidden}
   <p>This run asks how RNA levels might change after exposure to the drug panobinostat. It starts from <button data-term="control">control</button> profile <b data-profile-run></b>. The <button data-term="reference">reference</button> represents a typical response across many treatments. CellGemma predicts a <button data-term="correction">correction</button> to it.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for this prediction" data-runs></div><p>Switch starting profiles to see separate model runs. Each uses the same question.</p></div>
+ <p class="in-depth" id="prediction-depth"></p>
  <p id="extended" class="notice" hidden>This diagnostic run allows up to 16,384 new tokens, twice the limit in Google’s example. The input and output together can exceed the model’s 16,384-token training window.</p>
  <p id="truncated" class="notice" hidden>This run reached its <button data-term="limit">output limit</button>. The list may be incomplete. A missing <button data-term="tag">tag</button> gives no proof that the gene would be unaffected.</p>
  <p id="roundoff" class="notice" hidden></p>
@@ -836,7 +882,22 @@ body:has(.sheet[open]){overflow:hidden}
    <p class="small">Bars start at zero. The scale adjusts to the selected gene. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
   </div>
  </div>
- <div class="working" id="prediction-path" aria-label="Calculation for the selected gene"></div>
+ <article class="trace" aria-labelledby="trace-title">
+  <h2 id="trace-title">How did we get this number?</h2>
+  <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
+  <div id="prediction-path" role="group" aria-label="Steps from input to prediction">
+   <button data-stage="control">Control<strong></strong></button>
+   <button data-stage="reference">Reference<strong></strong></button>
+   <button data-stage="tag">Model tag<strong></strong></button>
+   <button data-stage="correction">Correction<strong></strong></button>
+   <button data-stage="result">Prediction<strong></strong></button>
+  </div>
+  <div class="insight" aria-live="polite" aria-atomic="true">
+   <h3 id="stage-title"></h3>
+   <p id="stage-reading"></p>
+   <p id="stage-math"></p>
+  </div>
+ </article>
  <p class="prompt" id="model-tip"></p>
  <div id="compare" hidden>
   <div>
@@ -921,6 +982,7 @@ body:has(.sheet[open]){overflow:hidden}
   <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
+ <p class="in-depth" id="study-depth"></p>
  <div class="spread study-grid">
   <figure class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="studyTitle studyDesc" viewBox="0 0 460 260">
 <title id="studyTitle">Two groups of A549 cells from the same plate</title>
@@ -1004,6 +1066,7 @@ body:has(.sheet[open]){overflow:hidden}
   <p>You can explore, print and save every example offline. To run the code, download the project and extract the ZIP. The large model download is optional.</p>
  </div>
  <p class="reading project-links"><a href="https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip" target="_blank" rel="noreferrer">Download project ZIP ↓</a><a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/walkthrough.ipynb" target="_blank" rel="noreferrer">Python notebook ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/runtime.md" target="_blank" rel="noreferrer">Setup guide ↗</a></p>
+ <p class="in-depth">The builder checks the input, model revision and saved file hashes. For the equations and cross-platform checks, see the <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/technical.md" target="_blank" rel="noreferrer">technical notes ↗</a> and <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/verification.md" target="_blank" rel="noreferrer">run records ↗</a>.</p>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
  <div class="runbook">
   <div class="device-choice">
@@ -1499,6 +1562,8 @@ function selectProfile(letter) {
   fill("cell-note", "Profile " + letter + " has its highest reading at " + profile.top[0][0] + ".");
   fill("cell-stats", "Profile " + letter + " (" + profile.id + ") has " +
     profile.positive.toLocaleString("en-US") + " positive readings across 19,720 genes. The model run uses profile " + info.profile + ".");
+  fill("profile-depth", "Profile " + letter + " · " + profile.id + " · " +
+    profile.positive.toLocaleString("en-US") + " positive readings. Google combined similar cells, scaled the total to 1,543 and applied ln(1 + x). The readings are already normalized.");
   fill("gene-list", profile.top.map(([name]) => name).join(" "));
   showGene(gene);
 }
@@ -1584,6 +1649,8 @@ function showSimulation() {
     "Result = " + ref + " + (" + signed(extra) + ") = " + result,
     "Net change = " + result + " − " + start + " = " + signed(result - start)
   ].join("\n"));
+  fill("arithmetic-depth", "The reference is max(0, " + start + " + (" + signed(shift) + ")) = " + ref +
+    ". Adding " + signed(extra) + " gives " + result + ". Net change from the start is " + signed(result-start) + ".");
   return [start, shift, extra, ref, result, result - start];
 }
 
@@ -1798,13 +1865,7 @@ function showModel(r) {
   fill("tag-detail", explanation);
   fill("run-sentence", "The prediction is " + preciseDifference(+r.correction) + " the reference and " +
        preciseDifference(+r.net_change) + " the control.");
-  const steps = [["Typical change", +r.mean_shift], ["Correction to reference", +r.correction],
-                 ["Net change from control", +r.net_change]];
-  byId("prediction-path").replaceChildren(...steps.map(([label, value]) => {
-    const block = el("div");
-    block.append(el("span", label), el("strong", signed(value, 6)));
-    return block;
-  }));
+  showTrace(r);
   let note = "The tag describes a direction relative to the reference. The net change compares the final prediction with the control.";
   if (!r.tag) note = "The decoder leaves this gene at its reference. The typical change can still move it away from the starting level.";
   else if (Number(r.correction) * (r.tag === "+" ? 1 : -1) < 0) {
@@ -1919,6 +1980,10 @@ function showStudy(row, r) {
        "The result for " + row.study_gene + " is unavailable. We still have the model prediction.");
   const p = row.adjusted_p;
   const adj = p === "" ? "unavailable" : Number(p) === 0 ? "0 at file precision" : Number(p).toPrecision(4);
+  fill("study-depth", "Plate " + design.plate + " · " + row.study_gene + " · " +
+    (measured ? "log₂ fold change " + signed(effect,6) + ". Standard error " +
+      (row.standard_error === "" ? "unavailable" : fmt(+row.standard_error,6)) + ". Adjusted p-value " + adj + "." :
+      "No fold change was estimated. The standard error and adjusted p-value are also missing."));
   fill("study-math", [
     "Reported symbol    " + row.study_gene,
     "Model symbol       " + gene,
@@ -2067,10 +2132,12 @@ function showRunDetails() {
   ].join("\n"));
   all("[data-profile-run]").forEach(node => { node.textContent = info.profile; });
 }
-choosePreset(0);
-makeCounts();
-showPage(false);
-window.addEventListener("hashchange", () => showPage(true));
+function startGuide() {
+  choosePreset(0);
+  makeCounts();
+  showPage(false);
+  window.addEventListener("hashchange", () => showPage(true));
+}
 
 // Shared by the glossary, inline definitions and the illustrated cell.
 function openSheet(dialog) {
@@ -2416,5 +2483,112 @@ document.addEventListener("scroll", positionDefinition, true);
       drawStep();
     }
   });
-})();</script>
+})();
+
+// The two reading levels share one selection and one set of measurements.
+// Essential warnings remain visible at both levels.
+const levelButtons = all("[data-level]");
+const advancedNotes = all("main>section>details.notes:not(#practice),#about-run,#sim-files");
+function setDepth(enabled) {
+  document.documentElement.classList.toggle("in-depth-mode",enabled);
+  for (const button of levelButtons) {
+    button.setAttribute("aria-pressed",String((button.dataset.level==="depth")===enabled));
+  }
+  for (const note of advancedNotes) note.open=enabled;
+}
+for (const button of levelButtons) {
+  button.addEventListener("click",()=>setDepth(button.dataset.level==="depth"));
+}
+byId("research-path").addEventListener("click", () => setDepth(true));
+
+// Locate the gene in the exact lists the run received. Sorting the table again
+// would lose the original tie order. Position in the prompt is one-based.
+const inputRanks = new Map();
+function promptPositions(label) {
+  if (!inputRanks.has(label)) {
+    const lines = runs[label].downloads["prompt.txt"].split("\n");
+    const lists=["Source: ", "Mean Global prediction: "].map(prefix => {
+      const line=lines.find(s=>s.startsWith(prefix));
+      const names=line ? line.slice(prefix.length).trim().split(/\s+/).filter(Boolean) : [];
+      return new Map(names.map((name,i)=>[name,i+1]));
+    });
+    inputRanks.set(label,lists);
+  }
+  return inputRanks.get(label);
+}
+
+const stages=all("#prediction-path button");
+let activeStage="control";
+function chooseStage(name) {
+  activeStage=name;
+  showTrace(predictions.get(gene));
+}
+stages.forEach((button,i) => {
+  button.addEventListener("click", () => chooseStage(button.dataset.stage));
+  button.addEventListener("keydown", event => {
+    const next = {ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+1,ArrowUp:i-1,Home:0,End:stages.length-1}[event.key];
+    if (next===undefined) return;
+    event.preventDefault();
+    const target=stages[(next+stages.length)%stages.length];
+    target.focus();
+    chooseStage(target.dataset.stage);
+  });
+});
+function showTrace(r) {
+  const [source, reference] = promptPositions(info.profile);
+  const place = list => list.has(gene) ? "position " + list.get(gene) + " of " + list.size : "outside the list";
+  const start = fmt(+r.control,6), base = fmt(+r.reference,6), result = fmt(+r.prediction,6);
+  const shift = signed(+r.mean_shift,6), change = signed(+r.net_change,6), correction = signed(+r.correction,6);
+  const tag = r.tag ? (r.tag==="-" ? "−" : "+") + gene : "No tag";
+  const signal = r.tag ? "retained tag " + tag + " at output position " + r.position : "no retained tag";
+  fill("prediction-depth",gene + " · Source " + place(source) + " · Reference " + place(reference) +
+       " · " + signal + ". Net change from the control is " + change + " processed RNA units.");
+  const trace = {
+    control:[
+      start, "Start with the measured profile",
+      "In profile " + info.profile + ", " + gene + " starts at " + start +
+      ". CellGemma reads a ranked list of genes and a description of the treatment. An input list can omit a gene that still has a measured value.",
+      "Input list · " + gene + " · " + place(source)
+    ],
+    reference:[
+      base, "Build a first estimate",
+      "Add the typical change across treatments to the starting level. The reference stops at zero. Its ranked list also goes into the model.",
+      "max(0, " + start + " + (" + shift + ")) ≈ " + base + " · " + place(reference)
+    ],
+    tag:[
+      tag, "Read the signed list",
+      r.tag ? "CellGemma returned " + tag + ". This suggests a correction " +
+        (r.tag==="+" ? "above" : "below") + " the reference. The sign alone cannot tell us the change from the start." :
+        "The list contains no tag for " + gene + ". The saved result keeps the reference." +
+        (cfg.stop_reason==="length" ? " The output limit may have cut the list short." : ""),
+      r.tag ? "Retained position " + r.position + " · " + r.occurrences +
+        (+r.occurrences===1 ? " occurrence" : " occurrences") + " · rank " + r.rank + " within sign (from 0)" :
+        "No tag → zero correction"
+    ],
+    correction:[
+      correction, "Turn the tag into a number",
+      r.tag ? "The Tahoe decoder uses the reference, sign, rank and list lengths to estimate a correction." +
+        (Number(r.correction)*(r.tag==="+" ? 1 : -1)<0 ? " Here the numerical correction and the tag point in opposite directions." : "") :
+        "With no tag the decoder makes no adjustment for this gene. The reference itself may already differ from the control.",
+      base + " + (" + correction + ") ≈ " + result
+    ],
+    result:[
+      result, "Compare with the starting point",
+      "The predicted RNA level is " + preciseDifference(+r.net_change) + " the control for " + gene +
+        ". This is a model estimate. The study reports a separate comparison between groups.",
+      "Net change · " + result + " − " + start + " ≈ " + change
+    ]
+  };
+  for (const button of stages) {
+    button.setAttribute("aria-pressed",String(button.dataset.stage===activeStage));
+    const value = trace[button.dataset.stage][0];
+    button.querySelector("strong").textContent=value;
+    button.setAttribute("aria-label",button.firstChild.textContent + " " + value);
+  }
+  const [, title, reading, math] = trace[activeStage];
+  fill("stage-title",title);
+  fill("stage-reading",reading);
+  fill("stage-math",math);
+}
+startGuide();</script>
 </body></html>

@@ -114,8 +114,51 @@ module.exports = async function checkReading(browser, engine, html, width) {
     await $("#page-model").waitFor();
     assert.equal(await page.evaluate(()=>info.profile),tourRows.at(-1)[0]);
     assert.equal(await $("#symbol").inputValue(),"MDM2");
+    assert(await $("#prediction-depth").isHidden());
+    const isLimited=await page.evaluate(()=>cfg.stop_reason==="length");
+    await activate('[data-level="depth"]');
+    assert(await $("#prediction-depth").isVisible());
+    assert(await $("#run-math").isVisible());
+    assert.equal(await $("#truncated").isVisible(),isLimited);
+    const inputRank = await page.evaluate(()=>runs[info.profile].downloads["prompt.txt"]
+      .split("\n").find(l=>l.startsWith("Source: ")).split(" ").indexOf("MDM2"));
+    assert((await $("#prediction-depth").textContent()).includes(
+      inputRank===-1 ? "Source outside the list" : "Source position " + inputRank + " of"));
+    await activate('[data-stage="reference"]');
+    assert.match(await $("#stage-math").textContent(),/max\(0,/);
+    await $('[data-stage="reference"]').focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await $('[data-stage="tag"]').getAttribute("aria-pressed"),"true");
+    await activate('[data-stage="correction"]');
+    if (tourRows.length===2) {
+      assert.match(await $("#stage-reading").textContent(),/opposite directions/);
+      await activate('#page-model [data-run="A"]');
+      assert.match(await $("#stage-math").textContent(),/0\.894536/);
+      assert.match(await $("#prediction-depth").textContent(),/Source position 5 of 1000/);
+    }
+    await activate('[data-stage="result"]');
+    assert.match(await $("#stage-math").textContent(),/Net change/);
+    await activate('[data-stage="tag"]');
+    await $("#symbol").fill("GAPDH");
+    await activate("#lookup button");
+    if (tourRows.length===2) {
+      assert.match(await $("#stage-reading").textContent(),/no tag for GAPDH/);
+      assert.equal(await $('[data-stage="tag"] strong').textContent(),"No tag");
+    }
+    await checkLayout();
+    await activate('[data-level="basics"]');
+    assert(await $("#prediction-depth").isHidden());
+    assert(await $("#run-math").isHidden());
+    assert.equal(await $("#symbol").inputValue(),"GAPDH");
+    assert.equal(await $("#truncated").isVisible(),isLimited);
+    await activate('nav a[href^="#profile"]');
+    await $("#page-profile").waitFor();
+    await activate("#research-path");
+    await $("#page-model").waitFor();
+    assert(await $("#prediction-depth").isVisible());
+    assert.equal(await $("#symbol").inputValue(),"GAPDH");
     assert.deepEqual(problems,[]);
-    console.log(width+"px: glossary, cell labels, tour, keyboard and "+(touch?"touch":"hover"));
+    console.log(width+"px: glossary, cell labels, tour, reading levels, prediction steps, keyboard and "+(touch?"touch":"hover"));
   } finally {
     await page.close();
   }

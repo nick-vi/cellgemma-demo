@@ -38,6 +38,7 @@
   </form>
  </div>
  <p id="search-status" role="status" aria-atomic="true"></p>
+ <div class="chapter-row">
  <nav class="sections" aria-label="Guide chapters">
   <a href="#profile"><span>01</span>Profile</a>
   <a href="#simulate"><span>02</span>Simulate</a>
@@ -45,6 +46,11 @@
   <a href="#study"><span>04</span>Study</a>
   <a href="#sources"><span>05</span>Run &amp; data</a>
  </nav>
+ <div class="level choices" role="group" aria-label="Explanation level">
+  <button data-level="basics" aria-pressed="true">Basics</button>
+  <button data-level="depth" aria-pressed="false">In depth</button>
+ </div>
+ </div>
 </header>
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>
 <main class="shell" id="lesson" tabindex="-1">
@@ -60,16 +66,17 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
     <span>New here? <b>3-minute tour</b></span><span aria-hidden="true">→</span>
    </button>
-   <a href="#model">
+   <a id="research-path" href="#model">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
     <span>Research <b>View results</b></span><span aria-hidden="true">→</span>
    </a>
-   <a href="#sources">
+   <a id="code-path" href="#sources">
     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>
     <span>Code <b>Run locally</b></span><span aria-hidden="true">→</span>
    </a>
   </div>
  </div>
+ <p class="in-depth" id="profile-depth"></p>
  <div class="spread profile-grid">
   <figure class="plate">
    <div class="anatomy">
@@ -140,6 +147,7 @@
     <p class="small">You choose every value. This uses arithmetic only.</p>
   </div>
  </div>
+ <p class="in-depth" id="arithmetic-depth"></p>
  <p class="prompt"><b>Try this</b> Leave the starting level at 8 and the typical change at −3. Move the correction from +2 to +3. What happens to the total change?</p>
  <details class="notes">
    <summary>Under the hood <span>The three calculations</span></summary>
@@ -225,6 +233,7 @@
   <p>This run asks how RNA levels might change after exposure to the drug panobinostat. It starts from <button data-term="control">control</button> profile <b data-profile-run></b>. The <button data-term="reference">reference</button> represents a typical response across many treatments. CellGemma predicts a <button data-term="correction">correction</button> to it.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for this prediction" data-runs></div><p>Switch starting profiles to see separate model runs. Each uses the same question.</p></div>
+ <p class="in-depth" id="prediction-depth"></p>
  <p id="extended" class="notice" hidden>This diagnostic run allows up to 16,384 new tokens, twice the limit in Google’s example. The input and output together can exceed the model’s 16,384-token training window.</p>
  <p id="truncated" class="notice" hidden>This run reached its <button data-term="limit">output limit</button>. The list may be incomplete. A missing <button data-term="tag">tag</button> gives no proof that the gene would be unaffected.</p>
  <p id="roundoff" class="notice" hidden></p>
@@ -242,7 +251,22 @@
    <p class="small">Bars start at zero. The scale adjusts to the selected gene. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
   </div>
  </div>
- <div class="working" id="prediction-path" aria-label="Calculation for the selected gene"></div>
+ <article class="trace" aria-labelledby="trace-title">
+  <h2 id="trace-title">How did we get this number?</h2>
+  <p class="small">Choose a step to follow <b data-gene></b> from profile <b data-profile-run></b> through the saved run.</p>
+  <div id="prediction-path" role="group" aria-label="Steps from input to prediction">
+   <button data-stage="control">Control<strong></strong></button>
+   <button data-stage="reference">Reference<strong></strong></button>
+   <button data-stage="tag">Model tag<strong></strong></button>
+   <button data-stage="correction">Correction<strong></strong></button>
+   <button data-stage="result">Prediction<strong></strong></button>
+  </div>
+  <div class="insight" aria-live="polite" aria-atomic="true">
+   <h3 id="stage-title"></h3>
+   <p id="stage-reading"></p>
+   <p id="stage-math"></p>
+  </div>
+ </article>
  <p class="prompt" id="model-tip"></p>
  <div id="compare" hidden>
   <div>
@@ -288,6 +312,7 @@
   <p>Researchers compared two groups of <button data-term="a549">A549 cells</button>. One received the test drug and the other received the control solution. The study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for comparison" data-runs></div><p>Switch the model’s starting profile. The published group estimate stays the same.</p></div>
+ <p class="in-depth" id="study-depth"></p>
  <div class="spread study-grid">
   <figure class="plate">@@STUDY@@
    <figcaption>Plate 11 · Each dish represents a group. Icons are schematic.</figcaption>
@@ -330,6 +355,7 @@
   <p>You can explore, print and save every example offline. To run the code, download the project and extract the ZIP. The large model download is optional.</p>
  </div>
  <p class="reading project-links"><a href="https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip" target="_blank" rel="noreferrer">Download project ZIP ↓</a><a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/walkthrough.ipynb" target="_blank" rel="noreferrer">Python notebook ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/runtime.md" target="_blank" rel="noreferrer">Setup guide ↗</a></p>
+ <p class="in-depth">The builder checks the input, model revision and saved file hashes. For the equations and cross-platform checks, see the <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/technical.md" target="_blank" rel="noreferrer">technical notes ↗</a> and <a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/verification.md" target="_blank" rel="noreferrer">run records ↗</a>.</p>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
  <div class="runbook">
   <div class="device-choice">
@@ -471,5 +497,6 @@
  </div>
 </article>
 <script id="lesson-data" type="application/json">@@DATA@@</script>
-<script>@@SCRIPT@@</script>
+<script>@@SCRIPT@@
+startGuide();</script>
 </body></html>

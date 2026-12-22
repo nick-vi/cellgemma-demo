@@ -217,12 +217,6 @@ thead th,thead th:first-child{background:#dce6eb;padding-block:10px}
 .knobs h2+.small{margin-top:9px}
 #genes{grid-template-columns:repeat(2,minmax(0,1fr))}
 .notice{padding:15px 17px;border-left:3px solid var(--rust);margin:16px 0;background:var(--apricot);font-size:15px}
-.working{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:26px 0}
-.working div{display:grid;gap:6px;text-align:center}
-.working div+div{border-left:1px solid #c7d2de}
-.working span{font-size:14px;color:var(--muted)}
-.working strong{font:600 clamp(16px,2.1vw,23px) var(--mono);color:var(--ink)}
-.working div:nth-child(2) strong{color:var(--iris)}
 #run-sentence{min-height:76px}
 .study-grid .plate{background:var(--tint);padding:20px 4px 23px}
 .study-grid figcaption{color:#3b5974}
@@ -285,7 +279,6 @@ noscript{display:block;max-width:800px;margin:20px auto}
  .downloads{grid-template-columns:repeat(2,1fr)}
  .split-note{gap:22px}
  .sections{gap:0;justify-content:space-between}
- .working{gap:4px}
  #lookup label{font-size:13px}
 }
 @media(max-width:700px){
@@ -321,10 +314,6 @@ noscript{display:block;max-width:800px;margin:20px auto}
  .next{padding:11px 13px;gap:8px}
  .split-note{margin:21px 0}.split-note div+div{margin-top:16px}
  .notes summary span{margin:4px 0 0 19px;display:block}
- .working{display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0}
- .working div{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
- .working div+div{border:none}
- .working strong{font-size:15px;white-space:nowrap}
  .downloads{gap:9px}.downloads button{padding:13px 10px}
  .downloads b{font-size:14px}.downloads span{margin-top:3px}
  #sample-form{gap:10px}
