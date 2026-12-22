@@ -49,7 +49,7 @@ module.exports = async function checkControls(browser, engine, html, width) {
     await checkMovement(context);
     await checkEnlarged(context);
     await checkFeedback(context);
-    if (width === 320 || width === 1200) await checkPredictionLabels(context);
+    await checkPredictionLabels(context);
     assert.deepEqual(problems, []);
     console.log(width + "px: fixed bars, focus, definitions on short screens, cell parts, tour in context, movement, enlarged charts, messages");
   } finally {
@@ -411,16 +411,24 @@ async function checkEnlarged({page, $, load, activate, width, checkLayout, settl
 async function checkPredictionLabels({page, $, load, activate, width}) {
   const profile = await page.evaluate(() => runLetters.includes("B") ? "B" : runLetters[0]);
   await page.emulateMedia({reducedMotion:"reduce"});
+  // The first width with five steps side by side is the tightest fit.
+  if (width === 768) await page.setViewportSize({width:701,height:784});
   for (const [symbol, step] of [["HSP90AA1","tag"], ["MDM2","result"]]) {
     await load("#model/" + symbol + "/" + profile + "?step=" + step);
     assert.equal(await $("#trace-path .path-hint").count(), step === "tag" ? 1 : 0);
     for (const enlarged of [false,true]) {
       if (enlarged) await activate('[data-enlarge="trace-figure"]');
-      const problems = await $("#trace-path").evaluate(plot => {
+      const problems = await $("#trace-figure").evaluate(figure => {
         const issues = [];
-        const box = plot.getBoundingClientRect();
+        const plot = figure.querySelector("#trace-path");
         for (const font of ["","Verdana,monospace"]) {
-          for (const name of ["--text","--display"]) plot.style.setProperty(name, font);
+          for (const name of ["--text","--display"]) figure.style.setProperty(name, font);
+          const box = plot.getBoundingClientRect();
+          for (const amount of figure.querySelectorAll('[data-stage]:not([data-stage="tag"]) strong')) {
+            const range = document.createRange();
+            range.selectNodeContents(amount);
+            if (range.getClientRects().length > 1) issues.push("Split number " + amount.textContent);
+          }
           const seen = [];
           for (const node of plot.querySelectorAll(".path-point > *, .path-end, .path-delta, .path-hint")) {
             if (getComputedStyle(node).visibility !== "visible") continue;
@@ -438,10 +446,10 @@ async function checkPredictionLabels({page, $, load, activate, width}) {
             seen.push({label,rect});
           }
         }
-        for (const name of ["--text","--display"]) plot.style.removeProperty(name);
+        for (const name of ["--text","--display"]) figure.style.removeProperty(name);
         return issues;
       });
-      assert.deepEqual(problems, [], [symbol,step,width,enlarged ? "enlarged" : "inline"].join(" "));
+      assert.deepEqual(problems, [], [symbol,step,page.viewportSize().width,enlarged ? "enlarged" : "inline"].join(" "));
     }
   }
 }
