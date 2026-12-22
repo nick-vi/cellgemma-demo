@@ -114,6 +114,11 @@ byId("lookup").addEventListener("submit", event => {
 });
 
 const maximum = Math.max(...profiles.map(profile => profile.top[0][1]));
+byId("start-reading").addEventListener("click", () => {
+  const active = document.querySelector('[data-profile][aria-pressed="true"]');
+  active.focus({preventScroll:true});
+  active.scrollIntoView({block:"center"});
+});
 function profileBar(symbol, value) {
   const button = el("button", undefined, "bar");
   button.title = "Follow " + symbol;
@@ -587,6 +592,10 @@ function showGene(symbol) {
   byId("symbol").removeAttribute("aria-invalid");
   byId("symbol").value = symbol;
   all("[data-gene]").forEach(s => { s.textContent = symbol; });
+  for (const link of all("[data-gene-search]")) {
+    link.href = "https://www.proteinatlas.org/search/" + encodeURIComponent(symbol);
+    link.textContent = "Search the Human Protein Atlas for " + symbol + " ↗";
+  }
   showControlGene();
   showModel(predictions.get(gene));
   showComparison();

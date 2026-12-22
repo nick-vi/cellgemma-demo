@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="Learn how to read a CellGemma prediction. Trace one gene from a measured RNA level to a saved model result and a published experiment. No coding required.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
@@ -26,7 +27,7 @@
    <div class="search-box">
     <input id="symbol" type="text" name="symbol" placeholder="e.g. GAPDH" maxlength="64" list="suggestions" autocomplete="off" spellcheck="false" aria-describedby="search-status" required>
     <datalist id="suggestions"></datalist>
-    <button type="submit">Look up <span aria-hidden="true">↗</span></button>
+    <button type="submit">Look up <span aria-hidden="true">→</span></button>
    </div>
   </form>
  </div>
@@ -42,16 +43,33 @@
 <noscript>Open the guide in a browser with JavaScript enabled. You can also read the illustrated README and CSV files included in the project.</noscript>
 <main class="shell" id="lesson" tabindex="-1">
 <section id="page-profile" aria-labelledby="profile-heading">
- <div class="intro">
-  <p class="kicker observed"><i></i>Measured RNA · A549 controls</p>
-  <h1 id="profile-heading">How do you read a cell?</h1>
-  <p>Cells make RNA when they use their genes. Measuring RNA gives us a snapshot of gene activity. We’ll follow one gene from a real starting profile to a CellGemma prediction, then look at a published experiment.</p>
+ <div class="welcome">
+  <div class="intro">
+   <p class="kicker observed"><i></i>Beginner’s guide · No coding required</p>
+   <h1 id="profile-heading">What does CellGemma do?</h1>
+   <p>Google DeepMind’s AI model predicts how gene activity might change after a treatment. Follow one gene from its measured RNA level to a saved prediction, then see what researchers observed in the lab.</p>
+  </div>
+  <div class="paths" role="group" aria-label="Choose where to start">
+   <button id="start-reading" type="button">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
+    <span>New here? <b>Read a profile</b></span><span aria-hidden="true">↓</span>
+   </button>
+   <a href="#model">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
+    <span>Research <b>View results</b></span><span aria-hidden="true">→</span>
+   </a>
+   <a href="#sources">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></svg>
+    <span>Code <b>Run locally</b></span><span aria-hidden="true">→</span>
+   </a>
+  </div>
  </div>
- <div class="spread">
+ <div class="spread profile-grid">
   <figure class="plate">@@CELL@@
    <figcaption>A cell with one RNA strand enlarged. Illustration.</figcaption>
   </figure>
   <div class="measure">
+   <p class="kicker observed"><i></i>Measured · A549 controls</p>
    <div class="chart-head"><h2>Highest RNA levels</h2>
     <div class="choices" role="group" aria-label="Choose a control profile">
      <button data-profile="A" aria-pressed="true">A</button>
@@ -59,19 +77,19 @@
      <button data-profile="C" aria-pressed="false">C</button>
     </div>
    </div>
-   <p class="chart-caption">Select any gene · processed RNA units</p>
+   <p class="chart-caption">Pick a gene or switch profiles. Values use processed RNA units.</p>
    <div id="bars" class="bars" role="group" aria-label="Eight highest RNA readings"></div>
    <p class="cell-note" aria-live="polite" id="cell-note"></p>
   </div>
  </div>
  <div class="follow split-note">
   <div><h2><span data-gene></span> across three profiles</h2>
-   <p>Each profile summarizes RNA from a group of A549 cells, a human lung cancer cell line grown in the lab. These groups received the control solution without the test drug.</p>
+   <p>A cell makes RNA as it uses its genes. Each bar shows this gene’s RNA level in a different group of A549 cells, a human lung cancer cell line. All three groups received a control solution without the drug.</p>
    <a href="#model">See the prediction for profile <span data-profile-run></span> →</a>
   </div>
   <div id="gene-values" class="bars" role="list" aria-label="Selected gene in each starting profile"></div>
  </div>
- <p class="prompt"><b>Try it</b> Switch from profile A to B. Even without the test drug, their highest readings differ. Look up any of 19,720 gene symbols to compare the same gene across the profiles.</p>
+ <p class="prompt"><b>Try it</b> Switch between A and B. Which gene has the highest reading in each group? Look up any of 19,720 gene symbols to compare that gene across profiles.</p>
  <details class="notes">
   <summary>Under the hood <span>What one number means</span></summary>
   <div>
@@ -82,12 +100,14 @@
    <p>The values are processed readings. Zero means no signal was recorded in this profile. It cannot prove a gene is always inactive. RNA measurements alone cannot tell us exactly how much protein a cell contains.</p>
   </div>
  </details>
+ <p class="reading"><a data-gene-search target="_blank" rel="noreferrer"></a><a href="https://www.genome.gov/genetics-glossary/Gene-Expression" target="_blank" rel="noreferrer">Gene expression at NIH ↗</a></p>
+ <p class="recap"><b>Takeaway</b> Even before treatment, groups of the same cell line can have different starting levels.</p>
  <div class="steps"><span>Source · Google DeepMind’s Tahoe sample</span><a class="next" href="#simulate">Try the arithmetic <span>→</span></a></div>
 </section>
 
 <section id="page-simulate" aria-labelledby="sim-heading" hidden>
  <div class="intro">
-   <p class="kicker synthetic"><i></i>Synthetic exercise</p>
+   <p class="kicker synthetic"><i></i>Simulated · Fictional example</p>
    <h1 id="sim-heading">How can +2 still mean a drop?</h1>
    <p>Start at 8 and imagine the usual response is a drop of 3. That gives a reference of 5. In this exercise, a positive correction puts the result above that reference. Could it still be below 8?</p>
  </div>
@@ -182,6 +202,7 @@
    </div>
   </details>
  </article>
+ <p class="recap"><b>Takeaway</b> A positive correction can still leave the result below its starting level. Always check which number you are comparing it with.</p>
  <div class="steps"><a href="#profile">← Profile</a><a class="next" href="#model">Read a real prediction <span>→</span></a></div>
 </section>
 
@@ -243,12 +264,14 @@
    <div class="tools"><button data-file="prompt.txt">Input text ↓</button><button data-file="response.txt">Full response ↓</button><button data-file="tokens.json">Token IDs ↓</button></div>
   </div>
  </details>
+ <p class="reading"><a href="https://deepmind.google/models/gemma/cellgemma/" target="_blank" rel="noreferrer">CellGemma at Google DeepMind ↗</a><a href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noreferrer">Model card and example code ↗</a></p>
+ <p class="recap"><b>Takeaway</b> To find the predicted change, subtract the starting level from the prediction. A plus or minus tag alone cannot tell you the answer.</p>
  <div class="steps"><a href="#simulate">← Simulation</a><a class="next" href="#study">See the experiment <span>→</span></a></div>
 </section>
 
 <section id="page-study" aria-labelledby="study-heading" hidden>
  <div class="intro">
-  <p class="kicker observed"><i></i>Tahoe-100M · Published group results</p>
+  <p class="kicker observed"><i></i>Tahoe-100M · Published group estimates</p>
   <h1 id="study-heading">What did the lab observe?</h1>
   <p>Researchers compared two groups of A549 cells. One received the test drug and the other received the control solution. This study matches the example’s cell line, drug and concentration. We don’t know whether the model’s starting profile came from this plate.</p>
  </div>
@@ -284,14 +307,17 @@
   </div>
  </details>
  <div class="study-tools"><button id="print-report">Print gene summary</button><button id="save-gene">Save selected gene CSV ↓</button></div>
+ <p class="reading"><a href="https://pubmed.ncbi.nlm.nih.gov/42753697/" target="_blank" rel="noreferrer">Tahoe-100M paper ↗</a><a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Study data ↗</a><a data-gene-search target="_blank" rel="noreferrer"></a></p>
+ <p class="recap"><b>Takeaway</b> A result for a group can suggest a question to investigate. It cannot confirm a specific prediction for one starting profile.</p>
  <div class="steps"><a href="#model">← Prediction</a><a class="next" href="#sources">Run it yourself <span>→</span></a></div>
 </section>
 <section id="page-sources" aria-labelledby="source-heading" hidden>
  <div class="intro">
   <p class="kicker"><i></i>Local tools &amp; data</p>
   <h1 id="source-heading">Try it on your computer</h1>
-  <p>You can explore, print and save every example in this guide offline. The steps below are for running the software yourself. They need the extracted repository.</p>
+  <p>You can explore, print and save every example offline. To run the code, download the project and extract the ZIP. The large model download is optional.</p>
  </div>
+ <p class="reading project-links"><a href="https://github.com/nick-vi/cellgemma-demo/archive/refs/heads/main.zip" target="_blank" rel="noreferrer">Download project ZIP ↓</a><a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub repository ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/walkthrough.ipynb" target="_blank" rel="noreferrer">Python notebook ↗</a><a href="https://github.com/nick-vi/cellgemma-demo/blob/main/docs/runtime.md" target="_blank" rel="noreferrer">Setup guide ↗</a></p>
  <div class="run-switch"><div class="choices" role="group" aria-label="Starting profile for downloads" data-runs></div><p>Choose a run for its command, saved settings and prediction table.</p></div>
  <div class="runbook">
   <div class="device-choice">
@@ -363,6 +389,7 @@
    <a href="https://gemma.ai/models/cellgemma/inference/" target="_blank" rel="noreferrer">Technical walkthrough ↗</a></div>
   </article>
  </div>
+ <p class="recap"><b>Takeaway</b> Reading the tables, recalculating saved results and generating a fresh prediction are three separate tasks. Only the last needs the full model.</p>
  <div class="steps"><a href="#study">← Study</a><a class="next" href="#profile">Start again <span>↺</span></a></div>
 </section>
 </main>
@@ -373,7 +400,7 @@
   <p>The study data come from Zhang and colleagues’ <a href="https://huggingface.co/datasets/tahoebio/Tahoe-100M" target="_blank" rel="noreferrer">Tahoe-100M ↗</a> under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0 ↗</a>. The study table selects the A549 group comparison on plate 11 and aligns symbols with the model vocabulary. The illustrations and practice examples are original teaching material.</p>
   <details><summary>Apache License 2.0</summary><pre tabindex="0" role="region" aria-label="Full Apache License 2.0">@@APACHE@@</pre></details>
  </details>
- <p>Independent teaching guide · No clinical use</p>
+ <p>Independent teaching guide · No clinical use · <a href="https://github.com/nick-vi/cellgemma-demo" target="_blank" rel="noreferrer">GitHub ↗</a></p>
 </footer>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>

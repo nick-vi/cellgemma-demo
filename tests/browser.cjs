@@ -77,6 +77,14 @@ async function check(browser, width) {
     await $('nav a[href^="#profile"]').click();
   }
   await screen("profile");
+  assert.equal(await $(".recap").count(),5);
+  assert.equal(await $(".paths>*").count(),3);
+  assert.match(await $("#profile-heading").textContent(),/CellGemma/);
+  assert.deepEqual(await page.evaluate(() =>
+    Array.from(document.querySelectorAll('a[href^="https:"]')).filter(link =>
+      link.target !== "_blank" && !link.closest("#printout") ||
+      link.target === "_blank" && !link.relList.contains("noreferrer")).map(a => a.href)
+  ),[]);
   assert.equal(await $("#bars button").count(),8);
   assert.equal(await page.evaluate(()=>readings.size),19720);
   assert.equal(await page.evaluate(()=>predictions.size),19720);
@@ -93,6 +101,8 @@ async function check(browser, width) {
   await seek(" tnmd ");
   assert.deepEqual(await $("#gene-values .bar>span:last-child").allTextContents(),Array(3).fill("0.000000"));
   await seek("gapdh");
+  assert.deepEqual(await $("[data-gene-search]").evaluateAll(links=>links.map(a=>a.href)),
+    Array(2).fill("https://www.proteinatlas.org/search/GAPDH"));
   assert.equal(await $("#gene-values .bar>span:last-child").first().textContent(),"1.517536");
   await $("#page-profile summary").click();
   assert.match(await $("#cell-stats").textContent(),/95_006_105-lib_1873/);
