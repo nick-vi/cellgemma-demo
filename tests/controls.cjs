@@ -57,6 +57,9 @@ module.exports = async function checkControls(browser, engine, html, width) {
 };
 
 async function checkBars({page, $, load, activate, width, settle, checkLayout}) {
+  // A name that is cut short can look like another gene.
+  await load("#profile/HSP90AA1/A");
+  assert(await $("#symbol").evaluate(field => field.scrollWidth <= field.clientWidth), "The gene box shows all of HSP90AA1");
   const pressed = () => $('#pick [aria-pressed="true"]').getAttribute("data-pick");
   const many = await (async () => { await load("#model/MDM2/A"); return page.evaluate(() => runLetters.length === 3); })();
   await page.evaluate(() => scrollTo(0, 1000));

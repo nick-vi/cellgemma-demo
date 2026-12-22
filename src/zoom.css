@@ -82,6 +82,9 @@
 }
 /* With little width, words go above the plot and the plot gets all of it. */
 @media(max-width:560px){
+ /* A gene name keeps its own row, so that it does not break in the middle. */
+ .chart-head:has(>:is(.small,.scale-help)){display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:0 6px}
+ .chart-head>:is(.small,.scale-help){grid-area:2/1/3/3;justify-self:start}
  #zoom .bars .bar{grid-template-columns:1fr auto;gap:4px 12px}
  #zoom .bars .track{grid-area:2/1/3/3}
  #zoom :is(.level-row,.change-row){grid-template-columns:1fr auto;row-gap:6px}
