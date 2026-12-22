@@ -22,10 +22,12 @@ Choose **Basics** or **In depth** to change the explanations. Tap a dotted term 
 
 ## Explore the five chapters
 
+Color and shape name the kind of evidence throughout the guide. A green circle marks **measured** RNA, an amber dashed square **simulated** values, a violet diamond a **prediction** and a blue square a **published** estimate.
+
 1. **Read a profile.** Start with MDM2. Switch between A, B and C. Each column summarizes RNA from a different group of cells before the test drug. Even the controls differ.
-2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. Then try **a missed gene** and switch between **Measured A** and **Simulated S**. Both use saved predictions. Only S starts with a simulated input.
-3. **Read the prediction.** The model estimates how gene activity might change with panobinostat. Search any of the 19,720 symbols. Follow the control, reference and prediction for your gene. The table below the chart compares all three profiles and lets you save the three rows as a CSV.
-4. **Look at the study.** Tahoe reports a comparison between 2,481 treated cells and 4,846 controls. Try TMEM176A to see a missing result. Use **Print gene summary** for a one-page handout or download the row as CSV.
+2. **Simulate.** Start at 8, subtract a typical drop of 3 and add a correction of 2. The result is 7. It’s above the reference of 5 and below the starting value of 8. The arrows under **How it moved from the start** show both facts at once. Then try **a missed gene** and switch between **Measured A** and **Simulated S**. Both use saved predictions. Only S starts with a simulated input.
+3. **Read the prediction.** The model estimates how gene activity might change with panobinostat. Search any of the 19,720 symbols. Follow the control, reference and prediction for your gene. The bars start at zero. The arrows measure the same numbers from the control, so a small change stays visible. The table below the chart compares all three profiles and lets you save the three rows as a CSV.
+4. **Look at the study.** Tahoe reports a comparison between 2,481 treated cells and 4,846 controls. The chart shows each estimate with one standard error either side. More than a quarter of the estimates are no larger than their standard error, and the guide says so when you open one. Try TMEM176A to see a missing result. Use **Print gene summary** for a one-page handout or download the row as CSV.
 5. **Run & data** gives you the files and the command to generate a new prediction.
 
 ### Share a result

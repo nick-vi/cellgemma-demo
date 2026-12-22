@@ -152,7 +152,7 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 /* Chapters run edge to edge. Container units leave out a classic scrollbar,
    which 100vw would include on Windows. */
 main{container-type:inline-size}
-main:focus,section:focus,#sampling-heading:focus{outline:none}
+main:focus,section:focus,h2[tabindex="-1"]:focus{outline:none}
 main>section{--pad:max(4cqw,(100cqw - 1120px) / 2);padding:0 var(--pad)}
 .band{margin:0 calc(-1 * var(--pad)) 30px;padding:38px var(--pad) 34px;background:var(--band);color:var(--on-band)}
 #page-simulate .band{background:repeating-linear-gradient(135deg,var(--band) 0 13px,var(--hatch-band) 13px 15px)}
@@ -231,6 +231,7 @@ input[type=range]{grid-column:1/-1;margin:1px 0;height:24px;width:100%;accent-co
 .reading a{padding:4px 0;overflow-wrap:anywhere}
 .steps{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:26px 0 46px;font-size:15px;color:var(--muted)}
 .steps a{font-size:16px;padding:6px 0}
+.steps>a:first-child{white-space:nowrap}
 .steps .next{padding:13px 20px;border-radius:6px;background:var(--ink);color:var(--paper);text-decoration:none;display:inline-flex;gap:12px}
 .steps .next:hover{background:var(--body)}
 .notes,.credits{color:var(--body)}
@@ -370,8 +371,8 @@ footer summary{padding:3px 0}
 }
 @media(max-width:835px){
  #lookup label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .sections .mark{display:none}
 }
+@media(max-width:760px){.sections .mark{display:none}}
 @media(max-width:700px){
  h1{font-size:clamp(34px,10.4vw,44px)}
  .mast{grid-template-columns:1fr auto;gap:10px;padding:10px 0}
@@ -513,7 +514,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 /* Study estimate with one standard error on either side */
 #study-value{font:700 clamp(28px,3.6vw,42px)/1.08 var(--display);color:var(--accent);margin:12px 0 8px}
 #study-axis{padding:22px 24px 0}
-.axis-labels{display:flex;justify-content:space-between;margin:0 -24px;font-size:14px;color:var(--muted)}
+.axis-labels{display:flex;justify-content:space-between;gap:16px;margin:0 -24px;font-size:14px;color:var(--muted)}
 .line{position:relative;height:44px;margin-top:6px;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
 #study-mark,#study-error{position:absolute;top:50%}
 #study-mark{width:14px;height:14px;margin:-7px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 2px var(--panel)}
@@ -521,6 +522,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 #study-ticks{position:relative;height:42px}
 #study-ticks>span{position:absolute;top:4px;transform:translateX(-50%);text-align:center;font:700 16px/1.15 var(--display);white-space:nowrap}
 #study-ticks small{display:block;font:500 13.5px/1.35 var(--text);color:var(--muted)}
+.axis-labels span+span{text-align:right}
 .axis-key{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:14px -24px 0;font-size:14px;color:var(--muted)}
 .key-mark{width:11px;height:11px;border-radius:2px;background:var(--mark)}
 .key-error{width:22px;height:11px;margin-left:12px;border:solid var(--accent);border-width:0 2px;background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat}
@@ -534,6 +536,9 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .model-graphic{margin:15px 0;overflow-x:auto}
 .model-graphic svg{display:block;width:100%;min-width:650px}
 
+@media(max-width:1000px){
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:108px minmax(0,1fr) 74px;gap:11px}
+}
 @media(max-width:700px){
  .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:98px minmax(0,1fr) 68px;gap:9px}
  .level-label,.change{font-size:14.5px}
@@ -542,7 +547,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .change-row>span:last-child{font-size:17px}
 }
 @media(max-width:360px){
- .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:88px minmax(0,1fr) 62px;gap:7px}
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:80px minmax(0,1fr) 58px;gap:6px}
  .level-label,.change{font-size:13.5px}
  .level-label i{display:none}
  .bar{grid-template-columns:78px 1fr 42px;gap:8px;font-size:16px}
@@ -2236,7 +2241,7 @@ function showStudy(row, r) {
   byId("study-axis").hidden = !measured;
   if (measured) {
     const small = drawEffect(effect, Number(row.standard_error));
-    fill("study-note", studyPrecision(row) + (small ? " On this scale it is about as short as the marker is wide." : ""));
+    fill("study-note", studyPrecision(row) + (small ? " That is too small to draw on this scale." : ""));
   } else fill("study-note", "The study has a row for this gene, but its fold-change field is blank. Missing and zero mean different things.");
   fill("study-model", "For " + gene + ", CellGemma predicts a change of " + signed(+r.net_change, 6) +
        " processed RNA units from profile " + info.profile + ".");
@@ -2368,7 +2373,8 @@ function showRunDetails() {
   byId("adjustment-bar").style.width = (shifted / predictions.size * 100) + "%";
   fill("adjustment-note", "The list names " + number(tags.distinct_genes) + " distinct genes. The decoder changed " +
     number(shifted) + " of the " + number(predictions.size) +
-    " reference values. A value that stays at its reference can still differ from its starting level.");
+    " reference values. For " + number(tags.direction_disagreements) + " tagged genes the correction points the other way " +
+    "from the tag. A value that stays at its reference can still differ from its starting level.");
   const finished = cfg.stop_reason === "length" ? "reached its token limit" : "stopped at an end token";
   byId("truncated").hidden = cfg.stop_reason !== "length";
   byId("extended").hidden = cfg.max_new_tokens <= 8192;
@@ -2380,9 +2386,9 @@ function showRunDetails() {
                       : "This fits within the 16,384-token training window."));
   }
   fill("run-details", "This run " + finished + " after " + cfg.generated_tokens.toLocaleString("en-US") +
-    " generated tokens. It included " + tags.positive + " plus tags and " + tags.negative + " minus tags, covering " +
-    tags.distinct_genes + " distinct gene names. " + tags.repeated_genes + " names repeated and " +
-    tags.both_signs + " appeared with both signs. The decoder ignored " + tags.ignored_words + " unrecognized entries. For " + tags.direction_disagreements +
+    " generated tokens. It included " + number(tags.positive) + " plus tags and " + number(tags.negative) + " minus tags, covering " +
+    number(tags.distinct_genes) + " distinct gene names. " + number(tags.repeated_genes) + " names repeated and " +
+    tags.both_signs + " appeared with both signs. The decoder ignored " + tags.ignored_words + " unrecognized entries. For " + number(tags.direction_disagreements) +
     " genes the numerical correction pointed the other way from the retained tag.");
   fill("run-config", [
     "Model       " + info.model, "Revision    " + info.revision,
@@ -2485,7 +2491,10 @@ function drawEffect(effect, error) {
   const at = value => 50 + value * 50 / limit;
   byId("study-mark").style.left = at(effect) + "%";
   const whisker = byId("study-error");
-  whisker.hidden = !error;
+  // A precise estimate has a whisker shorter than its own marker. The note
+  // beside the chart then gives the number instead.
+  const small = error > 0 && error / limit < 0.035;
+  whisker.hidden = !error || small;
   whisker.style.left = at(effect - error) + "%";
   whisker.style.width = at(effect + error) - at(effect - error) + "%";
   const step = Math.ceil(limit / 3);
@@ -2497,8 +2506,7 @@ function drawEffect(effect, error) {
     ticks.push(tick);
   }
   byId("study-ticks").replaceChildren(...ticks);
-  // A precise estimate has a whisker shorter than its own marker.
-  return error > 0 && error / limit < 0.05;
+  return small;
 }
 
 // Shared by the glossary, inline definitions and the illustrated cell.

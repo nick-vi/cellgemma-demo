@@ -14,6 +14,10 @@ module.exports = async function checkCharts(page, html, width) {
     [false,true,false]);
 
   await load("#model/MDM2/B", "#run-change");
+  const limits = await page.evaluate(() => [info.tags.direction_disagreements, Array.from(predictions.values())
+    .filter(r => r.tag && +r.correction * (r.tag === "+" ? 1 : -1) < 0).length]);
+  assert.equal(limits[0], limits[1]);
+  assert((await $("#adjustment-note").textContent()).includes(limits[1].toLocaleString("en-US") + " tagged genes"));
   // Redraw every gene once at full width and a sample at the others.
   const checked = await page.evaluate(step => {
     const near = (a, b) => Math.abs(a - b) < 0.02;

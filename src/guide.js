@@ -595,7 +595,7 @@ function showStudy(row, r) {
   byId("study-axis").hidden = !measured;
   if (measured) {
     const small = drawEffect(effect, Number(row.standard_error));
-    fill("study-note", studyPrecision(row) + (small ? " On this scale it is about as short as the marker is wide." : ""));
+    fill("study-note", studyPrecision(row) + (small ? " That is too small to draw on this scale." : ""));
   } else fill("study-note", "The study has a row for this gene, but its fold-change field is blank. Missing and zero mean different things.");
   fill("study-model", "For " + gene + ", CellGemma predicts a change of " + signed(+r.net_change, 6) +
        " processed RNA units from profile " + info.profile + ".");
@@ -727,7 +727,8 @@ function showRunDetails() {
   byId("adjustment-bar").style.width = (shifted / predictions.size * 100) + "%";
   fill("adjustment-note", "The list names " + number(tags.distinct_genes) + " distinct genes. The decoder changed " +
     number(shifted) + " of the " + number(predictions.size) +
-    " reference values. A value that stays at its reference can still differ from its starting level.");
+    " reference values. For " + number(tags.direction_disagreements) + " tagged genes the correction points the other way " +
+    "from the tag. A value that stays at its reference can still differ from its starting level.");
   const finished = cfg.stop_reason === "length" ? "reached its token limit" : "stopped at an end token";
   byId("truncated").hidden = cfg.stop_reason !== "length";
   byId("extended").hidden = cfg.max_new_tokens <= 8192;
@@ -739,9 +740,9 @@ function showRunDetails() {
                       : "This fits within the 16,384-token training window."));
   }
   fill("run-details", "This run " + finished + " after " + cfg.generated_tokens.toLocaleString("en-US") +
-    " generated tokens. It included " + tags.positive + " plus tags and " + tags.negative + " minus tags, covering " +
-    tags.distinct_genes + " distinct gene names. " + tags.repeated_genes + " names repeated and " +
-    tags.both_signs + " appeared with both signs. The decoder ignored " + tags.ignored_words + " unrecognized entries. For " + tags.direction_disagreements +
+    " generated tokens. It included " + number(tags.positive) + " plus tags and " + number(tags.negative) + " minus tags, covering " +
+    number(tags.distinct_genes) + " distinct gene names. " + number(tags.repeated_genes) + " names repeated and " +
+    tags.both_signs + " appeared with both signs. The decoder ignored " + tags.ignored_words + " unrecognized entries. For " + number(tags.direction_disagreements) +
     " genes the numerical correction pointed the other way from the retained tag.");
   fill("run-config", [
     "Model       " + info.model, "Revision    " + info.revision,

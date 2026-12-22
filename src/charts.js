@@ -79,7 +79,10 @@ function drawEffect(effect, error) {
   const at = value => 50 + value * 50 / limit;
   byId("study-mark").style.left = at(effect) + "%";
   const whisker = byId("study-error");
-  whisker.hidden = !error;
+  // A precise estimate has a whisker shorter than its own marker. The note
+  // beside the chart then gives the number instead.
+  const small = error > 0 && error / limit < 0.035;
+  whisker.hidden = !error || small;
   whisker.style.left = at(effect - error) + "%";
   whisker.style.width = at(effect + error) - at(effect - error) + "%";
   const step = Math.ceil(limit / 3);
@@ -91,6 +94,5 @@ function drawEffect(effect, error) {
     ticks.push(tick);
   }
   byId("study-ticks").replaceChildren(...ticks);
-  // A precise estimate has a whisker shorter than its own marker.
-  return error > 0 && error / limit < 0.05;
+  return small;
 }

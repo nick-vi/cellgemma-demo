@@ -62,7 +62,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 /* Study estimate with one standard error on either side */
 #study-value{font:700 clamp(28px,3.6vw,42px)/1.08 var(--display);color:var(--accent);margin:12px 0 8px}
 #study-axis{padding:22px 24px 0}
-.axis-labels{display:flex;justify-content:space-between;margin:0 -24px;font-size:14px;color:var(--muted)}
+.axis-labels{display:flex;justify-content:space-between;gap:16px;margin:0 -24px;font-size:14px;color:var(--muted)}
 .line{position:relative;height:44px;margin-top:6px;background:linear-gradient(var(--ink),var(--ink)) center/2px 100% no-repeat,linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat}
 #study-mark,#study-error{position:absolute;top:50%}
 #study-mark{width:14px;height:14px;margin:-7px;border-radius:2px;background:var(--mark);box-shadow:0 0 0 2px var(--panel)}
@@ -70,6 +70,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 #study-ticks{position:relative;height:42px}
 #study-ticks>span{position:absolute;top:4px;transform:translateX(-50%);text-align:center;font:700 16px/1.15 var(--display);white-space:nowrap}
 #study-ticks small{display:block;font:500 13.5px/1.35 var(--text);color:var(--muted)}
+.axis-labels span+span{text-align:right}
 .axis-key{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:14px -24px 0;font-size:14px;color:var(--muted)}
 .key-mark{width:11px;height:11px;border-radius:2px;background:var(--mark)}
 .key-error{width:22px;height:11px;margin-left:12px;border:solid var(--accent);border-width:0 2px;background:linear-gradient(var(--accent),var(--accent)) center/100% 2px no-repeat}
@@ -83,6 +84,9 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .model-graphic{margin:15px 0;overflow-x:auto}
 .model-graphic svg{display:block;width:100%;min-width:650px}
 
+@media(max-width:1000px){
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:108px minmax(0,1fr) 74px;gap:11px}
+}
 @media(max-width:700px){
  .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:98px minmax(0,1fr) 68px;gap:9px}
  .level-label,.change{font-size:14.5px}
@@ -91,7 +95,7 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
  .change-row>span:last-child{font-size:17px}
 }
 @media(max-width:360px){
- .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:88px minmax(0,1fr) 62px;gap:7px}
+ .level-row,.change-row,.change-sides,.change-scale{grid-template-columns:80px minmax(0,1fr) 58px;gap:6px}
  .level-label,.change{font-size:13.5px}
  .level-label i{display:none}
  .bar{grid-template-columns:78px 1fr 42px;gap:8px;font-size:16px}
