@@ -29,7 +29,7 @@ noscript{display:block;max-width:800px;margin:20px auto;padding:0 4%}
 .utilities button,.close-sheet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-color:transparent;background:none;min-height:42px;min-width:42px;padding:6px 9px;font-size:15px}
 .utilities button:hover,.close-sheet:hover{background:var(--shade)}
 .utilities svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child{display:none}
+#theme[aria-pressed=true] svg:first-child,#theme[aria-pressed=false] svg:last-child,#motion[aria-pressed=false] svg:first-child,#motion[aria-pressed=true] svg:last-child{display:none}
 #lookup,.search-box{display:flex;align-items:center;gap:10px}
 .search-box{gap:0}
 #lookup label{font-size:15px;font-weight:600}
@@ -123,9 +123,15 @@ figcaption{text-align:center;padding:0 14px;color:var(--body)}
 .chart-caption{margin-top:4px}
 .picker{display:block;margin:16px 0 5px;font-size:15px;font-weight:600}
 select{min-height:42px;font-size:16px;padding:5px 10px;width:100%}
-.slider{margin:17px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px;font-weight:600}
+.slider{margin:14px 0;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:2px 8px;font-weight:600}
+.slider label{grid-column:1/3}
+.slider output{text-align:right}
+.stepper{height:40px;padding:0;font:700 21px/1 var(--display);color:var(--accent)}
+.stepper:active{background:var(--accent);color:var(--panel)}
+.stepper[aria-disabled=true]{opacity:.5;border-style:dashed;cursor:default;background:none;color:var(--muted)}
+#adjust-note{margin:-6px 0 0}
 output{font:700 21px/1 var(--display);color:var(--accent)}
-input[type=range]{grid-column:1/-1;margin:1px 0;height:24px;width:100%;accent-color:var(--accent)}
+input[type=range]{margin:0;height:40px;min-width:0;width:100%;accent-color:var(--accent)}
 .tools{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .tools button,.study-tools button{font-size:15px;padding:9px 13px;color:var(--accent);border-color:currentColor}
 #sim-trace{margin-top:16px}

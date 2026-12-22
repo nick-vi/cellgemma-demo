@@ -2,18 +2,27 @@
 // reader's text size and need no library. Positions come from the data rows.
 
 // Horizontal levels share one zero baseline. The printed value is in <strong>.
-function drawLevels(id, items, places, limit) {
+function drawLevels(id, items, places, limit, subject) {
+  const bars = [];
   byId(id).replaceChildren(...items.map(([label, value]) => {
     const row = el("div", undefined, "level-row");
     const caption = el("span", label, "level-label");
     caption.prepend(el("i"));
     const rail = el("span", undefined, "track");
     const bar = el("b");
-    bar.style.width = value * 100 / limit + "%";
+    bars.push(bar);
     rail.append(bar);
     row.append(caption, rail, el("strong", fmt(value, places)));
     return row;
   }));
+  moveBars(id, bars, items.map(([, value]) => value), limit, subject);
+}
+// An earlier value can lie beyond the end of a new scale. It starts at the edge.
+function moveBars(id, bars, values, limit, subject) {
+  const paint = shown => bars.forEach((bar, i) => {
+    bar.style.width = Math.min(100, shown[i] * 100 / limit) + "%";
+  });
+  moveMarks(id, values, paint, {subject, origin:values.map(() => 0)});
 }
 
 // Round up to 1, 2, 2.5 or 5 times a power of ten for a readable scale end.
@@ -33,30 +42,24 @@ function tickText(value) {
 // arrow runs from the start to the reference. The correction continues from
 // there. The net change returns to the start line, so its direction can
 // disagree with the correction without looking like a mistake.
-function drawChange(id, start, reference, correction, net, places) {
+//
+// smallest keeps a slider's axis steady instead of rescaling at every step.
+function drawChange(id, start, reference, correction, net, places, {subject, smallest = 0} = {}) {
   const first = reference - start;
-  const limit = niceLimit(Math.max(Math.abs(first), Math.abs(net)));
-  const at = value => 50 + value * 50 / limit;
+  const limit = niceLimit(Math.max(smallest, Math.abs(first), Math.abs(net)));
+  const at = value => 50 + Math.max(-1, Math.min(1, value / limit)) * 50;
   const steps = [
     ["To reference", 0, first, "reference"],
     ["Correction", first, net, "correction", correction],
     ["Net change", 0, net, "net"],
   ];
+  const marks = [], joins = [];
   const rows = steps.map(([label, from, to, kind, exact = to - from], i) => {
     const row = el("div", undefined, "change-row " + kind);
     const plot = el("span", undefined, "change-plot");
     plot.setAttribute("aria-hidden", "true");
-    const width = Math.abs(at(to) - at(from));
-    // A change too small to draw becomes a dot. It never disappears.
-    const mark = el("i", undefined, width < 1.5 ? "dot" : to > from ? "arrow up" : "arrow down");
-    mark.style.left = Math.min(at(from), at(to)) + (width < 1.5 ? width / 2 : 0) + "%";
-    if (width >= 1.5) mark.style.width = width + "%";
-    if (i < 2) {
-      const join = el("i", undefined, "join");
-      join.style.left = at(to) + "%";
-      plot.append(join);
-    }
-    plot.append(mark);
+    if (i < 2) plot.append(joins[i] = el("i", undefined, "join"));
+    plot.append(marks[i] = el("i"));
     row.append(el("span", label), plot, el("span", signed(exact, places)));
     return row;
   });
@@ -70,21 +73,38 @@ function drawChange(id, start, reference, correction, net, places) {
   const names = el("span");
   names.append(el("span", "Lower"), el("span", "Higher"));
   sides.append(names);
-  byId(id).replaceChildren(sides, ...rows, scale);
+  const host = byId(id);
+  host.replaceChildren(sides, ...rows, scale);
+  const paint = shown => marks.forEach((mark, i) => {
+    const from = at(shown[2*i]), to = at(shown[2*i + 1]), width = Math.abs(to - from);
+    // A change too small to draw becomes a dot. It never disappears.
+    const small = width < 1.5;
+    mark.className = small ? "dot" : to > from ? "arrow up" : "arrow down";
+    mark.style.left = Math.min(from, to) + (small ? width / 2 : 0) + "%";
+    mark.style.width = small ? "" : width + "%";
+    if (joins[i]) joins[i].style.left = to + "%";
+  });
+  // Every arrow draws outward from the point where that step begins.
+  moveMarks(id, [0, first, first, net, 0, net], paint, {subject, origin:[0, 0, first, first, 0, 0]});
+  if (subject !== undefined && host.subject === subject && host.limit !== limit) flagScale(ends);
+  Object.assign(host, {subject, limit});
 }
 
 // The study axis marks the estimate and one standard error on either side.
-function drawEffect(effect, error) {
+function drawEffect(effect, error, subject) {
   const limit = Math.max(2, Math.ceil(Math.abs(effect) + error));
   const at = value => 50 + value * 50 / limit;
-  byId("study-mark").style.left = at(effect) + "%";
   const whisker = byId("study-error");
   // A precise estimate has a whisker shorter than its own marker. The note
   // beside the chart then gives the number instead.
   const small = error > 0 && error / limit < 0.035;
   whisker.hidden = !error || small;
-  whisker.style.left = at(effect - error) + "%";
-  whisker.style.width = at(effect + error) - at(effect - error) + "%";
+  // A new gene's estimate moves out from the line that means equal levels.
+  moveMarks("study-axis", [effect, error], ([middle, reach]) => {
+    byId("study-mark").style.left = at(middle) + "%";
+    whisker.style.left = at(middle - reach) + "%";
+    whisker.style.width = at(middle + reach) - at(middle - reach) + "%";
+  }, {subject, origin:[0, 0]});
   const step = Math.ceil(limit / 3);
   const ticks = [];
   for (let n = -Math.floor(limit / step) * step; n <= limit; n += step) {

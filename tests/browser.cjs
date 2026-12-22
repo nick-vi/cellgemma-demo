@@ -1,9 +1,11 @@
 /** Offline browser checks. Usage: npm test [-- path/to/index.html]
  *  Add --widths=1200,320 to check only some widths, for example to run several
- *  processes side by side. --reading-only and --guide-only each run one half.
+ *  processes side by side. --reading-only, --guide-only and --motion-only each
+ *  run one part.
  *  The default checks everything. */
 const engines = require("playwright-core");
 const checkReading = require("./reading.cjs");
+const checkMotion = require("./motion.cjs");
 const assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
 const { readFileSync } = require("node:fs");
@@ -11,7 +13,10 @@ const { resolve } = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const argumentsList = process.argv.slice(2);
-assert(!["--reading-only","--guide-only"].every(flag=>argumentsList.includes(flag)), "Choose one half, or neither for both");
+const parts = ["reading","guide","motion"];
+const chosenParts = parts.filter(part=>argumentsList.includes("--"+part+"-only"));
+assert(chosenParts.length<2, "Choose one part, or none to run all of them");
+const runs = part => !chosenParts.length || chosenParts[0]===part;
 const engine = argumentsList.find(arg=>arg.startsWith("--engine="))?.split("=")[1] || "chromium";
 assert(["chromium","firefox","webkit"].includes(engine), "Unknown browser engine");
 const html = pathToFileURL(resolve(argumentsList.find(arg=>!arg.startsWith("--")) || "index.html")).href;
@@ -436,8 +441,9 @@ async function check(browser, width) {
   console.log(engine, browser.version());
   try {
     for (const width of widths) {
-      if (!argumentsList.includes("--guide-only")) await checkReading(browser, engine, html, width);
-      if (!argumentsList.includes("--reading-only")) await check(browser,width);
+      if (runs("reading")) await checkReading(browser, engine, html, width);
+      if (runs("motion")) await checkMotion(browser, engine, html, width);
+      if (runs("guide")) await check(browser,width);
     }
   } finally {
     await browser.close();

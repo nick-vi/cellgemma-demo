@@ -64,7 +64,7 @@ function showPage(moveFocus) {
   document.title = byId("page-" + page).querySelector("h1").textContent + " · Reading CellGemma";
   const known = requested && readings.has(requested.toUpperCase());
   if (known) gene = requested.toUpperCase();
-  selectProfile(profiles.some(p => p.letter === letter) ? letter : focusProfile);
+  atRest(() => selectProfile(profiles.some(p => p.letter === letter) ? letter : focusProfile));
   if (requested && !known) fill("search-status", "Unknown gene in this link. Showing " + gene + ".");
   if (moveFocus) byId("lesson").focus({preventScroll:true});
   window.scrollTo(0, 0);
@@ -122,12 +122,34 @@ function profileBar(symbol, value) {
   addReading(button, symbol, value, maximum, 2);
   return button;
 }
+// Returns the bar so that a chart can move it.
 function addReading(row, label, value, limit, places) {
   const rail = el("span", undefined, "track");
   const bar = el("i");
   bar.style.width = value * 100 / limit + "%";
   rail.append(bar);
   row.append(el("span", label), rail, el("span", fmt(value, places)));
+  return bar;
+}
+// All three lists share one scale. A gene that appears in both lists slides to
+// its new place. One that was absent draws in where it belongs.
+let topList = [];
+function showTopGenes(top) {
+  const earlier = topList;
+  topList = top;
+  const buttons = top.map(([symbol, value]) => profileBar(symbol, value));
+  const bars = buttons.map(button => button.querySelector("i"));
+  byId("bars").replaceChildren(...buttons);
+  if (earlier === top) return;
+  const before = top.map(([symbol]) => earlier.findIndex(([name]) => name === symbol));
+  const paint = shown => buttons.forEach((button, i) => {
+    const shift = shown[i] - i;
+    button.style.transform = shift ? "translateY(calc(" + shift + " * (100% + 1px)))" : "";
+    bars[i].style.width = shown[top.length + i] * 100 / maximum + "%";
+  });
+  moveMarks("bars", [...top.keys(), ...top.map(([, value]) => value)], paint, {subject:"levels",
+    begin:earlier.length ? [...before.map((place, i) => place < 0 ? i : place),
+      ...before.map(place => place < 0 ? 0 : earlier[place][1])] : undefined});
 }
 function selectProfile(letter) {
   focusProfile = letter;
@@ -147,7 +169,7 @@ function selectProfile(letter) {
     button.setAttribute("aria-pressed", String(button.dataset.profile === letter));
     button.setAttribute("aria-label", "Profile " + button.dataset.profile);
   }
-  byId("bars").replaceChildren(...profile.top.map(([symbol, value]) => profileBar(symbol, value)));
+  showTopGenes(profile.top);
   fill("cell-note", "Profile " + letter + " has its highest reading at " + profile.top[0][0] + ".");
   fill("cell-stats", "Profile " + letter + " (" + profile.id + ") has " +
     profile.positive.toLocaleString("en-US") + " positive readings across 19,720 genes. The model run uses profile " + info.profile + ".");
@@ -161,18 +183,25 @@ function showControlGene() {
     button.setAttribute("aria-pressed", String(button.dataset.symbol === gene));
   }
   const values = profiles.map(p => Number(readings.get(gene)["control_" + p.letter]));
-  byId("gene-values").replaceChildren(...values.map((value, i) => {
+  const limit = Math.max(...values) || 1;
+  drawReadings("gene-values", values.map((value, i) => ["Profile " + profiles[i].letter, value]), limit, gene);
+  byId("gene-values").children[profiles.findIndex(p => p.letter === focusProfile)].classList.add("chosen");
+}
+function drawReadings(id, items, limit, subject) {
+  const bars = [];
+  byId(id).replaceChildren(...items.map(([label, value]) => {
     const row = el("div", undefined, "bar");
     row.setAttribute("role", "listitem");
-    if (profiles[i].letter === focusProfile) row.classList.add("chosen");
-    addReading(row, "Profile " + profiles[i].letter, value, Math.max(...values) || 1, 6);
+    bars.push(addReading(row, label, value, limit, 6));
     return row;
   }));
+  moveBars(id, bars, items.map(([, value]) => value), limit, subject);
 }
 for (const button of all("[data-profile]")) {
   button.addEventListener("click", () => selectProfile(button.dataset.profile));
 }
 
+if (runLetters.length === 1) for (const note of all("[data-many-runs]")) note.textContent = "Bars start at zero.";
 for (const group of all("[data-runs]")) {
   if (runLetters.length === 1) {
     group.parentElement.hidden = true;
@@ -208,17 +237,27 @@ function showSimulation() {
   const start = Number(byId("start").value);
   const shift = Number(byId("shift").value);
   const ref = Math.max(0, start + shift);
-  byId("adjust").min = String(Math.max(-5, -ref));
+  const lowest = Math.max(-5, -ref);
+  byId("adjust").min = String(lowest);
+  // The slider's range shrinks near zero. Say why, or it looks stuck.
+  byId("adjust-note").hidden = lowest === -5;
+  fill("adjust-note", lowest === 0 ? "The reference is 0, so the correction can only go up. A level cannot fall below zero." :
+    "The correction stops at " + fmt(lowest, 0) + " here. A level cannot fall below zero.");
   const extra = Number(byId("adjust").value);
   const result = ref + extra;
   fill("start-out", String(start));
   fill("shift-out", signed(shift));
   fill("adjust-out", signed(extra));
-  drawLevels("sim-levels", [["Start", start], ["Reference", ref], ["Result", result]], 0, Math.max(10, start, ref, result));
-  drawChange("sim-change", start, ref, extra, result - start, 0);
+  drawLevels("sim-levels", [["Start", start], ["Reference", ref], ["Result", result]], 0,
+             niceLimit(Math.max(10, start, ref, result)), example);
+  drawChange("sim-change", start, ref, extra, result - start, 0, {subject:example, smallest:5});
   fill("sim-sentence", "The result is " + relative(extra, 0) + " the reference and " +
     relative(result - start, 0) + " the starting level." +
     (start + shift < 0 ? " The reference stops at zero." : ""));
+  for (const {input, less, more} of steppers) {
+    less.setAttribute("aria-disabled", String(+input.value <= +input.min));
+    more.setAttribute("aria-disabled", String(+input.value >= +input.max));
+  }
   fill("sim-math", [
     "Reference = max(0, " + start + " + (" + signed(shift) + ")) = " + ref,
     "Result = " + ref + " + (" + signed(extra) + ") = " + result,
@@ -229,7 +268,10 @@ function showSimulation() {
   return [start, shift, extra, ref, result, result - start];
 }
 
+// Dragging a slider changes one fictional gene. Another example is another gene.
+let example = 0;
 function choosePreset(index) {
+  example = index;
   const row = data.synthetic[index];
   preset.value = String(index);
   byId("start").value = row.start;
@@ -242,10 +284,34 @@ preset.addEventListener("change", () => {
   choosePreset(Number(preset.value));
   rememberPart("");
 });
+// One tap moves a slider by exactly one. The buttons stay focusable at the end
+// of the range, so keyboard focus is not lost there.
+const steppers = ["start", "shift", "adjust"].map(id => {
+  const input = byId(id), name = input.parentElement.querySelector("label").textContent.toLowerCase();
+  const [less, more] = [[-1, "−", "Decrease "], [1, "+", "Increase "]].map(([by, sign, verb]) => {
+    const button = el("button", sign, "stepper");
+    button.setAttribute("aria-label", verb + name);
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-disabled") === "true") return;
+      input.value = Number(input.value) + by;
+      input.dispatchEvent(new Event("input"));
+      input.dispatchEvent(new Event("change"));
+    });
+    return button;
+  });
+  input.before(less);
+  input.after(more);
+  return {input, less, more};
+});
+let adjusting;
 for (const id of ["start", "shift", "adjust"]) {
   byId(id).addEventListener("input", () => {
     preset.value = "custom";
     showSimulation();
+    // Point to the part of the chart that this slider controls.
+    clearTimeout(adjusting);
+    byId("page-simulate").dataset.adjusting = id;
+    adjusting = setTimeout(() => delete byId("page-simulate").dataset.adjusting, 1200);
     sharedPart="";
   });
   byId(id).addEventListener("change", () => rememberPart(""));
@@ -406,12 +472,7 @@ function showResampling() {
                   ["Reference " + sampleInput, +item.reference], ["Prediction " + sampleInput, +item.prediction]];
   const bound = Math.max(original, +simulated.control, +measured.reference, +measured.prediction,
                          +simulated.reference, +simulated.prediction) || 1;
-  byId("resampled-levels").replaceChildren(...levels.map(([label, value]) => {
-    const row = el("div", undefined, "bar");
-    row.setAttribute("role", "listitem");
-    addReading(row, label, value, bound, 6);
-    return row;
-  }));
+  drawReadings("resampled-levels", levels, bound, gene);
   for (const button of all("[data-trace-gene]")) {
     button.setAttribute("aria-pressed", String(button.dataset.traceGene === gene));
   }
@@ -462,9 +523,12 @@ function showModel(r) {
   for (const button of all("[data-gene-name]")) {
     button.setAttribute("aria-pressed", String(button.dataset.geneName === gene));
   }
-  drawLevels("run-levels", [["Control", x], ["Reference", base], ["Prediction", estimated]],
-             4, Math.max(x, base, estimated) || 1);
-  drawChange("run-change", x, base, +r.correction, +r.net_change, 4);
+  // One scale for all of this gene's runs. Switching profiles then moves the
+  // bars by the real difference. Other chapters need only the current run.
+  const siblings = page === "model" ? runLetters.map(label => predictionTable(label).get(gene)) : [r];
+  drawLevels("run-levels", [["Control", x], ["Reference", base], ["Prediction", estimated]], 4,
+             Math.max(...siblings.flatMap(s => [+s.control, +s.reference, +s.prediction])) || 1, gene);
+  drawChange("run-change", x, base, +r.correction, +r.net_change, 4, {subject:gene});
   byId("tiny-note").hidden = ![x,base,estimated,+r.mean_shift,+r.correction,+r.net_change].some(
     n => n !== 0 && Math.abs(n) < 0.00005);
   const count = Number(r.occurrences);
@@ -594,7 +658,7 @@ function showStudy(row, r) {
   fill("study-reading", stateOfStudy(row));
   byId("study-axis").hidden = !measured;
   if (measured) {
-    const small = drawEffect(effect, Number(row.standard_error));
+    const small = drawEffect(effect, Number(row.standard_error), gene);
     fill("study-note", studyPrecision(row) + (small ? " That is too small to draw on this scale." : ""));
   } else fill("study-note", "The study has a row for this gene, but its fold-change field is blank. Missing and zero mean different things.");
   fill("study-model", "For " + gene + ", CellGemma predicts a change of " + signed(+r.net_change, 6) +

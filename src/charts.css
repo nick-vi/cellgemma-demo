@@ -57,6 +57,11 @@ button.bar:hover>span:first-child{text-decoration:underline;text-underline-offse
 .change-row{--step:var(--mark-reference)}
 .change-row.correction{--step:var(--mark)}
 .change-row.net{--step:var(--ink)}
+/* A moving slider names the row that it changes. */
+.change-row>span:first-child,.level-label{border-radius:3px;transition:background-color 200ms,box-shadow 200ms}
+[data-adjusting=start] #sim-levels .level-row:first-child .level-label,
+[data-adjusting=shift] #sim-change .reference>span:first-child,
+[data-adjusting=adjust] #sim-change .correction>span:first-child{background:var(--tint);box-shadow:0 0 0 5px var(--tint)}
 .change-sides>span,.change-scale>span{grid-column:2;display:flex;justify-content:space-between;font:500 14px/1.5 var(--text);color:var(--muted)}
 .change-sides{padding-bottom:3px}
 .change-scale{padding-top:4px;font-variant-numeric:tabular-nums}

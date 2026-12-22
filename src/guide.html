@@ -36,6 +36,10 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 15l6-6M6.5 10 5 11.5a5 5 0 0 0 7.5 7.5l2.3-2.3m-5.6-9.4L11.5 5a5 5 0 0 1 7.5 7.5L17.5 14"/></svg>
     <span>Share</span>
    </button>
+   <button id="motion" aria-label="Animations" aria-pressed="true" title="Turn animations off">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="15" cy="12" r="6"/><path d="M2 7h6M1 12h5M2 17h6"/></svg>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M4 20 20 4"/></svg>
+   </button>
    <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Dark mode">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 14.2a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/><path d="M18 3v6m-3-3h6"/></svg>
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m0-15.6-2.2 2.2M6.4 17.6l-2.2 2.2"/></svg>
@@ -152,7 +156,8 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    <select id="preset"></select>
    <div class="slider"><label for="start">Starting level</label><output id="start-out" for="start"></output><input id="start" type="range" min="0" max="12" step="1" value="8"></div>
    <div class="slider"><label for="shift">Typical change</label><output id="shift-out" for="shift"></output><input id="shift" type="range" min="-5" max="5" step="1" value="-3"></div>
-   <div class="slider"><label for="adjust">Extra correction</label><output id="adjust-out" for="adjust"></output><input id="adjust" type="range" min="-5" max="5" step="1" value="2"></div>
+   <div class="slider"><label for="adjust">Extra correction</label><output id="adjust-out" for="adjust"></output><input id="adjust" type="range" min="-5" max="5" step="1" value="2" aria-describedby="adjust-note"></div>
+   <p class="small" id="adjust-note" hidden></p>
    <div class="tools"><button id="reset">Reset</button><button id="save">Save this row ↓</button></div>
   </div>
   <div class="comparison">
@@ -275,7 +280,7 @@ document.documentElement.dataset.theme = systemDark.matches ? "dark" : "light";
    <h3 class="chart-title">How it moved from the start</h3>
    <div class="change" id="run-change"></div>
    <p class="statement" id="run-sentence" aria-live="polite"></p>
-   <p class="small">Bars start at zero. The arrows show the same numbers measured from the control, on their own scale. Both scales adjust to the selected gene. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
+   <p class="small"><span data-many-runs>Bars start at zero and share one scale across the three profiles.</span> The arrows show the same numbers measured from the control. Their scale fits the selected gene and profile. <span id="tiny-note" hidden>Very small numbers use scientific notation. For example, 2.0e−7 means 0.0000002.</span></p>
   </div>
  </div>
  <article class="trace" aria-labelledby="trace-title">

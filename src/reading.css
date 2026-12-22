@@ -108,6 +108,5 @@ body:has(.sheet[open]){overflow:hidden}
  #term-search{padding-block:5px;margin-block:1px}
  .sheet{max-height:calc(100dvh - 12px)}
 }
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-}
+/* The motion button starts from the system setting and can override it. */
+:root[data-motion=off] :is(*,::before,::after,::backdrop){animation:none!important;transition:none!important;scroll-behavior:auto!important}
