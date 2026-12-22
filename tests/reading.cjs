@@ -77,8 +77,45 @@ module.exports = async function checkReading(browser, engine, html, width) {
     assert.equal(await input.inputValue(),"");
     await activate("#glossary .close-sheet");
     assert(await $("#glossary").isHidden());
+    await activate("#open-tour");
+    await $("#tour-title").waitFor();
+    assert.match(await $("#tour-count").textContent(),/1 of 3/);
+    await $("#tour-choices button").nth(1).click();
+    assert.match(await $("#tour-feedback").textContent(),/Profile A/);
+    assert.equal(await $("#tour-choices .answer").textContent(),"Profile A");
+    await page.keyboard.press("Escape");
+    assert(await $("#tour").isHidden());
+    assert.equal(await page.evaluate(()=>location.hash),originalState);
+    await activate("#open-tour");
+    assert.equal(await $("#tour-feedback").textContent(),"");
+    await activate("#tour-reveal");
+    await activate("#tour-next");
+    const tourRows = await page.evaluate(()=> {
+      const ls=runLetters.length===1 ? runLetters : ["A","B"];
+      return ls.map(label=>[label,predictionTable(label).get("MDM2")]);
+    });
+    assert.deepEqual(await $(".tour-table td:last-child").allTextContents(),tourRows.map(()=>"?"));
+    await activate("#tour-choices button:first-child");
+    assert.deepEqual(await $(".tour-table td:last-child").allTextContents(),tourRows.map(([,row])=>
+      (+row.net_change>0?"↑ ":+row.net_change<0?"↓ ":"= ")+Number(row.prediction).toFixed(4)));
+    if (tourRows.length===2) {
+      assert.equal(await $("#tour-choices .answer").textContent(),"Profile B");
+      assert.match(await $("#tour-feedback").textContent(),/0\.651789/);
+    }
+    await checkLayout();
+    await activate("#tour-next");
+    assert.match(await $("#tour-intro").textContent(),/87% lower/);
+    await activate("#tour-back");
+    assert(await $("#tour-next").isVisible());
+    await activate("#tour-next");
+    await activate("#tour-reveal");
+    assert.match(await $("#tour-feedback").textContent(),/independent measurements/);
+    await activate("#tour-next");
+    await $("#page-model").waitFor();
+    assert.equal(await page.evaluate(()=>info.profile),tourRows.at(-1)[0]);
+    assert.equal(await $("#symbol").inputValue(),"MDM2");
     assert.deepEqual(problems,[]);
-    console.log(width+"px: glossary, cell labels, keyboard and "+(touch?"touch":"hover"));
+    console.log(width+"px: glossary, cell labels, tour, keyboard and "+(touch?"touch":"hover"));
   } finally {
     await page.close();
   }

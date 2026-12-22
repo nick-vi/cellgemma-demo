@@ -460,6 +460,62 @@ body:has(.sheet[open]){overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* The colors match the measured, predicted and group-estimate sections. */
+#tour{--accent:var(--sea);--tint:var(--foam);width:min(632px,100% - 24px)}
+#tour[data-step="1"]{--accent:var(--iris);--tint:var(--lilac)}
+#tour[data-step="2"]{--accent:var(--study);--tint:#e7f1fb}
+#tour .sheet-top{padding-block:10px}
+#tour-count{color:var(--accent);font:600 13px/1.45 var(--mono)}
+.tour-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 var(--inset)}
+.tour-progress i{background:var(--line);height:4px;border-radius:3px}
+.tour-progress .filled{background:var(--accent)}
+#tour-body{padding:20px var(--inset) 0}
+#tour-title{font-size:clamp(23px,3.5vw,30px);outline:none;margin-bottom:10px}
+#tour-intro,#tour-feedback{font-size:15px;text-wrap:pretty}
+#tour figure{margin:18px 0 20px;padding:16px;background:var(--paper);border-radius:14px}
+#tour figcaption{font-size:13px;color:var(--muted);padding:0;margin-top:13px}
+#tour-chart{display:grid;gap:14px}
+#tour-chart .bar{grid-template-columns:80px 1fr 60px}
+#tour-chart .track{background:var(--line)}
+#tour-chart .track i{background:var(--accent)}
+#tour-chart .bar span:last-child{font-weight:bold;color:var(--ink)}
+.tour-table{border-radius:9px;overflow:hidden}
+.tour-table th{font:600 14px "Segoe UI",Arial,sans-serif;position:static}
+.tour-table td,.tour-table th{padding:8px}
+.tour-table td:last-child{font-weight:700;color:var(--iris)}
+.tour-table td:nth-child(3){font-weight:bold;font-size:17px;text-align:center}
+.tour-table th:nth-child(3){text-align:center}
+#tour-question{font-weight:650;text-wrap:pretty}
+#tour-choices,.tour-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin-top:10px}
+#tour-choices button,.tour-actions button{font-size:14px;padding:10px 14px}
+#tour-choices button.answer{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+#tour-choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+#tour-feedback:not(:empty){margin-top:16px}
+#tour-feedback b{color:var(--accent)}
+.tour-actions{padding:16px var(--inset) 20px;align-items:center;justify-content:space-between;margin-top:0}
+.tour-actions button:not(.next){border-color:transparent;color:var(--muted);background:transparent}
+.tour-actions button:not(.next):hover{text-decoration:underline}
+#tour-next{background:var(--accent);border-color:var(--accent)}
+#tour-next:hover{background:var(--ink)}
+#tour-next,#tour-reveal{margin-left:auto}
+@media(max-width:550px){
+ #tour .sheet-top{padding-block:6px}
+ #tour-count{font-size:11px}
+ #tour-body{padding-top:14px}
+ #tour figure{margin:12px 0;padding:12px 9px}
+ #tour-chart .bar{grid-template-columns:76px 1fr 54px}
+ #tour-title{font-size:22px}
+ #tour-intro,#tour-feedback{font-size:14px}
+ #tour-choices{gap:6px}
+ #tour-choices:has(button:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}
+ #tour-choices button,.tour-actions button{font-size:13px;padding:9px 10px}
+ .tour-actions{gap:3px;padding-block:12px}
+ #tour-back{padding-left:0}
+ .tour-table td,.tour-table th{font-size:12px;padding:7px 3px}
+ .tour-table td:nth-child(3){font-size:14px}
+ #tour figcaption{font-size:12px;margin-top:10px}
 }</style>
 </head>
 <body>
@@ -508,9 +564,9 @@ body:has(.sheet[open]){overflow:hidden}
    <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
   <div class="paths" role="group" aria-label="Choose where to start">
-   <button id="start-reading" type="button">
+   <button id="open-tour" type="button" aria-haspopup="dialog" aria-controls="tour">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
-    <span>New here? <b>Read a profile</b></span><span aria-hidden="true">↓</span>
+    <span>New here? <b>3-minute tour</b></span><span aria-hidden="true">→</span>
    </button>
    <a href="#model">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
@@ -1245,6 +1301,31 @@ body:has(.sheet[open]){overflow:hidden}
  </div>
  <div class="term-list" tabindex="0" role="region" aria-label="Definitions"><dl id="definitions"></dl></div>
 </dialog>
+<dialog class="sheet" id="tour" aria-labelledby="tour-title" aria-describedby="tour-intro">
+ <div class="sheet-top">
+  <p id="tour-count"></p>
+  <button class="close-sheet" aria-label="Close tour">×</button>
+ </div>
+ <div class="tour-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div id="tour-body">
+  <h2 id="tour-title" tabindex="-1" autofocus></h2>
+  <p id="tour-intro"></p>
+  <figure>
+   <div id="tour-chart"></div>
+   <figcaption id="tour-caption"></figcaption>
+  </figure>
+  <div role="group" id="tour-questions" aria-labelledby="tour-question">
+   <p id="tour-question"></p>
+   <div id="tour-choices"></div>
+  </div>
+  <div role="status" aria-atomic="true" id="tour-feedback"></div>
+ </div>
+ <div class="tour-actions">
+  <button id="tour-back">← Back</button>
+  <button id="tour-reveal">Show answer</button>
+  <button class="next" id="tour-next" hidden></button>
+ </div>
+</dialog>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>
  <h1><span data-gene></span> &nbsp; / &nbsp; Gene summary</h1>
@@ -1381,11 +1462,6 @@ byId("lookup").addEventListener("submit", event => {
 });
 
 const maximum = Math.max(...profiles.map(profile => profile.top[0][1]));
-byId("start-reading").addEventListener("click", () => {
-  const active = document.querySelector('[data-profile][aria-pressed="true"]');
-  active.focus({preventScroll:true});
-  active.scrollIntoView({block:"center"});
-});
 function profileBar(symbol, value) {
   const button = el("button", undefined, "bar");
   button.title = "Follow " + symbol;
@@ -2162,5 +2238,183 @@ document.addEventListener("pointerdown", event => {
   if (!event.target.closest("[data-term],.definition")) closeDefinition();
 });
 window.addEventListener("resize", positionDefinition);
-document.addEventListener("scroll", positionDefinition, true);</script>
+document.addEventListener("scroll", positionDefinition, true);
+
+// The tour reads the same rows as the full guide. Opening or closing it never
+// changes the reader's own selection. Only the final link switches to MDM2.
+(() => {
+  const tour = byId("tour");
+  const labels = runLetters.length === 1 ? runLetters : ["A", "B"];
+  const single = labels.length === 1;
+  const target = single ? labels[0] : "B";
+  const measured = readings.get("MDM2");
+  const group = study.get("MDM2");
+  const answers = [];
+  let step = 0;
+  const precision = n => fmt(Number(n),4);
+  const starting = ["A","B"].map(k => +measured["control_" + k]);
+
+  function barChart(pairs, limit) {
+    const chart = byId("tour-chart");
+    for (const [name, value] of pairs) {
+      const row = el("div", undefined, "bar");
+      addReading(row,name,value,limit,4);
+      chart.append(row);
+    }
+  }
+
+  function firstStop() {
+    const higher = starting[0] > starting[1] ? "A" : "B";
+    return {
+      label: "Measured RNA",
+      title: "One gene, two starting points",
+      intro: "MDM2 is a gene. We can estimate its activity by measuring RNA. A and B are groups of lab-grown cells. Neither received the test drug.",
+      draw() { barChart([["Profile A", starting[0]], ["Profile B", starting[1]]], Math.max(...starting)); },
+      caption: "Starting RNA levels · Processed units",
+      question: "Which profile starts higher?",
+      choices: ["Profile A", "Profile B", "They’re equal"],
+      answer: "Profile " + higher,
+      explain: "MDM2 starts higher in " + higher + ". Groups of the same cell line can differ before treatment. That’s why the starting point matters."
+    };
+  }
+
+  function secondStop() {
+    const rows = labels.map(k => predictionTable(k).get("MDM2"));
+    const up = labels.filter((k,i) => +rows[i].net_change > 0);
+    const direction = +rows[0].net_change > 0 ? "Higher" : +rows[0].net_change < 0 ? "Lower" : "Unchanged";
+    const answer = single ? direction : ["Neither", "Profile " + up[0], "Both"][up.length];
+    const bothMinus = !single && rows.every(r=>r.tag==="-");
+    const singleTag = rows[0].tag ? "The model gave MDM2 a " +
+      (rows[0].tag==="+" ? "plus" : "minus") + " tag." : "The model’s list omitted MDM2.";
+    const adjusted = rows.findIndex(r=>r.tag && +r.correction * (r.tag==="+" ? 1 : -1)<0);
+    const summary = rows.map((r,i) => labels[i] + " " +
+      (+r.net_change===0 ? "stays the same" : (+r.net_change>0 ? "rises by " : "falls by ") +
+      fmt(Math.abs(+r.net_change),4))).join(" and ") + ".";
+    let why = "A tag suggests a correction to a reference. Compare the prediction with its own start to get the net change.";
+    if (rows.every(r=>!r.tag)) {
+      why = "With no tag, the prediction keeps the reference. The reference can already differ from the starting level.";
+    } else if (adjusted>=0) {
+      const r = rows[adjusted];
+      why = "The sign refers to a first estimate called the reference. In " + labels[adjusted] +
+        " it was " + fmt(+r.reference,6) + ". A second model, the decoder, adjusted it by about " +
+        signed(+r.correction,6) + ", opposite to the sign.";
+    }
+    return {
+      label: "Saved prediction",
+      title: bothMinus ? "Can a minus sign mean a rise?" : "Can a tag tell you the outcome?",
+      intro: (single ? singleTag : bothMinus ? "Both runs gave MDM2 a minus tag." :
+        "CellGemma gave each starting profile its own prediction.") +
+        " Make a guess before you see the numbers. A tag alone can’t settle it.",
+      draw(revealed) {
+        const chart = byId("tour-chart");
+        const grid = el("table", undefined, "tour-table");
+        grid.setAttribute("aria-label","MDM2 predictions and starting levels");
+        const head = grid.createTHead().insertRow();
+        for (const label of ["Profile","Start","Tag","Prediction"]) {
+          const th=el("th",label); th.scope="col"; head.append(th);
+        }
+        const body = grid.createTBody();
+        rows.forEach((r,i) => {
+          const tr=body.insertRow();
+          const th=el("th",labels[i]); th.scope="row"; tr.append(th);
+          tr.insertCell().textContent=precision(r.control);
+          tr.insertCell().textContent=r.tag==="-" ? "−" : r.tag || "None";
+          const guess = tr.insertCell();
+          guess.textContent = revealed ? precision(r.prediction) : "?";
+          if (revealed) {
+            const arrow = el("span", +r.net_change > 0 ? "↑ " : +r.net_change < 0 ? "↓ " : "= ");
+            arrow.setAttribute("aria-hidden","true");
+            guess.prepend(arrow);
+          }
+        });
+        chart.append(grid);
+      },
+      caption: "Processed RNA units · " + (labels.some(k=>runs[k].info.generation.stop_reason==="length") ?
+        "The output limit may have cut the list short." : "Saved model output"),
+      question: single ? "Where does the prediction end relative to its start?" : "Which prediction ends above its starting level?",
+      choices: single ? ["Higher","Lower","Unchanged"] : ["Profile A","Profile B","Both","Neither"],
+      answer,
+      explain: summary + " " + why
+    };
+  }
+
+  function lastStop() {
+    const ratio = 2 ** Number(group.log2_fold_change);
+    return {
+      label: "Published study",
+      title: "Can the lab settle it?",
+      intro: "The Tahoe study compared treated cells with controls. For MDM2, " +
+        stateOfStudy(group).replace(/^The /,"the "),
+      draw() { barChart([["Control", 1],["Treated", ratio]], Math.max(1, ratio)); },
+      caption: "Group RNA level relative to the control group (1.0)",
+      question: "Does this prove that a particular prediction was right?",
+      choices: ["Yes, if the direction matches","No, the comparisons differ"],
+      answer: "No, the comparisons differ",
+      explain: "The study compares two groups on a ratio scale. The model predicts one profile’s level. We don’t know if its starting cells match the study group, and CellGemma learned from Tahoe data. We would need independent measurements to test accuracy."
+    };
+  }
+
+  const stops = [firstStop,secondStop,lastStop];
+  function reveal(choice) {
+    answers[step] = choice;
+    const item = stops[step]();
+    byId("tour-chart").replaceChildren();
+    item.draw(true);
+    const status = byId("tour-feedback");
+    for (const button of all("#tour-choices button")) {
+      button.setAttribute("aria-pressed", String(choice === button.textContent));
+      button.classList.toggle("answer", button.textContent === item.answer);
+    }
+    const lead = choice === null ? item.answer : choice === item.answer ? "That’s right" : "Answer · " + item.answer;
+    status.replaceChildren(el("b", lead), el("p", item.explain));
+    byId("tour-reveal").hidden = true;
+    byId("tour-next").hidden = false;
+    if (choice === null) byId("tour-next").focus({preventScroll:true});
+    if (status.getBoundingClientRect().bottom > tour.getBoundingClientRect().bottom) {
+      tour.scrollTop = tour.scrollHeight;
+    }
+  }
+  function drawStep() {
+    const item=stops[step]();
+    tour.dataset.step = String(step);
+    fill("tour-count", "MDM2 · " + (step+1) + " of 3 · " + item.label);
+    all(".tour-progress i").forEach((mark,i)=>mark.classList.toggle("filled",i<=step));
+    fill("tour-title",item.title);
+    fill("tour-intro",item.intro);
+    byId("tour-chart").replaceChildren();
+    item.draw(false);
+    fill("tour-caption",item.caption);
+    fill("tour-question",item.question);
+    fill("tour-feedback","");
+    byId("tour-choices").replaceChildren(...item.choices.map(text=>{
+      const button=el("button",text);
+      button.addEventListener("click",()=>reveal(text));
+      return button;
+    }));
+    byId("tour-back").hidden=step===0;
+    byId("tour-next").hidden=true;
+    byId("tour-reveal").hidden=false;
+    fill("tour-next",step===2 ? "Explore MDM2 →" : step===0 ? "See the prediction →" : "See the study →");
+    if (step in answers) reveal(answers[step]);
+    if (tour.open) byId("tour-title").focus({preventScroll:true});
+    tour.scrollTop=0;
+  }
+  byId("open-tour").addEventListener("click",()=>{
+    answers.length=0;
+    step=0;
+    drawStep();
+    openSheet(tour);
+  });
+  byId("tour-back").addEventListener("click",()=>{ step--; drawStep(); });
+  byId("tour-reveal").addEventListener("click",()=>reveal(null));
+  byId("tour-next").addEventListener("click",()=>{
+    if (step===2) {
+      tour.close();
+      location.hash = "model/MDM2/" + target;
+    } else {
+      step++;
+      drawStep();
+    }
+  });
+})();</script>
 </body></html>

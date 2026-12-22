@@ -82,7 +82,7 @@ def render(lesson):
     html = text("src/guide.html")
     parts = {
         "STYLES": "\n".join(text("src/" + name) for name in ("guide.css", "reading.css")),
-        "SCRIPT": "\n".join(text("src/" + name) for name in ("guide.js", "glossary.js")),
+        "SCRIPT": "\n".join(text("src/" + name) for name in ("guide.js", "glossary.js", "tour.js")),
         "CELL": text("assets/cell.svg"),
         "MODEL": text("assets/model.svg"),
         "STUDY": text("assets/study.svg"),

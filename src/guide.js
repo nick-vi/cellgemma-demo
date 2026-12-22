@@ -114,11 +114,6 @@ byId("lookup").addEventListener("submit", event => {
 });
 
 const maximum = Math.max(...profiles.map(profile => profile.top[0][1]));
-byId("start-reading").addEventListener("click", () => {
-  const active = document.querySelector('[data-profile][aria-pressed="true"]');
-  active.focus({preventScroll:true});
-  active.scrollIntoView({block:"center"});
-});
 function profileBar(symbol, value) {
   const button = el("button", undefined, "bar");
   button.title = "Follow " + symbol;

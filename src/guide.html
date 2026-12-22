@@ -56,9 +56,9 @@
    <p>Google DeepMind’s AI model predicts how <button data-term="expression">gene activity</button> might change after a treatment. Follow one gene from its measured <button data-term="rna">RNA</button> level to a saved prediction, then see what researchers observed in the lab.</p>
   </div>
   <div class="paths" role="group" aria-label="Choose where to start">
-   <button id="start-reading" type="button">
+   <button id="open-tour" type="button" aria-haspopup="dialog" aria-controls="tour">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg>
-    <span>New here? <b>Read a profile</b></span><span aria-hidden="true">↓</span>
+    <span>New here? <b>3-minute tour</b></span><span aria-hidden="true">→</span>
    </button>
    <a href="#model">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 20h18M5 16V9h3v7m3 0V4h3v12m3 0v-5h3v5"/></svg>
@@ -425,6 +425,31 @@
   <p class="small" role="status" id="term-count"></p>
  </div>
  <div class="term-list" tabindex="0" role="region" aria-label="Definitions"><dl id="definitions"></dl></div>
+</dialog>
+<dialog class="sheet" id="tour" aria-labelledby="tour-title" aria-describedby="tour-intro">
+ <div class="sheet-top">
+  <p id="tour-count"></p>
+  <button class="close-sheet" aria-label="Close tour">×</button>
+ </div>
+ <div class="tour-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div id="tour-body">
+  <h2 id="tour-title" tabindex="-1" autofocus></h2>
+  <p id="tour-intro"></p>
+  <figure>
+   <div id="tour-chart"></div>
+   <figcaption id="tour-caption"></figcaption>
+  </figure>
+  <div role="group" id="tour-questions" aria-labelledby="tour-question">
+   <p id="tour-question"></p>
+   <div id="tour-choices"></div>
+  </div>
+  <div role="status" aria-atomic="true" id="tour-feedback"></div>
+ </div>
+ <div class="tour-actions">
+  <button id="tour-back">← Back</button>
+  <button id="tour-reveal">Show answer</button>
+  <button class="next" id="tour-next" hidden></button>
+ </div>
 </dialog>
 <article id="printout">
  <div class="paper-mast"><b>Reading CellGemma</b><span>A549 &nbsp; / &nbsp; RNA levels</span></div>
