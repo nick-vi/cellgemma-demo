@@ -1,5 +1,7 @@
 /** The clipboard mock keeps OS clipboard contents out of these offline tests. */
 const assert = require("node:assert/strict");
+const {readFileSync}=require("node:fs");
+const {resolve}=require("node:path");
 
 module.exports = async function checkLinks(page, html, activate, checkLayout) {
   const $ = s=>page.locator(s);
@@ -89,4 +91,34 @@ module.exports = async function checkLinks(page, html, activate, checkLayout) {
   await activate("#open-share");
   assert.equal(await link.inputValue(),base+"#model/MDM2/A");
   await close();
+
+  // Resolve the actual links printed in both public entry points. Use only
+  // their fragments so even this check stays offline and cannot send a query.
+  if (page.viewportSize().width===1200) {
+    const read=name=>readFileSync(resolve(__dirname,"..",name),"utf8");
+    const notebook=JSON.parse(read("walkthrough.ipynb")).cells
+      .filter(c=>c.cell_type==="markdown").map(c=>c.source.join("")).join("\n");
+    const fragments=new Set();
+    for (const source of [read("README.md"),notebook]) {
+      const references=Array.from(source.matchAll(/\]\((https:\/\/[^)]+)\)/g),m=>m[1])
+        .filter(href=>href.startsWith(base+"#"));
+      assert(references.length>0);
+      for (const url of references) fragments.add(new URL(url).hash);
+    }
+    for (const hash of fragments) {
+      const [path,query]=hash.slice(1).split("?");
+      const [chapter,symbol,profile]=path.split("/");
+      const params=new URLSearchParams(query);
+      await load(hash,"#page-"+chapter);
+      assert.equal(await page.evaluate(()=>location.hash),hash);
+      assert.equal(await $("#symbol").inputValue(),symbol);
+      assert.equal(await page.evaluate(()=>info.profile),profile);
+      for (const key of ["step","input","case"]) {
+        if (!params.has(key)) continue;
+        const attribute="data-"+(key==="step" ? "stage" : key);
+        const pressed=$("["+attribute+"][aria-pressed=true]");
+        assert.equal(await pressed.getAttribute(attribute),params.get(key));
+      }
+    }
+  }
 };
